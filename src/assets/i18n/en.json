@@ -1,0 +1,95 @@
+{
+  "common": {
+    "appName": "SmartJob",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search",
+    "searchPlaceholder": "What are you looking for?",
+    "loading": "Loading...",
+    "systemError": "System error",
+    "networkError": "Cannot reach the server. Check your connection and try again.",
+    "close": "Close"
+  },
+  "menu": {
+    "home": "Home",
+    "account": "Account",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "language": "Language"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "auth": {
+    "adminTag": "Admin",
+    "internal": "SmartJob Admin · Internal system"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use your admin account to open the SmartJob console.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "submit": "Sign in",
+    "noAccount": "Don't have an account?",
+    "goRegister": "Sign up",
+    "failed": "Sign in failed",
+    "or": "or",
+    "google": "Continue with Google",
+    "forgot": "Forgot password?"
+  },
+  "register": {
+    "title": "Sign up",
+    "name": "Full name",
+    "email": "Email",
+    "address": "Address",
+    "password": "Password",
+    "rePassword": "Confirm password",
+    "submit": "Sign up",
+    "hasAccount": "Already have an account?",
+    "goLogin": "Sign in",
+    "failed": "Sign up failed",
+    "subtitle": "Create a new administrator account for SmartJob."
+  },
+  "home": {
+    "title": "Home",
+    "welcome": "Hello, this is the starter page of the base project.",
+    "hint": "Replace this with the first screen of your project.",
+    "badge": "AI-powered job matching",
+    "heroTitle": "The right job, found faster.",
+    "heroSub": "Build your profile once and SmartJob ranks the openings that fit you best.",
+    "searchJob": "Role, skill or company",
+    "searchLocation": "City or province",
+    "searchButton": "Search jobs",
+    "popular": "Popular:",
+    "statJobs": "Open positions",
+    "statCompanies": "Hiring companies",
+    "statCandidates": "Candidate profiles",
+    "categories": "Top categories",
+    "categoriesSub": "Pick a field to see the openings that match.",
+    "catIt": "Information Technology",
+    "catSales": "Sales",
+    "catMarketing": "Marketing",
+    "catHr": "Human Resources",
+    "catFinance": "Finance",
+    "catDesign": "Design",
+    "jobsUnit": "jobs",
+    "featured": "Featured jobs",
+    "featuredSub": "The closest matches to your profile.",
+    "viewAll": "View all",
+    "years": "years",
+    "million": "million",
+    "fullTime": "Full-time",
+    "ctaTitle": "No account yet?",
+    "ctaSub": "Create a profile in two minutes and start getting matches today.",
+    "ctaButton": "Sign up free"
+  },
+  "footer": {
+    "address": "Address",
+    "phone": "Phone",
+    "addressValue": "Hanoi, Vietnam",
+    "phoneValue": "0000000000"
+  }
+}

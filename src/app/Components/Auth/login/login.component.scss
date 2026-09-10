@@ -1,0 +1,55 @@
+@use '../auth-shared' as *;
+
+/* ---------- Dang nhap bang Google ---------- */
+
+.auth-divider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0 14px;
+  font-size: 12.5px;
+  color: $faint;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: $line-soft;
+  }
+}
+
+// Google tu ve nut cua no vao day nen khong style duoc ben trong.
+.google-slot {
+  display: flex;
+  justify-content: center;
+
+  > div {
+    width: 100% !important;
+  }
+}
+
+// Nut du phong khi chua dien Client ID. Khoa lai, chi de giu bo cuc.
+.google-button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 6px;
+  opacity: .55;
+  cursor: not-allowed;
+
+  svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+}

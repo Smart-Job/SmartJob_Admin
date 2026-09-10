@@ -1,0 +1,95 @@
+{
+  "common": {
+    "appName": "SmartJob",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Bạn muốn tìm gì?",
+    "loading": "Đang tải...",
+    "systemError": "Lỗi hệ thống",
+    "networkError": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    "close": "Đóng"
+  },
+  "menu": {
+    "home": "Trang chủ",
+    "account": "Tài khoản",
+    "login": "Đăng nhập",
+    "logout": "Đăng xuất",
+    "language": "Ngôn ngữ"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "auth": {
+    "adminTag": "Quản trị",
+    "internal": "SmartJob Admin · Hệ thống nội bộ"
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "subtitle": "Dùng tài khoản quản trị để vào bảng điều khiển SmartJob.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "showPassword": "Hiện",
+    "hidePassword": "Ẩn",
+    "submit": "Đăng nhập",
+    "noAccount": "Chưa có tài khoản?",
+    "goRegister": "Đăng ký ngay",
+    "failed": "Đăng nhập thất bại",
+    "or": "hoặc",
+    "google": "Đăng nhập với Google",
+    "forgot": "Quên mật khẩu?"
+  },
+  "register": {
+    "title": "Đăng ký",
+    "name": "Họ tên",
+    "email": "Email",
+    "address": "Địa chỉ",
+    "password": "Mật khẩu",
+    "rePassword": "Nhập lại mật khẩu",
+    "submit": "Đăng ký",
+    "hasAccount": "Đã có tài khoản?",
+    "goLogin": "Đăng nhập",
+    "failed": "Đăng ký thất bại",
+    "subtitle": "Tạo tài khoản quản trị mới cho hệ thống SmartJob."
+  },
+  "home": {
+    "title": "Trang chủ",
+    "welcome": "Xin chào, đây là trang mẫu của bộ khung.",
+    "hint": "Thay nội dung này bằng màn hình đầu tiên của dự án.",
+    "badge": "Gợi ý việc làm bằng AI",
+    "heroTitle": "Việc đúng với bạn, tìm nhanh hơn.",
+    "heroSub": "Tạo hồ sơ một lần, SmartJob tự lọc và xếp hạng những tin tuyển dụng khớp nhất với bạn.",
+    "searchJob": "Vị trí, kỹ năng hoặc công ty",
+    "searchLocation": "Tỉnh, thành phố",
+    "searchButton": "Tìm việc",
+    "popular": "Tìm nhiều:",
+    "statJobs": "Việc làm đang tuyển",
+    "statCompanies": "Nhà tuyển dụng",
+    "statCandidates": "Ứng viên đã tạo hồ sơ",
+    "categories": "Nhóm ngành nổi bật",
+    "categoriesSub": "Chọn lĩnh vực bạn quan tâm để xem tin phù hợp.",
+    "catIt": "Công nghệ thông tin",
+    "catSales": "Kinh doanh",
+    "catMarketing": "Marketing",
+    "catHr": "Nhân sự",
+    "catFinance": "Tài chính",
+    "catDesign": "Thiết kế",
+    "jobsUnit": "việc làm",
+    "featured": "Việc làm nổi bật",
+    "featuredSub": "Những tin khớp nhất với hồ sơ của bạn.",
+    "viewAll": "Xem tất cả",
+    "years": "năm",
+    "million": "triệu",
+    "fullTime": "Toàn thời gian",
+    "ctaTitle": "Chưa có tài khoản?",
+    "ctaSub": "Tạo hồ sơ trong hai phút và nhận gợi ý việc làm ngay hôm nay.",
+    "ctaButton": "Đăng ký miễn phí"
+  },
+  "footer": {
+    "address": "Địa chỉ",
+    "phone": "Số điện thoại",
+    "addressValue": "Hà Nội, Việt Nam",
+    "phoneValue": "0000000000"
+  }
+}

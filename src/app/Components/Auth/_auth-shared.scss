@@ -1,0 +1,350 @@
+// ============================================================
+// Style dùng chung cho Đăng nhập / Đăng ký của trang quản trị.
+// Nạp bằng:  @use '../auth-shared' as *;
+//
+// Bố cục "khung phần mềm nội bộ": thanh ứng dụng trải hết chiều ngang
+// ở trên, thanh chân trang ở dưới, form nằm trong panel trắng ở giữa.
+// Chính hai thanh này lấp đầy trang và làm nó đọc ra là phần mềm nội
+// bộ — trang web giới thiệu không có thanh kiểu này ở màn đăng nhập.
+// ============================================================
+
+// Bảng màu quản trị SmartJob — đỏ.
+// Đỏ chỉ xuất hiện ở nút, liên kết và nhãn "Quản trị"; không tô mảng lớn.
+$brand: #D02020;
+$brand-dark: #A81919; // hover
+$brand-deep: #7F1212; // chữ đậm
+$brand-tint: #FDEFEF; // nền nhãn
+
+$ink: #1D2027;
+$ink-soft: #3B4049;
+$muted: #6B7280;
+$faint: #9CA1AB;
+$line: #E2E2E7;
+$line-soft: #EFEFF2;
+$bg: #F2F3F5;
+
+// styles.scss đặt font toàn cục là Times New Roman. Trang này cần sans-serif,
+// nếu không mọi thứ bên dưới đều bị kéo về cảm giác văn bản Word.
+$sans: "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
+
+.auth-page {
+  // Ba hàng: thanh trên, vùng nội dung co giãn, thanh chân.
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  flex: 1 0 auto;
+  font-family: $sans;
+  color: $ink;
+  background-color: $bg;
+}
+
+/* ---------- Thanh ứng dụng ---------- */
+
+.auth-bar {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  height: 60px;
+  padding: 0 28px;
+  background-color: #fff;
+  border-bottom: 1px solid $line;
+}
+
+.auth-bar-logo {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+.auth-bar-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  background-color: $line;
+}
+
+// Nhãn môi trường, đúng kiểu thanh công cụ của phần mềm quản trị.
+.auth-bar-tag {
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: $brand-deep;
+  background-color: $brand-tint;
+  border-radius: 5px;
+}
+
+.auth-bar-right {
+  margin-left: auto;
+}
+
+/* ---------- Vùng nội dung ---------- */
+
+.auth-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 452px;
+  padding: 34px 40px 30px;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(29, 32, 39, .04), 0 14px 34px -10px rgba(29, 32, 39, .12);
+}
+
+// Linh vật Jobi đứng ở góc dưới phải vùng nội dung, sát thanh chân.
+// Lấp chỗ trống mà không chen vào panel. Ẩn khi màn hẹp vì sẽ đè lên form.
+.auth-art {
+  position: absolute;
+  right: 44px;
+  bottom: 0;
+  width: 160px;
+  height: auto;
+  pointer-events: none;
+}
+
+.auth-title {
+  margin-bottom: 8px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+// Vạch mảnh ngăn phần giới thiệu với phần nhập liệu, cho panel có nhịp
+// thay vì một khối chữ chạy liền.
+.auth-sub {
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $muted;
+  border-bottom: 1px solid $line-soft;
+}
+
+/* ---------- Ô nhập ---------- */
+
+.form-group {
+  margin-bottom: 18px;
+
+  // Không áp cho label nằm trong .form-head.
+  > label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $ink-soft;
+  }
+}
+
+// Hàng nhãn có thêm liên kết phụ bên phải, ví dụ "Quên mật khẩu?".
+.form-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 7px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: $ink-soft;
+  }
+}
+
+.form-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: $brand;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.input-wrap {
+  position: relative;
+
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $faint;
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: color .14s;
+  }
+
+  input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    font: inherit;
+    font-size: 14.5px;
+    color: $ink;
+    background-color: #fff;
+    border: 1px solid $line;
+    border-radius: 8px;
+    transition: border-color .14s, box-shadow .14s;
+
+    &::placeholder {
+      color: $faint;
+    }
+
+    &:hover {
+      border-color: #CDCED5;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $brand;
+      box-shadow: 0 0 0 3px rgba(208, 32, 32, .12);
+    }
+  }
+
+  &:focus-within .input-icon {
+    color: $brand;
+  }
+}
+
+// Ô mật khẩu có nút chữ "Hiện / Ẩn" nằm trong ô, phải chừa chỗ bên phải.
+.input-wrap--toggle input {
+  padding-right: 56px;
+}
+
+.input-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $muted;
+  background: none;
+  border: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color .14s;
+
+  &:hover {
+    color: $brand;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+.auth-button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 12px 18px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: #fff;
+  background-color: $brand;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(127, 18, 18, .28);
+  transition: background-color .14s, box-shadow .14s;
+
+  &:hover {
+    background-color: $brand-dark;
+    box-shadow: 0 3px 10px rgba(127, 18, 18, .26);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-deep;
+    outline-offset: 2px;
+  }
+}
+
+.auth-footer {
+  margin-top: 22px;
+  padding-top: 18px;
+  font-size: 13.5px;
+  text-align: center;
+  color: $muted;
+  border-top: 1px solid $line-soft;
+
+  a {
+    font-weight: 600;
+    color: $brand;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* ---------- Thanh chân trang ---------- */
+
+.auth-foot {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  height: 48px;
+  padding: 0 28px;
+  font-size: 12px;
+  color: $faint;
+  background-color: #fff;
+  border-top: 1px solid $line;
+
+  span:last-child {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 900px) {
+  // Dưới mốc này linh vật sẽ đè lên panel.
+  .auth-art {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-bar,
+  .auth-foot {
+    padding: 0 16px;
+  }
+
+  .auth-bar {
+    gap: 11px;
+  }
+
+  .auth-body {
+    align-items: flex-start;
+    padding: 28px 16px;
+  }
+
+  .auth-panel {
+    padding: 26px 22px 24px;
+  }
+
+  .auth-title {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page *,
+  .auth-page *::before {
+    transition: none !important;
+  }
+}

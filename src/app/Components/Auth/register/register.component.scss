@@ -1,0 +1,84 @@
+@use '../auth-shared' as *;
+
+// Form đăng ký có 4 ô. Panel rộng hơn trang đăng nhập và xếp ô thành hai
+// cột cho khỏi cao lêu nghêu.
+.auth-panel {
+  max-width: 560px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0 20px;
+  grid-template-columns: 1fr 1fr;
+}
+
+// Panel rộng hơn nên linh vật phải rút sớm hơn, nếu không sẽ đè lên form.
+@media (max-width: 1000px) {
+  .auth-art {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Bao loi tra ve tu backend ---------- */
+
+// Chi trang dang ky hien loi ngay tren form; trang dang nhap bao bang toast.
+// De o day thay vi trong file dung chung de trang dang nhap khoi phai tai theo.
+//
+// Mau chu de la DO nen o dang loi khong the chi doi moi mau vien - nhin y het o
+// dang duoc chon. Phai to them nen hong nhat thi moi doc ra la "sai" chu khong
+// phai "dang go".
+
+$danger: #A4141B;
+$danger-line: #E4A0A0;
+$danger-bg: #FDF2F2;
+
+// Khung do tren dau form: cau tong + nhung loi khong gan duoc vao o nao.
+.form-alert {
+  margin-bottom: 18px;
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $danger;
+  background-color: $danger-bg;
+  border: 1px solid $danger-line;
+  border-radius: 6px;
+
+  ul {
+    margin: 5px 0 0;
+    padding-left: 17px;
+  }
+
+  li {
+    margin-top: 2px;
+  }
+}
+
+.form-group.has-error {
+  .input-wrap input {
+    background-color: $danger-bg;
+    border-color: $danger-line;
+
+    &:focus {
+      border-color: $danger;
+      box-shadow: 0 0 0 3px rgba(164, 20, 27, .12);
+    }
+  }
+
+  .input-wrap .input-icon {
+    color: $danger;
+  }
+}
+
+// Dong chu do ngay duoi o.
+.field-error {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $danger;
+}
