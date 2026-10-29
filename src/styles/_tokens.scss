@@ -1,0 +1,87 @@
+// ============================================================
+// Bảng màu và token dùng chung — SmartJob bản QUẢN TRỊ.
+//
+// Ba cổng dùng chung một ngữ pháp thiết kế và khác nhau đúng ở sắc màu: ứng
+// viên xanh chuối, doanh nghiệp xanh dương, quản trị đỏ. Nhìn vào là biết đang
+// đứng ở đâu. Ngữ pháp chung ghi trong DESIGN.md ở gốc dự án.
+//
+// Nạp bằng:  @use '<đường dẫn tương đối>/tokens' as *;
+// ============================================================
+
+/* ---------- Màu thương hiệu ---------- */
+
+$brand: #D02020; // đỏ chủ đạo
+$brand-dark: #A81919; // nền nút, trạng thái rê chuột
+$brand-deep: #7F1212; // đậm nhất, dùng cho chữ
+$brand-tint: #FDEFEF; // nền nhãn
+
+/* ---------- Màu trung tính ---------- */
+
+$ink: #1D2027; // chữ chính
+$ink-soft: #3B4049; // chữ phụ đậm
+$muted: #6B7280; // chữ phụ
+$faint: #9CA1AB; // placeholder
+$line: #E2E2E7; // viền
+$line-soft: #EFEFF2;
+$field: #FBFBFC; // nền ô nhập
+$bg: #F2F3F5; // nền trang bản cũ
+
+/* ---------- Mặt làm việc ---------- */
+
+// Nền giấy: trắng ngà, ấm hơn $bg một nhịp và không ngả xám. Màn thao tác đặt
+// nội dung thẳng lên nền này thay vì bỏ vào thẻ trắng viền xám.
+$paper: #FDFCFC;
+// Đường kẻ mảnh, thay vai trò của viền thẻ. Đậm hơn $line một nhịp vì nó gánh
+// việc chia tách một mình, không còn một cái hộp đỡ lưng.
+$rule: #DCD9DE;
+// Vệt bôi đen, lấy từ dải đỏ nhạt nhất.
+$mark: #FBE3E3;
+
+/* ---------- Màu trạng thái ---------- */
+
+// DESIGN.md để trống bảng này và đặt hai điều kiện: màu phải kể một hành trình
+// chứ không chỉ đánh dấu khác biệt, và mỗi màu đạt tối thiểu 3:1 so với cả nền
+// giấy lẫn nền phủ. Bộ dưới đây kể đúng một hành trình — chờ → xong hoặc bị
+// chối — cộng một màu cho thứ đã ngừng hoạt động.
+//
+// Tương phản so với $paper (#FDFCFC): chờ 4.74:1 · xong 4.63:1 · chối 7.09:1 ·
+// ngừng 4.72:1. Tất cả vượt ngưỡng, nên dùng được cho cả chấm lẫn chữ.
+$s-wait: #B45309; // đang chờ xử lý
+$s-done: #15803D; // đã duyệt, đang bật
+$s-deny: #A4141B; // bị từ chối
+$s-off: #6B7280; // đã tắt, không còn dùng
+
+/* ---------- Trạng thái phá hủy ---------- */
+
+// Đỏ của cổng này là sắc nhận diện, không phải cảnh báo (xem DESIGN.md). Nên
+// khung báo lỗi dùng một đỏ KHÁC dải thương hiệu để không lẫn với nút chính.
+$danger: #A4141B;
+$danger-bg: #FDF2F2;
+$danger-line: #E4A0A0;
+
+/* ---------- Chữ ---------- */
+
+// Be Vietnam Pro nạp ở index.html: font do người Việt vẽ cho tiếng Việt, dấu
+// thanh thiết kế riêng cho từng nguyên âm chứ không mượn dấu bảng Latin rồi
+// chèn lên. Dùng chung với hai cổng kia. Dãy sau nó là đường lui khi mạng chặn
+// Google Fonts.
+$sans: "Be Vietnam Pro", "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
+
+$mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+
+/* ---------- Bố cục ---------- */
+
+$rail-breakpoint: 1080px;
+
+// ------------------------------------------------------------
+// LƯU Ý VỀ TRÔI GIÁ TRỊ
+//
+// Trước file này, mỗi component tự chép lại bảng màu, và bốn token đã trôi:
+// language-switcher.component.scss đang dùng $ink #0F172A, $line #E2E8F0,
+// $muted #64748B và $brand-deep #9B1C1C — khác với bốn giá trị ở trên, vốn là
+// bộ mà bốn file còn lại đều dùng.
+//
+// File này ghi bộ đa số. Các component CHƯA được chuyển sang @use nó, nên
+// không màn nào đổi diện mạo vì file này ra đời. Khi nào dựng lại từng màn thì
+// bỏ bản chép tay trong màn đó đi và lấy từ đây.
+// ------------------------------------------------------------

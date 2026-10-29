@@ -1,0 +1,196 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'vrf.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ request?.companyName || company?.name || ('vrf.detailTitle' | translate) }}</h1>
+      <button type="button" class="link-act" (click)="goQueue()">
+        {{ 'vrf.backToQueue' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub" *ngIf="request">
+      <span class="num">{{ 'vrf.taxCode' | translate }} {{ request.taxCode }}</span>
+      <span class="sep">&middot;</span>
+      <span class="num">
+        {{ 'vrf.submittedAt' | translate }}
+        {{ request.submittedAt | date:'dd/MM/yyyy HH:mm' }}
+      </span>
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goQueue()">
+          {{ 'vrf.backToQueue' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && request">
+
+    <!-- ---------- Trang thai va hanh dong ---------- -->
+
+    <div class="act-row">
+      <span class="stat" [attr.data-s]="tone(request.status)">
+        <span class="dot"></span>
+        {{ 'vrf.status.' + request.status | translate }}
+      </span>
+
+      <button type="button" class="link-act" *ngIf="company" (click)="openCompany()">
+        {{ 'vrf.openCompany' | translate }}
+      </button>
+
+      <ng-container *ngIf="canDecide && !pending">
+        <button type="button" class="link-act" (click)="ask('approve')">
+          {{ 'vrf.approve' | translate }}
+        </button>
+        <button type="button" class="link-act link-act--danger" (click)="ask('reject')">
+          {{ 'vrf.reject' | translate }}
+        </button>
+      </ng-container>
+    </div>
+
+    <p class="fld-hint" *ngIf="!canDecide">
+      {{ 'vrf.alreadyDecided' | translate: {name: request.reviewerName || '—'} }}
+    </p>
+
+    <p class="fld-hint" *ngIf="request.rejectionReason">
+      {{ 'vrf.reason' | translate }}: {{ request.rejectionReason }}
+    </p>
+
+    <!-- ---------- Giay phep kinh doanh ---------- -->
+
+    <h2 class="sub-head">{{ 'vrf.docTitle' | translate }}</h2>
+    <app-doc-view [url]="request.businessRegistrationDocumentUrl"></app-doc-view>
+
+    <div class="ask" *ngIf="pending">
+      <p *ngIf="pending === 'approve'">
+        {{ 'vrf.askApprove' | translate: {name: request.companyName} }}
+      </p>
+      <p *ngIf="pending === 'reject'">
+        {{ 'vrf.askReject' | translate: {name: request.companyName} }}
+      </p>
+
+      <div class="ask-fld" *ngIf="pending === 'reject'">
+        <label class="fld-label" for="reason">{{ 'vrf.reasonLabel' | translate }}</label>
+        <textarea class="fld" id="reason" name="reason" rows="2"
+                  [(ngModel)]="reason" (input)="reasonError = ''"></textarea>
+        <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
+      </div>
+
+      <div class="ask-fld">
+        <label class="fld-label" for="note">{{ 'vrf.noteLabel' | translate }}</label>
+        <textarea class="fld" id="note" name="note" rows="2" [(ngModel)]="note"></textarea>
+      </div>
+
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirm()">
+          {{ (sending ? 'vrf.sending'
+                : (pending === 'approve' ? 'vrf.confirmApprove' : 'vrf.confirmReject'))
+              | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Ho so cong ty ---------- -->
+
+    <ng-container *ngIf="company">
+      <h2 class="sub-head">{{ 'vrf.companyTitle' | translate }}</h2>
+
+      <dl class="facts">
+        <!-- companyType co the null khi doanh nghiep chua dien ho so. -->
+        <div *ngIf="company.companyType">
+          <dt>{{ 'co.type.label' | translate }}</dt>
+          <dd>{{ 'co.type.' + company.companyType | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'co.status.label' | translate }}</dt>
+          <dd>
+            <span class="stat" [attr.data-s]="coTone(company.verificationStatus)">
+              <span class="dot"></span>
+              {{ 'co.status.' + company.verificationStatus | translate }}
+            </span>
+          </dd>
+        </div>
+        <div *ngIf="company.tradeName">
+          <dt>{{ 'co.tradeName' | translate }}</dt>
+          <dd>{{ company.tradeName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'co.owner' | translate }}</dt>
+          <dd>{{ company.ownerFullName || company.ownerEmail || '—' }}</dd>
+        </div>
+        <div *ngIf="company.ownerEmail">
+          <dt>{{ 'co.ownerEmail' | translate }}</dt>
+          <dd>{{ company.ownerEmail }}</dd>
+        </div>
+        <div *ngIf="company.phone">
+          <dt>{{ 'co.phone' | translate }}</dt>
+          <dd class="num">{{ company.phone }}</dd>
+        </div>
+        <div *ngIf="company.website && !company.noWebsite">
+          <dt>{{ 'co.website' | translate }}</dt>
+          <dd>
+            <a class="link-act" [href]="company.website" target="_blank" rel="noopener">
+              {{ company.website }}
+            </a>
+          </dd>
+        </div>
+        <div *ngIf="place">
+          <dt>{{ 'co.address' | translate }}</dt>
+          <dd>{{ place }}</dd>
+        </div>
+      </dl>
+
+      <div class="prose" *ngIf="company.description">
+        <h3 class="sub-head">{{ 'co.description' | translate }}</h3>
+        <p>{{ company.description }}</p>
+      </div>
+    </ng-container>
+
+    <!-- ---------- Lich su cua lan nop nay ---------- -->
+
+    <h2 class="sub-head hist-head">{{ 'vrf.historyTitle' | translate }}</h2>
+
+    <p class="state" *ngIf="!histories.length">{{ 'vrf.noHistory' | translate }}</p>
+
+    <ol class="hist" *ngIf="histories.length">
+      <li class="hist-item" *ngFor="let h of histories">
+        <p class="hist-when num">{{ h.reviewedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+        <p class="hist-what">
+          <span class="stat" [attr.data-s]="tone(h.newRequestStatus || h.action)">
+            <span class="dot"></span>
+            {{ 'vrf.status.' + h.action | translate }}
+          </span>
+          <span class="hist-by" *ngIf="h.reviewerName">&mdash; {{ h.reviewerName }}</span>
+        </p>
+
+        <p class="hist-note" *ngIf="h.rejectionReason">
+          {{ 'vrf.reason' | translate }}: {{ h.rejectionReason }}
+        </p>
+        <p class="hist-note" *ngIf="h.note">{{ h.note }}</p>
+      </li>
+    </ol>
+
+  </div>
+
+</div>

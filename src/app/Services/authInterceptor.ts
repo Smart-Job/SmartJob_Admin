@@ -6,7 +6,18 @@ import {UserService} from './userService';
 
 let refreshInFlight: Observable<string> | null = null;
 
-const SKIP_URLS = ['auth/refresh-token', 'auth/login', 'auth/google', 'register'];
+// Các URL không được chạy qua cơ chế refresh: bản thân chúng là lúc chưa có
+// phiên, 401 ở đây nghĩa là sai mật khẩu chứ không phải token hết hạn.
+//
+// Lưu ý 'auth/admin/login' phải liệt kê riêng: so khớp ở đây là includes(),
+// mà chuỗi 'auth/admin/login' KHÔNG chứa 'auth/login'.
+const SKIP_URLS = [
+  'auth/refresh-token',
+  'auth/admin/login',
+  'auth/login',
+  'auth/google',
+  'register'
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (SKIP_URLS.some(url => req.url.includes(url))) {

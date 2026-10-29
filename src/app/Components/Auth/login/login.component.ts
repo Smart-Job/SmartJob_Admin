@@ -4,7 +4,7 @@ import {AfterViewInit, Component, ElementRef, Input, NgZone, ViewChild} from '@a
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {GOOGLE_CLIENT_ID} from '../../../app.config';
+import {GOOGLE_CLIENT_ID} from '../../../app.constants';
 import {User} from '../../../Models/user';
 import {ResponseBackend} from '../../../Models/response';
 import {TokenService} from '../../../Services/tokenService';
@@ -64,7 +64,7 @@ export class LoginComponent implements AfterViewInit {
         this.code = response.statusCode;
         if (response.success) {
           this.toast.success(response.message);
-          this.router.navigate(['/home']);
+          this.router.navigate(['/resume-templates']);
         } else {
           this.toast.error(response.message);
         }
@@ -123,7 +123,7 @@ export class LoginComponent implements AfterViewInit {
       next: (result: ResponseBackend) => {
         if (result.success) {
           this.toast.success(result.message);
-          this.router.navigate(['/home']);
+          this.router.navigate(['/resume-templates']);
         } else {
           this.toast.error(result.message ?? this.translate.instant('login.failed'));
         }

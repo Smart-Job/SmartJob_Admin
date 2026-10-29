@@ -1,0 +1,223 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pm.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ post?.title || ('pm.detailTitle' | translate) }}</h1>
+      <button type="button" class="link-act" (click)="goQueue()">
+        {{ 'pm.backToQueue' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub" *ngIf="post">
+      <span *ngIf="post.company">{{ post.company.name }}</span>
+      <ng-container *ngIf="post.company">
+        <span class="sep">&middot;</span>
+      </ng-container>
+      <span class="num">{{ 'pm.revision' | translate }} {{ post.contentRevision }}</span>
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goQueue()">
+          {{ 'pm.backToQueue' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && post">
+
+    <!-- ---------- Trang thai va hanh dong ---------- -->
+
+    <div class="act-row">
+      <span class="stat" [attr.data-s]="tone(post.moderationStatus)">
+        <span class="dot"></span>
+        {{ 'pm.status.' + post.moderationStatus | translate }}
+      </span>
+
+      <span class="tag">{{ 'pm.postStatus.' + post.status | translate }}</span>
+
+      <span class="stat" data-s="deny" *ngIf="post.publicationHeld">
+        <span class="dot"></span>
+        {{ 'pm.held' | translate }}
+      </span>
+
+      <button type="button" class="link-act" *ngIf="post.company" (click)="openCompany()">
+        {{ 'pm.openCompany' | translate }}
+      </button>
+
+      <ng-container *ngIf="!pending">
+        <button type="button" class="link-act" *ngIf="actions.includes('approve')"
+                (click)="ask('approve')">{{ 'pm.approve' | translate }}</button>
+        <button type="button" class="link-act link-act--danger" *ngIf="actions.includes('reject')"
+                (click)="ask('reject')">{{ 'pm.reject' | translate }}</button>
+        <button type="button" class="link-act link-act--danger" *ngIf="actions.includes('hide')"
+                (click)="ask('hide')">{{ 'pm.hide' | translate }}</button>
+        <button type="button" class="link-act" *ngIf="actions.includes('restore')"
+                (click)="ask('restore')">{{ 'pm.restore' | translate }}</button>
+      </ng-container>
+    </div>
+
+    <p class="fld-hint" *ngIf="!actions.length">
+      {{ 'pm.noAction.' + post.moderationStatus | translate }}
+    </p>
+
+    <p class="row-warn" *ngIf="movedOn">
+      {{ 'pm.movedOn' | translate: {submitted: post.submittedRevision, current: post.contentRevision} }}
+    </p>
+
+    <p class="fld-hint" *ngIf="post.moderationReason">
+      {{ 'pm.reason' | translate }}: {{ post.moderationReason }}
+    </p>
+
+    <!-- Buoc hoi lai. Khong lay lai duoc bang mot cu bam nen ca bon hanh dong
+         deu di qua day. -->
+    <div class="ask" *ngIf="pending">
+      <p>{{ 'pm.ask.' + pending | translate: {title: post.title} }}</p>
+
+      <div class="ask-fld" *ngIf="needsReason">
+        <label class="fld-label" for="reason">{{ 'pm.reasonLabel' | translate }}</label>
+        <textarea class="fld" id="reason" name="reason" rows="2"
+                  [(ngModel)]="reason" (input)="reasonError = ''"></textarea>
+        <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
+      </div>
+
+      <!-- Hide va restore khong nhan note, chi nhan reason. -->
+      <div class="ask-fld" *ngIf="pending === 'approve' || pending === 'reject'">
+        <label class="fld-label" for="note">{{ 'pm.noteLabel' | translate }}</label>
+        <textarea class="fld" id="note" name="note" rows="2" [(ngModel)]="note"></textarea>
+      </div>
+
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirm()">
+          {{ (sending ? 'pm.sending' : 'pm.confirm.' + pending) | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Noi dung tin ---------- -->
+
+    <h2 class="sub-head">{{ 'pm.contentTitle' | translate }}</h2>
+
+    <dl class="facts">
+      <div *ngIf="post.jobPosition">
+        <dt>{{ 'pm.jobPosition' | translate }}</dt>
+        <dd>{{ post.jobPosition.name }}</dd>
+      </div>
+      <div *ngIf="pay">
+        <dt>{{ 'pm.pay' | translate }}</dt>
+        <dd class="num">{{ pay }}</dd>
+      </div>
+      <div *ngIf="post.positions">
+        <dt>{{ 'pm.positions' | translate }}</dt>
+        <dd class="num">{{ post.positions }}</dd>
+      </div>
+      <div *ngIf="experience">
+        <dt>{{ 'pm.experience' | translate }}</dt>
+        <dd>{{ experience }}</dd>
+      </div>
+      <div *ngIf="post.workType">
+        <dt>{{ 'pm.workType' | translate }}</dt>
+        <dd>{{ post.workType }}</dd>
+      </div>
+      <div *ngIf="post.jobType">
+        <dt>{{ 'pm.jobType' | translate }}</dt>
+        <dd>{{ post.jobType }}</dd>
+      </div>
+      <div *ngIf="place">
+        <dt>{{ 'pm.place' | translate }}</dt>
+        <dd>{{ place }}</dd>
+      </div>
+      <div *ngIf="post.activeDate || post.expireDate">
+        <dt>{{ 'pm.runs' | translate }}</dt>
+        <dd class="num">
+          {{ post.activeDate ? (post.activeDate | date:'dd/MM/yyyy') : '—' }}
+          &rarr;
+          {{ post.expireDate ? (post.expireDate | date:'dd/MM/yyyy') : '—' }}
+        </dd>
+      </div>
+      <div *ngIf="post.lastModifiedAt">
+        <dt>{{ 'pm.lastModified' | translate }}</dt>
+        <dd class="num">{{ post.lastModifiedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+    </dl>
+
+    <p class="flags" *ngIf="post.urgentHiring || post.featureJob || post.showContactInformation">
+      <span class="tag" *ngIf="post.urgentHiring">{{ 'pm.urgentHiring' | translate }}</span>
+      <span class="tag" *ngIf="post.featureJob">{{ 'pm.featureJob' | translate }}</span>
+      <span class="tag" *ngIf="post.showContactInformation">
+        {{ 'pm.showsContact' | translate }}
+      </span>
+    </p>
+
+    <div class="prose" *ngIf="post.description">
+      <h3 class="sub-head">{{ 'pm.description' | translate }}</h3>
+      <p>{{ post.description }}</p>
+    </div>
+
+    <div class="tag-group" *ngIf="post.skills?.length">
+      <h3 class="sub-head">{{ 'pm.skills' | translate }}</h3>
+      <p><span class="tag" *ngFor="let s of post.skills">{{ s.name }}</span></p>
+    </div>
+
+    <div class="tag-group" *ngIf="post.benefits?.length">
+      <h3 class="sub-head">{{ 'pm.benefits' | translate }}</h3>
+      <p><span class="tag" *ngFor="let b of post.benefits">{{ b.name }}</span></p>
+    </div>
+
+    <!-- ---------- Lich su kiem duyet ---------- -->
+
+    <h2 class="sub-head hist-head">{{ 'pm.historyTitle' | translate }}</h2>
+
+    <p class="fld-hint" *ngIf="historyError">{{ historyError }}</p>
+
+    <p class="state" *ngIf="!historyError && !histories.length">
+      {{ 'pm.noHistory' | translate }}
+    </p>
+
+    <ol class="hist" *ngIf="histories.length">
+      <li class="hist-item" *ngFor="let h of histories">
+        <p class="hist-when num">{{ h.occurredAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+        <p class="hist-what">
+          <span class="stat" [attr.data-s]="tone(h.newStatus || '')">
+            <span class="dot"></span>
+            {{ h.action }}
+          </span>
+          <span class="hist-by" *ngIf="h.source">&mdash; {{ h.source }}</span>
+        </p>
+
+        <p class="hist-move num" *ngIf="h.previousStatus && h.newStatus">
+          {{ 'pm.status.' + h.previousStatus | translate }}
+          &rarr;
+          {{ 'pm.status.' + h.newStatus | translate }}
+          <ng-container *ngIf="h.contentRevision !== null">
+            &middot; {{ 'pm.revision' | translate }} {{ h.contentRevision }}
+          </ng-container>
+        </p>
+
+        <p class="hist-note" *ngIf="h.reason">{{ h.reason }}</p>
+      </li>
+    </ol>
+
+  </div>
+
+</div>

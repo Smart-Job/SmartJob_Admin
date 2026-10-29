@@ -1,0 +1,195 @@
+// Riêng của màn danh sách template: thanh lọc và lưới tờ giấy.
+// Khung trang, chip, nút, chấm trạng thái, dải số trang nằm ở styles/_work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+// Khổ A4 ở 96dpi là 794×1123, tỉ lệ 1:1.414. Ô rộng 208px nên tờ giấy cao
+// 294px. Hai số này phải đi cùng nhau, đổi một cái là ảnh bị méo.
+$paper-w: 208px;
+$paper-h: 294px;
+
+/* ---------- Thanh lọc ---------- */
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+
+/* ---------- Lưới tờ giấy ---------- */
+
+.sheets {
+  display: grid;
+  gap: 32px 26px;
+  grid-template-columns: repeat(auto-fill, $paper-w);
+  justify-content: start;
+  padding-top: 26px;
+}
+
+// Không hộp: ô chỉ là tờ giấy cộng chữ bên dưới, không nền trắng, không viền
+// bao, không bo góc quanh cả ô.
+.sheet {
+  width: $paper-w;
+}
+
+// Tờ giấy — vật thể duy nhất trong hệ thống được đổ bóng.
+.sheet-paper {
+  display: block;
+  width: $paper-w;
+  height: $paper-h;
+  overflow: hidden;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(18, 25, 11, .06);
+  transition: box-shadow .16s, transform .16s;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  &:hover {
+    box-shadow: 0 12px 28px rgba(18, 25, 11, .13);
+    transform: translateY(-3px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}
+
+// Chưa có ảnh thumbnail. Backend có thumbnailFileId nhưng FE chưa có màn tải
+// ảnh lên, nên trạng thái này là bình thường chứ không phải lỗi.
+.sheet-blank {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: $faint;
+
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.sheet-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding-top: 12px;
+}
+
+.sheet-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $ink;
+  text-decoration: none;
+  transition: color .16s;
+
+  &:hover {
+    color: $brand-deep;
+    text-decoration: underline;
+  }
+}
+
+.sheet-meta {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+// Công tắc trạng thái. Là nút nhưng nhìn như chữ: nền màu dành cho việc đang
+// chờ người dùng làm, còn đây là thông tin kèm một hành động.
+.sheet-stat {
+  padding: 2px 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: color .16s;
+
+  &:hover:not(:disabled) {
+    color: $brand-deep;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: .6;
+  }
+}
+
+/* ---------- Ô tạo mới ---------- */
+
+.sheet-add {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  width: $paper-w;
+  height: $paper-h;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $muted;
+  cursor: pointer;
+  background: none;
+  border: 1px dashed $rule;
+  border-radius: 4px;
+  transition: color .16s, border-color .16s, background-color .16s;
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $brand-tint;
+    border-color: $brand;
+  }
+}
+
+.sheet-add-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: $brand-dark;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sheets {
+    justify-content: center;
+  }
+
+  .filter-find {
+    max-width: none;
+  }
+}

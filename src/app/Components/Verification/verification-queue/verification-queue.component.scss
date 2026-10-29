@@ -1,0 +1,47 @@
+// Riêng của hàng đợi xác minh. Khung trang, hàng, chip, chấm trạng thái, khung
+// hỏi lại và dải số trang nằm ở styles/_work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+
+// Dấu giữa của dòng dự kiện. Dùng khoảng trắng hai bên thay vì margin để nó
+// xuống dòng cùng với cụm chữ nó ngăn.
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+// Hàng hành động: liên kết, không phải nút — một màn chỉ có một nút nền, và ở
+// đây nút đó nằm trong khung hỏi lại. Đặt tên .acts chứ không .row-act, vì
+// .row-act trong _work.scss là việc khác: nâng nội dung bấm được lên trên lớp
+// phủ .row-open.
+.acts {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.ask-fld {
+  margin-top: 12px;
+
+  .fld {
+    max-width: 560px;
+  }
+}

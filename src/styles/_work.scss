@@ -1,0 +1,509 @@
+// ============================================================
+// Từ vựng bề mặt làm việc — hiện thực của DESIGN.md.
+//
+// Mọi lớp ở đây sống DƯỚI `.work`, và `.work` nằm ở thẻ gốc của mỗi màn thao
+// tác. Đặt ở global thay vì trong từng component là có chủ ý: năm màn dùng
+// chung đúng một bộ hàng, chip, nút và chấm trạng thái, nên chép vào từng
+// component sẽ vừa nhân bản vừa để giá trị trôi — đúng cái `_tokens.scss` ghi
+// ở cuối file là đã từng xảy ra.
+//
+// Component chỉ còn giữ phần RIÊNG của màn đó.
+// ============================================================
+
+@use 'tokens' as *;
+/* ---------- Khung trang ---------- */
+
+// <app-menu> là rãnh dọc position: fixed nên không tự đẩy nội dung ra. Trang
+// tự chừa bằng biến --sidebar-w, và transition khớp nhịp thu/mở của rãnh.
+.work-page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-left: var(--sidebar-w);
+  transition: padding-left .22s ease;
+}
+
+// Moi thu con lai song DUOI .work: ten nhu .btn, .row, .state o pham vi
+// global se dung voi code khac. The goc mang ca hai class: class="work work-page".
+.work {
+
+
+
+  // Cột làm việc: hẹp, căn giữa, lề ngoài 28px. 1120px là chỗ một bảng sáu cột
+  // còn đọc được mà dòng chữ chưa quá dài.
+  .work-head,
+  .work-body {
+    width: 100%;
+    max-width: 1120px;
+    padding-right: 28px;
+    padding-left: 28px;
+    margin: 0 auto;
+  }
+
+  .work-head {
+    padding-top: 34px;
+    padding-bottom: 20px;
+  }
+
+  .work-body {
+    padding-bottom: 56px;
+  }
+
+  /* ---------- Đầu trang ---------- */
+
+  // Nhãn khu, chữ thường — DESIGN.md cấm VIẾT HOA giãn chữ làm nhãn mục.
+  .crumb {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  .work-head h1 {
+    margin: 5px 0 7px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.03em;
+  }
+
+  // Hàng tiêu đề + hành động. Nút căn giữa theo dòng h1, không theo đáy cả cụm.
+  .head-row {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 5px 0 7px;
+
+    h1 {
+      margin: 0;
+    }
+  }
+
+  .head-sub {
+    max-width: 68ch;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: $muted;
+  }
+
+  // Tiêu đề mục. Khoảng trống trên lớn hơn dưới, theo DESIGN.md.
+  .sub-head {
+    margin: 22px 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  /* ---------- Nút và liên kết hành động ---------- */
+
+  .btn {
+    padding: 10px 18px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    background-color: $brand-dark;
+    border: 0;
+    border-radius: 8px;
+    transition: background-color .16s;
+
+    &:hover:not(:disabled) {
+      background-color: $brand-deep;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+  }
+
+  // Hành động phụ là LIÊN KẾT, không phải nút — một màn chỉ có một nút nền.
+  .link-act {
+    padding: 2px 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: $brand-deep;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color .16s;
+
+    &:hover:not(:disabled) {
+      color: $ink;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+      text-decoration: none;
+    }
+  }
+
+  // Hành động phá hủy: đỏ của cổng này là nhận diện chứ không phải cảnh báo, nên
+  // việc xoá phải tự phân biệt bằng CHỮ và một bước hỏi lại. Lớp này chỉ đổi màu
+  // để mắt không bỏ sót, không thay cho bước hỏi.
+  .link-act--danger {
+    color: $danger;
+  }
+
+  /* ---------- Ô nhập ---------- */
+
+  .fld {
+    width: 100%;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 13.5px;
+    color: $ink;
+    background-color: #fff;
+    border: 1px solid $line;
+    border-radius: 8px;
+    transition: border-color .16s, box-shadow .16s;
+
+    &::placeholder {
+      color: $faint;
+    }
+
+    &:focus {
+      border-color: $brand;
+      outline: 0;
+      box-shadow: 0 0 0 3px rgba(208, 32, 32, .13);
+    }
+  }
+
+  textarea.fld {
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  // Ô có biểu tượng. Khai báo chừa lề PHẢI đứng sau .fld: .fld đặt padding bằng
+  // lối viết gộp và sẽ ghi đè lề trái nếu đứng trước.
+  .fld-wrap {
+    position: relative;
+
+    svg {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      width: 18px;
+      height: 18px;
+      color: $faint;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .fld {
+      padding-left: 39px;
+    }
+  }
+
+  .fld-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $ink-soft;
+  }
+
+  .fld-hint {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  /* ---------- Bộ lọc ---------- */
+
+  .chips {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  // Bật lên thì ĐẢO HẲN nền, không nhuộm nhạt rồi đổi viền.
+  .chip {
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $muted;
+    cursor: pointer;
+    background-color: transparent;
+    border: 1px solid $rule;
+    border-radius: 999px;
+    transition: color .16s, background-color .16s, border-color .16s;
+
+    &:hover:not(.is-on) {
+      color: $ink;
+      border-color: $muted;
+    }
+
+    &.is-on {
+      color: #fff;
+      background-color: $brand-dark;
+      border-color: $brand-dark;
+    }
+  }
+
+  /* ---------- Trạng thái: chấm 7px + chữ mực ---------- */
+
+  // Màu sống trong --fg do [data-s] đặt, nên một bảng màu phục vụ cả chấm trong
+  // hàng lẫn chấm trong bộ lọc.
+  .stat {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $ink;
+    white-space: nowrap;
+  }
+
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background-color: var(--fg, #{$s-off});
+    border-radius: 999px;
+  }
+
+  [data-s='wait'] { --fg: #{$s-wait}; }
+  [data-s='done'] { --fg: #{$s-done}; }
+  [data-s='deny'] { --fg: #{$s-deny}; }
+  [data-s='off'] { --fg: #{$s-off}; }
+
+  /* ---------- Hàng danh sách ---------- */
+
+  .rows {
+    list-style: none;
+  }
+
+  // Không nền, không viền bao, không bo góc — chỉ một đường kẻ dưới. Lề âm 12px
+  // để kẻ ngang và vệt rê chuột tràn rộng hơn chữ, còn chữ vẫn thẳng mép với màn
+  // chi tiết.
+  .row {
+    position: relative;
+    padding: 15px 12px;
+    margin: 0 -12px;
+    border-bottom: 1px solid $rule;
+    transition: background-color .16s;
+
+    &:hover {
+      background-color: $brand-tint;
+    }
+  }
+
+  .row-main {
+    display: flex;
+    gap: 22px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .row-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: color .16s;
+  }
+
+  // Viết rời thay vì lồng `.row:hover &`: trong khối bọc `.work`, `&` mang cả
+  // tiền tố nên nó sinh ra `.row:hover .work .row-name` — không khớp gì.
+  .row:hover .row-name {
+    color: $brand-deep;
+  }
+
+  .row-meta {
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: $muted;
+  }
+
+  .row-side {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex: none;
+  }
+
+  // Hàng dẫn sang một trang khác thì là THẺ LIÊN KẾT phủ kín, không phải nút:
+  // mở tab mới và sao chép địa chỉ phải dùng được.
+  .row-open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    &:focus-visible {
+      outline: 2px solid $brand;
+      outline-offset: -2px;
+    }
+  }
+
+  // Hành động trong hàng phải nằm TRÊN thẻ phủ kín, nếu không bấm vào là đi mất.
+  .row-act {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---------- Nhãn dữ liệu ---------- */
+
+  .tag {
+    display: inline-block;
+    padding: 5px 11px;
+    font-family: $mono;
+    font-size: 12px;
+    color: $brand-deep;
+    background-color: $brand-tint;
+    border-radius: 999px;
+  }
+
+  /* ---------- Khung hỏi lại ---------- */
+
+  // Chen vào giữa dòng đọc, bo 10px. Đây là bước thay cho việc trông chờ vào màu
+  // đỏ để báo nguy hiểm.
+  .ask {
+    padding: 14px 16px;
+    margin: 10px -12px;
+    background-color: $brand-tint;
+    border-radius: 10px;
+
+    p {
+      max-width: 68ch;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+  }
+
+  .ask-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  /* ---------- Trạng thái tải / rỗng / lỗi ---------- */
+
+  // Không hộp: chữ đặt thẳng lên giấy.
+  .state {
+    padding: 48px 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: $muted;
+
+    p {
+      max-width: 68ch;
+    }
+  }
+
+  .state--bad {
+    color: $danger;
+  }
+
+  .state-act {
+    margin-top: 16px;
+  }
+
+  /* ---------- Khung báo lỗi của biểu mẫu ---------- */
+
+  .bad {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $danger;
+    background-color: $danger-bg;
+    border: 1px solid $danger-line;
+    border-radius: 10px;
+
+    ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+  }
+
+  .fld-bad {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: $danger;
+  }
+
+  .has-bad .fld {
+    background-color: $danger-bg;
+    border-color: $danger-line;
+  }
+
+  /* ---------- Dải số trang ---------- */
+
+  .pager {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-top: 18px;
+  }
+
+  .pager-text {
+    font-size: 12.5px;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pager-go {
+    display: flex;
+    gap: 7px;
+  }
+
+  .pager-go button {
+    padding: 7px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $ink-soft;
+    cursor: pointer;
+    background-color: transparent;
+    border: 1px solid $rule;
+    border-radius: 7px;
+    transition: color .16s, border-color .16s;
+
+    &:hover:not(:disabled) {
+      color: $brand-deep;
+      border-color: $muted;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+  }
+
+  /* ---------- Màn hẹp ---------- */
+
+  @media (max-width: 760px) {
+    .work-head,
+    .work-body {
+      padding-right: 16px;
+      padding-left: 16px;
+    }
+
+    .row-main {
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-page,
+    .work-page * {
+      transition: none !important;
+    }
+  }
+
+}

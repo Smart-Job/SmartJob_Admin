@@ -1,0 +1,24 @@
+// Riêng của danh sách người dùng: thanh lọc. Khung trang, hàng, chip, chấm
+// trạng thái và dải số trang nằm ở styles/_work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}

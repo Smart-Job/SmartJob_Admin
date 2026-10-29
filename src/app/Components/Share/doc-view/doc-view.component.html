@@ -1,0 +1,31 @@
+<ng-container *ngIf="fileId !== null">
+
+  <div class="doc-row">
+    <span class="doc-name">{{ fileName }}</span>
+
+    <button type="button" class="link-act" *ngIf="!compact && !preview"
+            [disabled]="loading" (click)="onPreview()">
+      {{ (loading ? 'doc.opening' : 'doc.view') | translate }}
+    </button>
+
+    <button type="button" class="link-act" *ngIf="!compact && preview"
+            (click)="onClosePreview()">
+      {{ 'doc.close' | translate }}
+    </button>
+
+    <button type="button" class="link-act" [disabled]="saving" (click)="onDownload()">
+      {{ (saving ? 'doc.saving' : 'doc.download') | translate }}
+    </button>
+  </div>
+
+  <p class="fld-bad" *ngIf="error">{{ error }}</p>
+
+  <!-- Khung xem tai cho. Dung blob URL nen khong goi lai mang khi cuon. -->
+  <div class="doc-frame" *ngIf="preview">
+    <img *ngIf="previewIsImage" [src]="preview" [alt]="fileName"/>
+    <iframe *ngIf="!previewIsImage" [src]="preview" [title]="fileName"></iframe>
+  </div>
+
+</ng-container>
+
+<p class="fld-hint" *ngIf="fileId === null">{{ 'doc.none' | translate }}</p>

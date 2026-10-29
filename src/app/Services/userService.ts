@@ -1,6 +1,6 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable, tap} from 'rxjs';
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
 import {buildHeaders} from './apiHeader';
 import {TokenService} from './tokenService';
@@ -20,8 +20,13 @@ export class UserService {
   idToken: string | undefined;
   tokenService: TokenService = new TokenService();
 
+  /**
+   * Đăng nhập quản trị. Dùng auth/admin/login chứ không phải auth/login:
+   * đây là cổng riêng cho tài khoản quản trị, cùng khuôn với auth/employer/login.
+   * Body và response giữ nguyên dạng {email, password} -> {accessToken, refreshToken, user}.
+   */
   login(email: string, password: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/login';
+    this.apiUrl = API_URL + 'auth/admin/login';
     const loginData = {
       email: email,
       password: password

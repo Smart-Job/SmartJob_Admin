@@ -1,0 +1,102 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'usr.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ 'usr.rolesTitle' | translate }}</h1>
+
+      <div class="head-acts" *ngIf="!loadError">
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'usr.backToList' | translate }}
+        </button>
+        <button type="button" class="btn" [disabled]="saving || loading || !changed"
+                (click)="onSave()">
+          {{ (saving ? 'usr.saving' : 'usr.save') | translate }}
+        </button>
+      </div>
+    </div>
+
+    <p class="head-sub">{{ 'usr.rolesSub' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'usr.backToList' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && user">
+
+    <h2 class="sub-head">{{ 'usr.whoTitle' | translate }}</h2>
+
+    <dl class="facts">
+      <div>
+        <dt>{{ 'usr.fullName' | translate }}</dt>
+        <dd>{{ user.fullName || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.email' | translate }}</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.kindLabel' | translate }}</dt>
+        <dd>{{ 'usr.kind.' + user.role | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.statusLabel' | translate }}</dt>
+        <dd>
+          <span class="stat" [attr.data-s]="user.active ? 'done' : 'off'">
+            <span class="dot"></span>
+            {{ (user.active ? 'usr.active' : 'usr.inactive') | translate }}
+          </span>
+        </dd>
+      </div>
+      <div *ngIf="user.companyName">
+        <dt>{{ 'usr.company' | translate }}</dt>
+        <dd>{{ user.companyName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.lastLogin' | translate }}</dt>
+        <dd class="num">
+          {{ user.lastLoginAt ? (user.lastLoginAt | date:'dd/MM/yyyy HH:mm') : ('usr.never' | translate) }}
+        </dd>
+      </div>
+    </dl>
+
+    <h2 class="sub-head role-head">{{ 'usr.pickRoles' | translate }}</h2>
+    <p class="fld-hint">{{ 'usr.pickRolesHint' | translate }}</p>
+
+    <p class="state" *ngIf="!roles.length">{{ 'usr.noRoles' | translate }}</p>
+
+    <ul class="picks" *ngIf="roles.length">
+      <li class="pick" *ngFor="let role of roles">
+        <label class="fld-check fld-check--thin">
+          <input type="checkbox" [checked]="isPicked(role.id)" (change)="toggleRole(role.id)"/>
+          <span>
+            <b>{{ role.name }}</b>
+            <small *ngIf="role.description">{{ role.description }}</small>
+            <small *ngIf="!role.description && role.systemCode">{{ role.systemCode }}</small>
+          </span>
+        </label>
+      </li>
+    </ul>
+
+  </div>
+
+</div>

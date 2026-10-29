@@ -1,0 +1,34 @@
+// Riêng của hàng đợi kiểm duyệt tin: thanh lọc và dòng nhắc nội dung đã đổi.
+// Khung trang, hàng, chip, chấm trạng thái, dải số trang nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+// Việc cần biết trước khi quyết, không phải lỗi: dùng mực màu chờ chứ không
+// nhuộm nền, và có chữ đứng một mình nên không trông chờ vào màu.
+.row-warn {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $s-wait;
+}

@@ -1,0 +1,126 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'co.section' | translate }}</p>
+    <h1>{{ 'co.listTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'co.listSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="text" class="fld" [(ngModel)]="keyword" name="keyword"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'co.searchPlaceholder' | translate"/>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" [class.is-on]="status === ''"
+                (click)="setStatus('')">{{ 'co.statusAll' | translate }}</button>
+        <button type="button" class="chip" *ngFor="let s of statuses"
+                [class.is-on]="status === s" (click)="setStatus(s)">
+          {{ 'co.status.' + s | translate }}
+        </button>
+      </div>
+
+      <!-- Loai hinh co 9 gia tri: qua nhieu cho chip, dung o chon. -->
+      <label class="filter-type">
+        <span class="fld-label">{{ 'co.companyType' | translate }}</span>
+        <select class="fld" [ngModel]="type" name="type"
+                (ngModelChange)="setType($event)">
+          <option value="">{{ 'co.typeAll' | translate }}</option>
+          <option *ngFor="let t of types" [value]="t">{{ 'co.type.' + t | translate }}</option>
+        </select>
+      </label>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'co.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p>{{ (hasFilter ? 'co.emptyFilter' : 'co.empty') | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'co.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+        <a class="row-open" [routerLink]="['/companies', item.id]"
+           [attr.aria-label]="title(item)"></a>
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ title(item) }}</p>
+
+            <!-- Ba truong nay deu co the null khi doanh nghiep chua dien ho so,
+                 nen canh truoc khi noi vao khoa dich. -->
+            <p class="row-meta" *ngIf="item.taxCode || item.companyType || item.tradeName">
+              <span class="num" *ngIf="item.taxCode">
+                {{ 'co.taxCode' | translate }} {{ item.taxCode }}
+              </span>
+              <ng-container *ngIf="item.tradeName && item.tradeName !== item.name">
+                <span class="sep" *ngIf="item.taxCode">&middot;</span>
+                <span>{{ item.tradeName }}</span>
+              </ng-container>
+              <ng-container *ngIf="item.companyType">
+                <span class="sep" *ngIf="item.taxCode || item.tradeName">&middot;</span>
+                <span>{{ 'co.type.' + item.companyType | translate }}</span>
+              </ng-container>
+            </p>
+
+            <p class="row-meta" *ngIf="!item.name">{{ 'co.profileEmpty' | translate }}</p>
+
+            <p class="row-meta" *ngIf="place(item)">{{ place(item) }}</p>
+
+            <p class="row-meta" *ngIf="item.ownerEmail">
+              <span>{{ 'co.owner' | translate }} {{ item.ownerFullName || item.ownerEmail }}</span>
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="stat" [attr.data-s]="tone(item.verificationStatus)">
+              <span class="dot"></span>
+              {{ 'co.status.' + item.verificationStatus | translate }}
+            </span>
+            <span class="row-meta num">{{ item.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'co.totalItems' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

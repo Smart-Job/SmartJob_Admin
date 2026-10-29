@@ -13,8 +13,15 @@ COPY . .
 # Thay URL backend bằng một chỗ giữ chỗ, để lúc chạy container mới điền vào.
 # Nhờ vậy một image dùng được cho cả dev / staging / production, không phải
 # build lại mỗi khi đổi backend.
-RUN sed -i "s#^export const API_URL = .*#export const API_URL = '__API_BASE_URL__/api/v1/';#" src/app/app.config.ts \
-    && grep -q "__API_BASE_URL__" src/app/app.config.ts
+#
+# File là app.constants.ts, KHÔNG phải app.config.ts: hằng số đã được tách ra
+# file riêng để phá chu trình import (app.config -> app.routes -> component ->
+# service -> app.config). Đổi chỗ khai API_URL thì phải sửa dòng dưới đây theo.
+#
+# grep -q là chốt an toàn: sed không báo lỗi khi không khớp gì, nên nếu thiếu
+# nó thì image sẽ build xong với URL backend cắm cứng và chỉ phát hiện lúc chạy.
+RUN sed -i "s#^export const API_URL = .*#export const API_URL = '__API_BASE_URL__/api/v1/';#" src/app/app.constants.ts \
+    && grep -q "__API_BASE_URL__" src/app/app.constants.ts
 
 RUN npm run build
 

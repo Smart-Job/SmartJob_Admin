@@ -1,0 +1,407 @@
+// Riêng của màn tạo/sửa template: hai cột, bộ dựng, khung xem trước A4.
+// Khung trang, nút, ô nhập, chip, khung báo lỗi nằm ở styles/_work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+// Khổ A4 ở 96dpi. Khung xem trước thu nhỏ bằng transform để vừa cột bên phải,
+// nhưng iframe bên trong vẫn là 794px thật nên bố cục đúng y bản in.
+$page-w: 794px;
+$page-h: 1123px;
+$zoom: .46;
+
+/* ---------- Hai cột ---------- */
+
+.tpl-cols {
+  display: grid;
+  gap: 34px;
+  grid-template-columns: minmax(0, 1fr) ($page-w * $zoom);
+  align-items: start;
+  padding-top: 8px;
+}
+
+.head-acts {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.id-row {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+/* ---------- Ô nhập ---------- */
+
+.fld-row {
+  margin-bottom: 18px;
+}
+
+.fld-head {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fld-two {
+  display: grid;
+  gap: 0 20px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.fld-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    accent-color: $brand;
+  }
+
+  b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: $muted;
+  }
+}
+
+.fld-check--thin {
+  align-items: center;
+  font-size: 12.5px;
+
+  input {
+    margin-top: 0;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ---------- Đầu khối bố cục ---------- */
+
+.layout-head {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 22px;
+  border-top: 1px solid $rule;
+
+  .sub-head {
+    margin-top: 8px;
+  }
+}
+
+/* ---------- Màu nhấn ---------- */
+
+.accent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .fld-label {
+    margin-bottom: 0;
+  }
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14);
+
+  &.is-on {
+    border-color: $ink;
+  }
+}
+
+// Câu giải thích luật xếp trường, đặt ngay trên danh sách mục — nếu không admin
+// không đoán được vì sao trường đầu lại in đậm.
+.rule-note {
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background-color: $brand-tint;
+  border-radius: 10px;
+}
+
+/* ---------- Danh sách mục ---------- */
+
+// Không hộp: mỗi mục ngăn nhau bằng một đường kẻ.
+.sec {
+  border-bottom: 1px solid $rule;
+}
+
+.sec-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.sec.is-off .sec-head b {
+  color: $muted;
+}
+
+.sec-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+
+  input {
+    width: 15px;
+    height: 15px;
+    accent-color: $brand;
+  }
+
+  b {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+}
+
+.sec-move,
+.pick {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.sec-move button,
+.pick button {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: $muted;
+  cursor: pointer;
+  background-color: transparent;
+  border: 1px solid $rule;
+  border-radius: 7px;
+  transition: color .16s, border-color .16s;
+
+  &:hover:not(:disabled) {
+    color: $brand-deep;
+    border-color: $muted;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: .4;
+  }
+}
+
+.pick-x:hover:not(:disabled) {
+  color: $danger;
+}
+
+.sec-body {
+  padding: 0 0 16px;
+}
+
+.pick {
+  margin-top: 7px;
+}
+
+// Số thứ tự: thứ tự chính là thứ tự in ra CV nên phải thấy được.
+.pick-no {
+  flex: none;
+  width: 18px;
+  font-size: 11.5px;
+  text-align: center;
+  color: $faint;
+}
+
+.pick-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.adds {
+  margin-top: 13px;
+}
+
+.add {
+  margin: 7px 6px 0 0;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  color: $ink-soft;
+  cursor: pointer;
+  background-color: transparent;
+  border: 1px dashed $rule;
+  border-radius: 999px;
+  transition: color .16s, background-color .16s, border-color .16s;
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $brand-tint;
+    border-color: $brand-tint;
+  }
+}
+
+.sec-opts {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+/* ---------- Gõ HTML ---------- */
+
+.code-area {
+  font-family: $mono !important;
+  font-size: 12.5px !important;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+.html-acts {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Bảng tra marker ---------- */
+
+.guide {
+  padding-top: 8px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: 6px 10px 6px 0;
+    vertical-align: top;
+    border-top: 1px solid $line-soft;
+
+    &:first-child {
+      width: 34%;
+      white-space: nowrap;
+    }
+  }
+}
+
+.guide code,
+.codes code {
+  display: inline-block;
+  margin: 3px 5px 3px 0;
+  padding: 2px 7px;
+  font-family: $mono;
+  font-size: 11.5px;
+  color: $brand-deep;
+  background-color: $brand-tint;
+  border-radius: 4px;
+}
+
+/* ---------- Soát marker ---------- */
+
+.issues {
+  padding: 12px 14px;
+  margin-top: 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: $s-wait;
+  background-color: #FFFBEB;
+  border: 1px solid #F3D9A4;
+  border-radius: 10px;
+
+  ul {
+    margin: 7px 0;
+    padding-left: 18px;
+  }
+
+  li.is-bad {
+    font-weight: 600;
+    color: $danger;
+  }
+}
+
+.issues-ok {
+  margin-top: 18px;
+  color: $s-done;
+}
+
+/* ---------- Khung xem trước ---------- */
+
+.preview-stick {
+  position: sticky;
+  top: 24px;
+}
+
+.preview-note {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+// Tờ giấy — vật thể duy nhất được đổ bóng.
+.paper-box {
+  width: $page-w * $zoom;
+  height: $page-h * $zoom;
+  overflow: hidden;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 4px;
+  box-shadow: 0 12px 34px rgba(18, 25, 11, .11);
+}
+
+.paper {
+  display: block;
+  width: $page-w;
+  height: $page-h;
+  border: 0;
+  transform: scale($zoom);
+  transform-origin: top left;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 1180px) {
+  .tpl-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-stick {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .fld-two {
+    grid-template-columns: 1fr;
+  }
+}

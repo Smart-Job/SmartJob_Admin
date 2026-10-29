@@ -1,0 +1,152 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'vrf.section' | translate }}</p>
+    <h1>{{ 'vrf.title' | translate }}</h1>
+    <p class="head-sub">{{ 'vrf.subtitle' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="text" class="fld" [(ngModel)]="keyword" name="keyword"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'vrf.searchPlaceholder' | translate"/>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let s of statuses"
+                [class.is-on]="status === s" (click)="setStatus(s)">
+          {{ 'vrf.status.' + s | translate }}
+        </button>
+      </div>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p *ngIf="status === 'PENDING' && !hasKeyword">{{ 'vrf.emptyPending' | translate }}</p>
+      <p *ngIf="status !== 'PENDING' || hasKeyword">{{ 'vrf.emptyOther' | translate }}</p>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ item.companyName }}</p>
+            <p class="row-meta">
+              <span class="num">{{ 'vrf.taxCode' | translate }} {{ item.taxCode }}</span>
+              <span class="sep">&middot;</span>
+              <span class="num">{{ 'vrf.submittedAt' | translate }} {{ item.submittedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <ng-container *ngIf="item.reviewerName">
+                <span class="sep">&middot;</span>
+                <span>{{ 'vrf.reviewer' | translate }} {{ item.reviewerName }}</span>
+              </ng-container>
+              <span class="sep">&middot;</span>
+              <a class="link-act" [routerLink]="['/company-verification', item.id]">
+                {{ 'vrf.openDossier' | translate }}
+              </a>
+            </p>
+
+            <p class="row-meta" *ngIf="item.status === 'REJECTED' && item.rejectionReason">
+              {{ 'vrf.reason' | translate }}: {{ item.rejectionReason }}
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="stat" [attr.data-s]="tone(item.status)">
+              <span class="dot"></span>
+              {{ 'vrf.status.' + item.status | translate }}
+            </span>
+          </div>
+        </div>
+
+        <div class="acts">
+          <!-- compact: chi cho tai. Xem tai cho thi vao man ho so. -->
+          <app-doc-view [url]="item.businessRegistrationDocumentUrl"
+                        [compact]="true"></app-doc-view>
+
+          <!-- An khi chinh hang nay dang hoi lai; hang khac van bam duoc. -->
+          <ng-container *ngIf="item.status === 'PENDING' && !isAskingAny(item)">
+            <button type="button" class="link-act" (click)="ask(item, 'approve')">
+              {{ 'vrf.approve' | translate }}
+            </button>
+            <button type="button" class="link-act link-act--danger" (click)="ask(item, 'reject')">
+              {{ 'vrf.reject' | translate }}
+            </button>
+          </ng-container>
+        </div>
+
+        <!-- Buoc hoi lai. Duyet va tu choi deu khong lay lai duoc, nen ca hai
+             deu phai di qua day chu khong bam mot nhat la xong. -->
+        <div class="ask" *ngIf="isAsking(item, 'approve') || isAsking(item, 'reject')">
+          <p *ngIf="isAsking(item, 'approve')">
+            {{ 'vrf.askApprove' | translate: {name: item.companyName} }}
+          </p>
+          <p *ngIf="isAsking(item, 'reject')">
+            {{ 'vrf.askReject' | translate: {name: item.companyName} }}
+          </p>
+
+          <div class="ask-fld" *ngIf="isAsking(item, 'reject')">
+            <label class="fld-label" [attr.for]="'reason-' + item.id">
+              {{ 'vrf.reasonLabel' | translate }}
+            </label>
+            <textarea class="fld" rows="2" [id]="'reason-' + item.id"
+                      [(ngModel)]="reason" [name]="'reason-' + item.id"
+                      (input)="reasonError = ''"></textarea>
+            <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
+          </div>
+
+          <div class="ask-fld">
+            <label class="fld-label" [attr.for]="'note-' + item.id">
+              {{ 'vrf.noteLabel' | translate }}
+            </label>
+            <textarea class="fld" rows="2" [id]="'note-' + item.id"
+                      [(ngModel)]="note" [name]="'note-' + item.id"></textarea>
+          </div>
+
+          <div class="ask-row">
+            <button type="button" class="btn" [disabled]="sending" (click)="confirm(item)">
+              {{ (sending ? 'vrf.sending'
+                    : (isAsking(item, 'approve') ? 'vrf.confirmApprove' : 'vrf.confirmReject'))
+                  | translate }}
+            </button>
+            <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+              {{ 'common.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'vrf.totalItems' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,141 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'tpl.section' | translate }}</p>
+    <h1>{{ 'tplList.title' | translate }}</h1>
+    <p class="head-sub">{{ 'tplList.subtitle' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <!-- Enter de tim: ban phim nhanh hon chuot o man danh sach. -->
+        <input type="text" class="fld" [(ngModel)]="keyword" name="keyword"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'tplList.searchPlaceholder' | translate"/>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" [class.is-on]="activeFilter === ''"
+                (click)="setFilter('')">{{ 'tplList.statusAll' | translate }}</button>
+        <button type="button" class="chip" [class.is-on]="activeFilter === 'true'"
+                (click)="setFilter('true')">{{ 'tplList.statusOn' | translate }}</button>
+        <button type="button" class="chip" [class.is-on]="activeFilter === 'false'"
+                (click)="setFilter('false')">{{ 'tplList.statusOff' | translate }}</button>
+      </div>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'tplList.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <!-- Khong khop bo loc: viec can lam la bo loc, nen o "+" khong hien o day. -->
+    <div class="state" *ngIf="showFilterEmpty">
+      <p>{{ 'tplList.emptyFilter' | translate }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'tplList.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ng-container *ngIf="showGrid">
+
+      <p class="state" *ngIf="!items.length">{{ 'tplList.emptyAll' | translate }}</p>
+
+      <div class="sheets">
+        <article class="sheet" *ngFor="let item of items">
+
+          <!-- To giay la vat the that trong he thong, nen no duoc do bong. Khung
+               quanh no thi khong — DESIGN.md: chi giay moi co bong. -->
+          <a class="sheet-paper" [routerLink]="['/resume-templates', item.id]"
+             [attr.aria-label]="item.name">
+            <!-- appAuthSrc, khong phai src: thumbnailUrl tro vao
+                 /files/{id}/download la endpoint doi token, ma the <img> khong
+                 gui duoc header. Directive tai bang HttpClient roi gan blob URL;
+                 tai khong duoc thi no tu an di, de lo o giu cho ben duoi. -->
+            <img *ngIf="item.thumbnailUrl" [appAuthSrc]="item.thumbnailUrl"
+                 [alt]="item.name"/>
+
+            <span class="sheet-blank" *ngIf="!item.thumbnailUrl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 4h7l4 4v12H7z"/>
+                <path d="M14 4v4h4M10 12h5M10 15.5h5"/>
+              </svg>
+              <span>{{ 'tplList.noThumb' | translate }}</span>
+            </span>
+          </a>
+
+          <div class="sheet-foot">
+            <a class="sheet-name" [routerLink]="['/resume-templates', item.id]">{{ item.name }}</a>
+
+            <p class="sheet-meta">
+              <span class="tag">{{ item.code }}</span>
+            </p>
+
+            <p class="sheet-meta num">
+              {{ 'tplList.revisionNo' | translate: {no: item.revisionNo} }}
+            </p>
+
+            <!-- Nhan trang thai KIEM cong tac: cham 7px cong chu muc, khong
+                 phai vien nhuom nen. -->
+            <button type="button" class="stat sheet-stat"
+                    [attr.data-s]="item.active ? 'done' : 'off'"
+                    [disabled]="isBusy(item.id)"
+                    [attr.title]="(item.active ? 'tplList.turnOff' : 'tplList.turnOn') | translate"
+                    (click)="toggleActive(item)">
+              <span class="dot"></span>
+              {{ (isBusy(item.id)
+                    ? 'tplList.toggling'
+                    : (item.active ? 'tplList.statusOn' : 'tplList.statusOff')) | translate }}
+            </button>
+          </div>
+        </article>
+
+        <!-- O cuoi luoi: tao mau moi. Cung khuon kho to giay, vien net dut. -->
+        <button type="button" class="sheet-add" (click)="onCreate()">
+          <span class="sheet-add-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M12 6v12M6 12h12"/>
+            </svg>
+          </span>
+          <span class="sheet-add-text">{{ 'tplList.create' | translate }}</span>
+        </button>
+      </div>
+
+      <div class="pager" *ngIf="items.length">
+        <span class="pager-text">
+          {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+          &middot;
+          {{ 'tplList.totalItems' | translate: {count: totalItems} }}
+        </span>
+
+        <span class="pager-go">
+          <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+            {{ 'tplList.prev' | translate }}
+          </button>
+          <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+            {{ 'tplList.next' | translate }}
+          </button>
+        </span>
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

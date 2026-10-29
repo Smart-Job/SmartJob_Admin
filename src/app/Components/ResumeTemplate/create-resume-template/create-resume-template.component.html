@@ -1,0 +1,336 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'tpl.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ (editing ? 'tpl.editTitle' : 'tpl.createTitle') | translate }}</h1>
+
+      <div class="head-acts" *ngIf="!loadError">
+        <button type="button" class="link-act" *ngIf="editing" (click)="goList()">
+          {{ 'tpl.backToList' | translate }}
+        </button>
+
+        <!-- Chi o che do tao: bam o che do sua se xoa trang bo cuc da luu. -->
+        <button type="button" class="link-act" *ngIf="!editing" (click)="resetLayout()">
+          {{ 'tpl.useStarter' | translate }}
+        </button>
+
+        <button type="button" class="btn" [disabled]="saving || loading" (click)="onSave()">
+          {{ (saving ? 'tpl.saving' : (editing ? 'tpl.saveEdit' : 'tpl.save')) | translate }}
+        </button>
+      </div>
+    </div>
+
+    <p class="head-sub">{{ (editing ? 'tpl.editSub' : 'tpl.createSub') | translate }}</p>
+
+    <p class="id-row" *ngIf="editing && !loading && !loadError">
+      <span class="tag">{{ code }}</span>
+      <span class="num">ID {{ templateId }}<ng-container *ngIf="revisionNo"> &middot; {{ 'tplList.revisionNo' | translate: {no: revisionNo} }}</ng-container></span>
+    </p>
+  </div>
+
+  <!-- Dang tai chi tiet -->
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <!-- Khong tai duoc -->
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'tpl.backToList' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body tpl-cols" *ngIf="!loading && !loadError">
+
+    <section class="tpl-form">
+
+      <!-- Vua tao xong -->
+      <div class="ask" *ngIf="created && !editing">
+        <p>
+          <strong>{{ 'tpl.createdTitle' | translate }}</strong><br/>
+          <span class="num">
+            {{ 'tpl.createdId' | translate }} {{ created.id }} &middot;
+            {{ 'tpl.createdCode' | translate }} {{ created.code }}
+          </span>
+        </p>
+        <div class="ask-row">
+          <button type="button" class="link-act" (click)="goList()">
+            {{ 'tpl.backToList' | translate }}
+          </button>
+          <button type="button" class="link-act" (click)="onCreateAnother()">
+            {{ 'tpl.createAnother' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="bad" role="alert" *ngIf="formMessage">
+        <strong>{{ formMessage }}</strong>
+        <ul *ngIf="generalErrors.length">
+          <li *ngFor="let item of generalErrors">{{ item }}</li>
+        </ul>
+      </div>
+
+      <!-- ---------- Thong tin ---------- -->
+
+      <h2 class="sub-head">{{ 'tpl.metaTitle' | translate }}</h2>
+
+      <div class="fld-row" [class.has-bad]="fieldErrors['code']">
+        <div class="fld-head">
+          <label class="fld-label" for="code">{{ 'tpl.code' | translate }}</label>
+          <button type="button" class="link-act" *ngIf="!editing" (click)="suggestCode()">
+            {{ 'tpl.codeFromName' | translate }}
+          </button>
+        </div>
+        <input type="text" class="fld" id="code" name="code" [(ngModel)]="code"
+               (input)="clearFieldError('code')" [disabled]="editing"
+               placeholder="modern_clean" spellcheck="false" autocomplete="off"/>
+        <p class="fld-hint">{{ (editing ? 'tpl.codeLocked' : 'tpl.codeHint') | translate }}</p>
+        <p class="fld-bad" *ngIf="fieldErrors['code']">{{ fieldErrors['code'] }}</p>
+      </div>
+
+      <div class="fld-two">
+        <div class="fld-row" [class.has-bad]="fieldErrors['name']">
+          <label class="fld-label" for="name">{{ 'tpl.name' | translate }}</label>
+          <input type="text" class="fld" id="name" name="name" [(ngModel)]="name"
+                 (input)="clearFieldError('name')" placeholder="Mẫu hiện đại"/>
+          <p class="fld-bad" *ngIf="fieldErrors['name']">{{ fieldErrors['name'] }}</p>
+        </div>
+
+        <div class="fld-row" [class.has-bad]="fieldErrors['nameEn']">
+          <label class="fld-label" for="nameEn">{{ 'tpl.nameEn' | translate }}</label>
+          <input type="text" class="fld" id="nameEn" name="nameEn" [(ngModel)]="nameEn"
+                 (input)="clearFieldError('nameEn')" placeholder="Modern Clean"/>
+          <p class="fld-bad" *ngIf="fieldErrors['nameEn']">{{ fieldErrors['nameEn'] }}</p>
+        </div>
+      </div>
+
+      <div class="fld-two">
+        <div class="fld-row" [class.has-bad]="fieldErrors['description']">
+          <label class="fld-label" for="description">{{ 'tpl.description' | translate }}</label>
+          <textarea class="fld" id="description" name="description" rows="2"
+                    [(ngModel)]="description" (input)="clearFieldError('description')"></textarea>
+          <p class="fld-bad" *ngIf="fieldErrors['description']">{{ fieldErrors['description'] }}</p>
+        </div>
+
+        <div class="fld-row" [class.has-bad]="fieldErrors['descriptionEn']">
+          <label class="fld-label" for="descriptionEn">{{ 'tpl.descriptionEn' | translate }}</label>
+          <textarea class="fld" id="descriptionEn" name="descriptionEn" rows="2"
+                    [(ngModel)]="descriptionEn" (input)="clearFieldError('descriptionEn')"></textarea>
+          <p class="fld-bad" *ngIf="fieldErrors['descriptionEn']">{{ fieldErrors['descriptionEn'] }}</p>
+        </div>
+      </div>
+
+      <label class="fld-check">
+        <input type="checkbox" name="active" [(ngModel)]="active"/>
+        <span>
+          <b>{{ 'tpl.active' | translate }}</b>
+          <small>{{ 'tpl.activeHint' | translate }}</small>
+        </span>
+      </label>
+
+      <!-- ---------- Bo cuc ---------- -->
+
+      <div class="layout-head">
+        <h2 class="sub-head">{{ 'tpl.layoutTitle' | translate }}</h2>
+
+        <div class="chips" role="tablist">
+          <button type="button" class="chip" role="tab" [class.is-on]="mode === 'visual'"
+                  [attr.aria-selected]="mode === 'visual'" (click)="setMode('visual')">
+            {{ 'tpl.tabVisual' | translate }}
+          </button>
+          <button type="button" class="chip" role="tab" [class.is-on]="mode === 'html'"
+                  [attr.aria-selected]="mode === 'html'" (click)="setMode('html')">
+            {{ 'tpl.tabHtml' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Bo dung truc quan -->
+      <div *ngIf="mode === 'visual'">
+
+        <div class="bad" *ngIf="htmlEdited">{{ 'tpl.htmlEditedWarn' | translate }}</div>
+
+        <div class="accent">
+          <span class="fld-label">{{ 'tpl.accent' | translate }}</span>
+          <button type="button" class="swatch" *ngFor="let color of accents"
+                  [class.is-on]="color === layout.accentColor"
+                  [style.backgroundColor]="color" [attr.aria-label]="color"
+                  (click)="setAccent(color)"></button>
+        </div>
+
+        <p class="fld-hint rule-note">{{ 'tpl.orderRule' | translate }}</p>
+
+        <div class="secs">
+          <div class="sec" *ngFor="let section of layout.sections; let i = index"
+               [class.is-off]="!section.enabled">
+
+            <div class="sec-head">
+              <label class="sec-check">
+                <input type="checkbox" [checked]="section.enabled"
+                       (change)="toggleSection(section)"/>
+                <b>{{ sectionLabel(section.code) }}</b>
+              </label>
+
+              <span class="sec-move">
+                <button type="button" (click)="moveSection(i, -1)" [disabled]="i === 0"
+                        [attr.aria-label]="'tpl.moveUp' | translate">&#9650;</button>
+                <button type="button" (click)="moveSection(i, 1)"
+                        [disabled]="i === layout.sections.length - 1"
+                        [attr.aria-label]="'tpl.moveDown' | translate">&#9660;</button>
+              </span>
+            </div>
+
+            <div class="sec-body" *ngIf="section.enabled">
+
+              <div class="fld-row" *ngIf="section.code !== 'PERSONAL'">
+                <label class="fld-label">{{ 'tpl.heading' | translate }}</label>
+                <input type="text" class="fld" [(ngModel)]="section.heading"
+                       [name]="'heading-' + section.code" (change)="regenerate()"/>
+              </div>
+
+              <div *ngIf="hasFieldPicker(section)">
+                <span class="fld-label">{{ 'tpl.fieldsShown' | translate }}</span>
+
+                <p class="fld-hint" *ngIf="!section.fields.length">
+                  {{ 'tpl.noFields' | translate }}
+                </p>
+
+                <div class="pick" *ngFor="let field of section.fields; let fi = index">
+                  <span class="pick-no num">{{ fi + 1 }}</span>
+                  <span class="pick-name">{{ fieldLabel(field) }}</span>
+                  <button type="button" (click)="moveField(section, fi, -1)" [disabled]="fi === 0"
+                          [attr.aria-label]="'tpl.moveUp' | translate">&#9650;</button>
+                  <button type="button" (click)="moveField(section, fi, 1)"
+                          [disabled]="fi === section.fields.length - 1"
+                          [attr.aria-label]="'tpl.moveDown' | translate">&#9660;</button>
+                  <button type="button" class="pick-x" (click)="removeField(section, fi)"
+                          [attr.aria-label]="'tpl.removeField' | translate">&#10005;</button>
+                </div>
+
+                <div class="adds" *ngIf="restFields(section).length">
+                  <span class="fld-label">{{ 'tpl.addField' | translate }}</span>
+                  <button type="button" class="add" *ngFor="let field of restFields(section)"
+                          (click)="addField(section, field)">+ {{ fieldLabel(field) }}</button>
+                </div>
+              </div>
+
+              <div class="sec-opts" *ngIf="canInline(section) || canChips(section)">
+                <label class="fld-check fld-check--thin" *ngIf="canInline(section)">
+                  <input type="checkbox" [checked]="section.inline"
+                         (change)="setInline(section, !section.inline)"/>
+                  <span>{{ 'tpl.inline' | translate }}</span>
+                </label>
+
+                <label class="fld-check fld-check--thin" *ngIf="canChips(section)">
+                  <input type="checkbox" [checked]="section.chips"
+                         (change)="setChips(section, !section.chips)"/>
+                  <span>{{ 'tpl.chips' | translate }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Go HTML -->
+      <div *ngIf="mode === 'html'">
+        <p class="fld-hint rule-note">{{ 'tpl.htmlNote' | translate }}</p>
+
+        <div class="fld-row" [class.has-bad]="fieldErrors['templateHtml']">
+          <textarea class="fld code-area" rows="20" name="templateHtml"
+                    [(ngModel)]="templateHtml" (ngModelChange)="onHtmlChange()"
+                    spellcheck="false" autocomplete="off"></textarea>
+          <p class="fld-bad" *ngIf="fieldErrors['templateHtml']">
+            {{ fieldErrors['templateHtml'] }}
+          </p>
+        </div>
+
+        <div class="html-acts">
+          <button type="button" class="link-act" (click)="clearHtml()">
+            {{ 'tpl.clearHtml' | translate }}
+          </button>
+          <button type="button" class="link-act" (click)="toggleGuide()">
+            {{ (showGuide ? 'tpl.hideGuide' : 'tpl.showGuide') | translate }}
+          </button>
+        </div>
+
+        <!-- Bang tra marker, chi can khi go tay. -->
+        <div class="guide" *ngIf="showGuide">
+          <h3 class="sub-head">{{ 'tpl.guideSections' | translate }}</h3>
+          <p class="fld-hint">{{ 'tpl.guideSectionsNote' | translate }}</p>
+          <table>
+            <tr *ngFor="let item of sectionCodes">
+              <td><code>{{ item.code }}</code></td>
+              <td><code>{{ item.source }}</code></td>
+            </tr>
+          </table>
+
+          <h3 class="sub-head">{{ 'tpl.guideProfile' | translate }}</h3>
+          <p class="fld-hint">{{ 'tpl.guideProfileNote' | translate }}</p>
+          <p class="codes">
+            <code *ngFor="let field of profileFields">profile.{{ field }}</code>
+          </p>
+
+          <h3 class="sub-head">{{ 'tpl.guideRepeat' | translate }}</h3>
+          <p class="fld-hint">{{ 'tpl.guideRepeatNote' | translate }}</p>
+          <table>
+            <tr *ngFor="let source of repeatSources">
+              <td><code>{{ source.expression }}</code></td>
+              <td><code *ngFor="let field of source.fields">{{ field }}</code></td>
+            </tr>
+            <tr>
+              <td><code *ngFor="let c of sectionItemCodes">sectionItems.{{ c }}</code></td>
+              <td><code *ngFor="let field of sectionItemFields">{{ field }}</code></td>
+            </tr>
+          </table>
+
+          <p class="fld-hint">{{ 'tpl.guideFoot' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- Soat marker: chay o ca hai che do. -->
+      <div class="issues" *ngIf="issues.length">
+        <p>{{ 'tpl.issuesHead' | translate: {count: issues.length} }}</p>
+        <ul>
+          <li *ngFor="let issue of issues" [class.is-bad]="issue.level === 'error'">
+            {{ issueText(issue) }}
+          </li>
+        </ul>
+        <p class="fld-hint">{{ 'tpl.issuesNote' | translate }}</p>
+      </div>
+
+      <p class="fld-hint issues-ok" *ngIf="!issues.length">{{ 'tpl.issuesNone' | translate }}</p>
+    </section>
+
+    <aside class="tpl-preview">
+      <div class="preview-stick">
+        <p class="preview-note">{{ 'tpl.previewNote' | translate }}</p>
+
+        <div class="paper-box">
+          <!-- sandbox rong: noi dung hien thi duoc nhung script bi chan hoan toan. -->
+          <iframe #preview class="paper" sandbox
+                  [title]="'tpl.previewNote' | translate"></iframe>
+        </div>
+
+        <p class="fld-hint" *ngIf="emptySections.length">
+          {{ 'tpl.emptySections' | translate }}: {{ emptySections.join(', ') }}
+        </p>
+      </div>
+    </aside>
+
+  </div>
+
+</div>

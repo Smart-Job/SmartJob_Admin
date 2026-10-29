@@ -1,0 +1,107 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'usr.section' | translate }}</p>
+    <h1>{{ 'usr.listTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'usr.listSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="text" class="fld" [(ngModel)]="keyword" name="keyword"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'usr.searchPlaceholder' | translate"/>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" [class.is-on]="kind === ''"
+                (click)="setKind('')">{{ 'usr.kindAll' | translate }}</button>
+        <button type="button" class="chip" *ngFor="let k of kinds"
+                [class.is-on]="kind === k" (click)="setKind(k)">
+          {{ 'usr.kind.' + k | translate }}
+        </button>
+      </div>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'usr.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p>{{ (hasFilter ? 'usr.emptyFilter' : 'usr.empty') | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'usr.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+        <a class="row-open" [routerLink]="['/users', item.id]"
+           [attr.aria-label]="item.fullName || item.email"></a>
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ item.fullName || item.email }}</p>
+            <p class="row-meta">
+              <span>{{ item.email }}</span>
+              <ng-container *ngIf="item.companyName">
+                <span class="sep">&middot;</span>
+                <span>{{ item.companyName }}</span>
+              </ng-container>
+              <span class="sep">&middot;</span>
+              <span class="num">{{ 'usr.joined' | translate }} {{ item.createdAt | date:'dd/MM/yyyy' }}</span>
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="tag">{{ 'usr.kind.' + item.role | translate }}</span>
+
+            <span class="stat" [attr.data-s]="item.active ? 'done' : 'off'">
+              <span class="dot"></span>
+              {{ (item.active ? 'usr.active' : 'usr.inactive') | translate }}
+            </span>
+
+            <span class="stat" data-s="wait" *ngIf="!item.emailVerified">
+              <span class="dot"></span>
+              {{ 'usr.unverified' | translate }}
+            </span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'usr.totalItems' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

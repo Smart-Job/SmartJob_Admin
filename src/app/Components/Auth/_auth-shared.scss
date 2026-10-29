@@ -25,7 +25,8 @@ $bg: #F2F3F5;
 
 // styles.scss đặt font toàn cục là Times New Roman. Trang này cần sans-serif,
 // nếu không mọi thứ bên dưới đều bị kéo về cảm giác văn bản Word.
-$sans: "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
+// Giữ khớp với $sans trong styles/_tokens.scss. Be Vietnam Pro nạp ở index.html.
+$sans: "Be Vietnam Pro", "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
 
 .auth-page {
   // Ba hàng: thanh trên, vùng nội dung co giãn, thanh chân.

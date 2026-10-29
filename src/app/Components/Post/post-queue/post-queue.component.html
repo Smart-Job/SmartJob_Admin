@@ -1,0 +1,116 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pm.section' | translate }}</p>
+    <h1>{{ 'pm.queueTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'pm.queueSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="text" class="fld" [(ngModel)]="keyword" name="keyword"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'pm.searchPlaceholder' | translate"/>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let s of statuses"
+                [class.is-on]="status === s" (click)="setStatus(s)">
+          {{ 'pm.status.' + s | translate }}
+        </button>
+      </div>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p *ngIf="status === 'PENDING' && !hasKeyword">{{ 'pm.emptyPending' | translate }}</p>
+      <p *ngIf="status !== 'PENDING' || hasKeyword">{{ 'pm.emptyOther' | translate }}</p>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+        <a class="row-open" [routerLink]="['/posts', item.id]"
+           [attr.aria-label]="item.title"></a>
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ item.title }}</p>
+
+            <p class="row-meta">
+              <span class="num">{{ 'pm.revision' | translate }} {{ item.contentRevision }}</span>
+              <ng-container *ngIf="item.reviewSubmittedAt">
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pm.submittedAt' | translate }}
+                  {{ item.reviewSubmittedAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+              </ng-container>
+              <ng-container *ngIf="item.lastReviewedAt">
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pm.reviewedAt' | translate }}
+                  {{ item.lastReviewedAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+              </ng-container>
+            </p>
+
+            <p class="row-meta" *ngIf="item.moderationReason">
+              {{ 'pm.reason' | translate }}: {{ item.moderationReason }}
+            </p>
+
+            <!-- Doanh nghiep da sua tin sau khi gui xet: ban dang cho khong con
+                 la ban ho gui, nen quyet dinh se ap len ban hien tai. -->
+            <p class="row-warn" *ngIf="movedOn(item)">
+              {{ 'pm.movedOn' | translate: {submitted: item.submittedRevision, current: item.contentRevision} }}
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="stat" [attr.data-s]="tone(item.moderationStatus)">
+              <span class="dot"></span>
+              {{ 'pm.status.' + item.moderationStatus | translate }}
+            </span>
+
+            <span class="tag">{{ 'pm.postStatus.' + item.status | translate }}</span>
+
+            <span class="stat" data-s="deny" *ngIf="item.publicationHeld">
+              <span class="dot"></span>
+              {{ 'pm.held' | translate }}
+            </span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'pm.totalItems' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,228 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'co.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ heading }}</h1>
+      <button type="button" class="link-act" (click)="goList()">
+        {{ 'co.backToList' | translate }}
+      </button>
+    </div>
+
+    <!-- taxCode va companyType deu co the null khi chua dien ho so. -->
+    <p class="head-sub" *ngIf="company && (company.taxCode || company.companyType)">
+      <span class="num" *ngIf="company.taxCode">
+        {{ 'co.taxCode' | translate }} {{ company.taxCode }}
+      </span>
+      <ng-container *ngIf="company.companyType">
+        <span class="sep" *ngIf="company.taxCode">&middot;</span>
+        <span>{{ 'co.type.' + company.companyType | translate }}</span>
+      </ng-container>
+    </p>
+
+    <p class="head-sub" *ngIf="company && !company.name">
+      {{ 'co.profileEmpty' | translate }}
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'co.backToList' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && company">
+
+    <!-- ---------- Trang thai xac minh ---------- -->
+
+    <div class="vrf-row">
+      <span class="stat" [attr.data-s]="tone(company.verificationStatus)">
+        <span class="dot"></span>
+        {{ 'co.status.' + company.verificationStatus | translate }}
+      </span>
+
+      <button type="button" class="link-act link-act--danger" *ngIf="!changing"
+              (click)="openChange()">
+        {{ 'co.changeStatus' | translate }}
+      </button>
+    </div>
+
+    <p class="fld-hint" *ngIf="company.verificationNote">
+      {{ 'co.verificationNote' | translate }}: {{ company.verificationNote }}
+    </p>
+
+    <div class="ask" *ngIf="changing">
+      <p>{{ 'co.askChange' | translate: {name: company.name} }}</p>
+
+      <div class="ask-fld">
+        <label class="fld-label" for="nextStatus">{{ 'co.newStatus' | translate }}</label>
+        <select class="fld" id="nextStatus" name="nextStatus" [(ngModel)]="nextStatus"
+                (ngModelChange)="statusError = ''">
+          <option value="">{{ 'co.pickStatus' | translate }}</option>
+          <option *ngFor="let s of statuses" [value]="s">
+            {{ 'co.status.' + s | translate }}
+          </option>
+        </select>
+        <p class="fld-bad" *ngIf="statusError">{{ statusError }}</p>
+      </div>
+
+      <div class="ask-fld">
+        <label class="fld-label" for="changeNote">{{ 'co.noteLabel' | translate }}</label>
+        <textarea class="fld" id="changeNote" name="changeNote" rows="2"
+                  [(ngModel)]="note" (input)="noteError = ''"></textarea>
+        <p class="fld-bad" *ngIf="noteError">{{ noteError }}</p>
+      </div>
+
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirmChange()">
+          {{ (sending ? 'co.sending' : 'co.confirmChange') | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeChange()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Giay phep kinh doanh ---------- -->
+
+    <h2 class="sub-head">{{ 'co.licenceTitle' | translate }}</h2>
+    <app-doc-view [url]="company.tradeLicenseUrl"></app-doc-view>
+
+    <!-- ---------- So lieu ---------- -->
+
+    <h2 class="sub-head">{{ 'co.activityTitle' | translate }}</h2>
+
+    <dl class="facts">
+      <div>
+        <dt>{{ 'co.postCount' | translate }}</dt>
+        <dd class="num big">{{ postCount }}</dd>
+        <p class="split" *ngIf="postsByStatus.length">
+          <span *ngFor="let s of postsByStatus">
+            {{ label('co.postStatus', s.key) }} <b class="num">{{ s.count }}</b>
+          </span>
+        </p>
+      </div>
+      <div>
+        <dt>{{ 'co.applicationCount' | translate }}</dt>
+        <dd class="num big">{{ applicationCount }}</dd>
+        <!-- Chua biet bo ma trang thai don ung tuyen, nen label() se tra ve ma
+             tho — do la y muon, khong phai thieu ban dich. -->
+        <p class="split" *ngIf="applicationsByStatus.length">
+          <span *ngFor="let s of applicationsByStatus">
+            {{ label('co.applicationStatus', s.key) }} <b class="num">{{ s.count }}</b>
+          </span>
+        </p>
+      </div>
+    </dl>
+
+    <!-- ---------- Ho so ---------- -->
+
+    <h2 class="sub-head">{{ 'co.profileTitle' | translate }}</h2>
+
+    <dl class="facts">
+      <div *ngIf="company.tradeName">
+        <dt>{{ 'co.tradeName' | translate }}</dt>
+        <dd>{{ company.tradeName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'co.owner' | translate }}</dt>
+        <dd>{{ company.ownerFullName || company.ownerEmail || '—' }}</dd>
+      </div>
+      <div *ngIf="company.ownerEmail">
+        <dt>{{ 'co.ownerEmail' | translate }}</dt>
+        <dd>{{ company.ownerEmail }}</dd>
+      </div>
+      <div *ngIf="company.phone">
+        <dt>{{ 'co.phone' | translate }}</dt>
+        <dd class="num">{{ company.phone }}</dd>
+      </div>
+      <div *ngIf="company.website && !company.noWebsite">
+        <dt>{{ 'co.website' | translate }}</dt>
+        <dd>
+          <a class="link-act" [href]="company.website" target="_blank" rel="noopener">
+            {{ company.website }}
+          </a>
+        </dd>
+      </div>
+      <div *ngIf="place">
+        <dt>{{ 'co.address' | translate }}</dt>
+        <dd>{{ place }}</dd>
+      </div>
+      <div *ngIf="company.market">
+        <dt>{{ 'co.market' | translate }}</dt>
+        <dd>{{ company.market }}</dd>
+      </div>
+      <div *ngIf="company.targetCustomers">
+        <dt>{{ 'co.targetCustomers' | translate }}</dt>
+        <dd>{{ company.targetCustomers }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'co.createdAt' | translate }}</dt>
+        <dd class="num">{{ company.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+    </dl>
+
+    <div class="prose" *ngIf="company.description">
+      <h3 class="sub-head">{{ 'co.description' | translate }}</h3>
+      <p>{{ company.description }}</p>
+    </div>
+
+    <div class="prose" *ngIf="company.employeeBenefits">
+      <h3 class="sub-head">{{ 'co.employeeBenefits' | translate }}</h3>
+      <p>{{ company.employeeBenefits }}</p>
+    </div>
+
+    <!-- ---------- Lich su xac minh ---------- -->
+
+    <h2 class="sub-head hist-head">{{ 'co.historyTitle' | translate }}</h2>
+
+    <p class="fld-hint" *ngIf="historyError">{{ historyError }}</p>
+
+    <p class="state" *ngIf="!historyError && !histories.length">
+      {{ 'co.noHistory' | translate }}
+    </p>
+
+    <ol class="hist" *ngIf="histories.length">
+      <li class="hist-item" *ngFor="let h of histories">
+        <p class="hist-when num">{{ h.reviewedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+        <p class="hist-what">
+          <span class="stat" [attr.data-s]="tone(h.newCompanyStatus || h.action)">
+            <span class="dot"></span>
+            {{ 'co.action.' + h.action | translate }}
+          </span>
+          <span class="hist-by" *ngIf="h.reviewerName">&mdash; {{ h.reviewerName }}</span>
+        </p>
+
+        <p class="hist-move num" *ngIf="h.previousCompanyStatus && h.newCompanyStatus">
+          {{ 'co.status.' + h.previousCompanyStatus | translate }}
+          &rarr;
+          {{ 'co.status.' + h.newCompanyStatus | translate }}
+        </p>
+
+        <p class="hist-note" *ngIf="h.rejectionReason">
+          {{ 'co.reason' | translate }}: {{ h.rejectionReason }}
+        </p>
+        <p class="hist-note" *ngIf="h.note">{{ h.note }}</p>
+      </li>
+    </ol>
+
+  </div>
+
+</div>

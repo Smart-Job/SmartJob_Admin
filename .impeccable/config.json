@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/Components/ResumeTemplate/resume-template-list/resume-template-list.component.html"
+        ],
+        "createdAt": "2026-10-28T14:26:48.047Z",
+        "reason": "img nam sau *ngIf=\"thumb(item.thumbnailUrl)\" nen chi render khi co URL that; may quet tinh khong doc duoc dieu kien Angular"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/Components/Share/doc-view/doc-view.component.html"
+        ],
+        "createdAt": "2026-10-29T03:07:02.357Z",
+        "reason": "img nam sau *ngIf=\"preview\" nen src luon la blob URL da tao xong; may quet tinh khong doc duoc dieu kien Angular"
+      }
+    ]
+  }
+}

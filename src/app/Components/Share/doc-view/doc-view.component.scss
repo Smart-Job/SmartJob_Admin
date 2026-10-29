@@ -1,0 +1,45 @@
+// Giấy tờ: dòng tên kèm hành động, và khung xem tại chỗ.
+//
+// Component này luôn đặt bên trong `.work`, nên nút `.link-act`, `.fld-hint`,
+// `.fld-bad` lấy từ styles/_work.scss. Ở đây chỉ còn phần riêng.
+
+@use '../../../../styles/tokens' as *;
+
+.doc-row {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.doc-name {
+  font-size: 13px;
+  color: $muted;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Khung xem tại chỗ ---------- */
+
+// Tờ giấy là thứ duy nhất trong hệ được đổ bóng (xem DESIGN.md), và giấy phép
+// kinh doanh đúng là một tờ giấy — nên nó được dùng bóng như tờ CV A4.
+.doc-frame {
+  max-width: 820px;
+  margin-top: 14px;
+  background: #fff;
+  border: 1px solid $rule;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, .04), 0 8px 24px rgba(24, 24, 27, .06);
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 78vh;
+    min-height: 420px;
+    border: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}

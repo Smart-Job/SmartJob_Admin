@@ -1,0 +1,40 @@
+// Riêng của danh sách doanh nghiệp: thanh lọc. Khung trang, hàng, chip, chấm
+// trạng thái và dải số trang nằm ở styles/_work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: flex;
+  gap: 14px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 300px;
+}
+
+.filter-type {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+
+  .fld-label {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .fld {
+    width: auto;
+    min-width: 170px;
+  }
+}
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
