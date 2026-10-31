@@ -1,0 +1,194 @@
+// Riêng của màn doanh thu: con số dẫn đầu, ô số liệu, thanh so sánh độ lớn,
+// danh sách đối soát. Cùng từ vựng với màn Tổng quan để hai màn đọc như một.
+
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: flex;
+  gap: 14px 32px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.mono {
+  font-family: $mono;
+  font-size: 12.5px;
+}
+
+/* ---------- Con số dẫn đầu ---------- */
+
+.lead {
+  padding: 26px 0 8px;
+}
+
+.lead-label {
+  font-size: 13px;
+  color: $muted;
+}
+
+.lead-num {
+  margin-top: 4px;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  transition: opacity .16s;
+
+  &.is-stale {
+    opacity: .45;
+  }
+}
+
+.lead-parts {
+  margin-top: 6px;
+  font-size: 13px;
+  color: $muted;
+}
+
+/* ---------- Khối ---------- */
+
+.block {
+  padding-top: 14px;
+  margin-top: 30px;
+  border-top: 1px solid $rule;
+}
+
+.tiles {
+  display: grid;
+  gap: 0 32px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 10px;
+
+  > div {
+    padding: 12px 0;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  dt {
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  dd {
+    margin-top: 3px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+}
+
+/* ---------- Thanh so sánh độ lớn ---------- */
+
+.bars {
+  list-style: none;
+  margin-top: 10px;
+
+  li {
+    display: grid;
+    gap: 0 14px;
+    grid-template-columns: minmax(130px, 200px) 1fr auto;
+    align-items: center;
+    padding: 7px 0;
+  }
+}
+
+.bar-key {
+  font-size: 12.5px;
+  color: $ink-soft;
+}
+
+.bar-track {
+  position: relative;
+  height: 9px;
+  background: $brand-tint;
+}
+
+// Cả nhóm MỘT màu: thanh chỉ mang độ lớn. Danh tính do nhãn bên trái và chấm
+// mang — bảng màu phân loại không qua được phép kiểm tách màu.
+.bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: $brand-dark;
+  border-radius: 0 4px 4px 0;
+  transition: width .22s ease;
+}
+
+.bar-val {
+  min-width: 56px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  i {
+    font-style: normal;
+    font-weight: 400;
+    color: $muted;
+  }
+}
+
+.bar-note {
+  max-width: 68ch;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+/* ---------- Đối soát ---------- */
+
+.clean {
+  padding: 14px 0;
+}
+
+.recon-list {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.recon-row {
+  padding: 12px 0;
+  border-bottom: 1px solid $line-soft;
+}
+
+.recon-head {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.recon-count {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.recon-vals {
+  max-width: 68ch;
+  margin-top: 5px;
+  line-height: 1.6;
+  color: $ink-soft;
+  word-break: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead-num,
+  .bar-fill {
+    transition: none;
+  }
+}

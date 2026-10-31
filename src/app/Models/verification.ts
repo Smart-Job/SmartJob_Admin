@@ -27,20 +27,20 @@ export interface VerificationRequest {
 }
 
 /**
- * `GET admin/company-verification-requests/{requestId}` — bộ hồ sơ của một lần
- * nộp: thông tin công ty, chính yêu cầu đó, và toàn bộ lịch sử xử lý.
- *
- * Nhờ có `histories` ở đây mà không cần gọi riêng `/{requestId}/histories`.
+ * `GET admin/company-verification-requests/{requestId}` — hồ sơ của một lần nộp:
+ * thông tin công ty và chính yêu cầu đó.
  *
  * TÊN TRƯỜNG: là `verificationRequest`, KHÔNG phải `request`.
- * Swagger khai `request` nhưng API thật trả `verificationRequest` — đã kiểm
- * chứng bằng lệnh gọi thật. Đọc theo Swagger thì trường này luôn undefined và
- * màn chi tiết trắng trơn mà không báo lỗi gì.
+ * Swagger từng khai `request` nhưng API thật trả `verificationRequest` — đã
+ * kiểm chứng bằng lệnh gọi thật. Đọc theo Swagger thì trường này luôn
+ * undefined và màn chi tiết trắng trơn mà không báo lỗi gì.
+ *
+ * KHÔNG CÒN `histories`: bản trước có kèm, lần deploy 29/10/2026 đã bỏ. Lịch
+ * sử giờ phải gọi riêng `GET /{requestId}/histories`.
  */
 export interface VerificationDossier {
   company: CompanyDetail;
   verificationRequest: VerificationRequest;
-  histories: VerificationHistory[];
 }
 
 /** Query của GET admin/company-verification-requests. Backend mặc định status=PENDING. */

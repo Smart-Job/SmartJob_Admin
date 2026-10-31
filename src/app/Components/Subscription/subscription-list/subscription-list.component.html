@@ -1,0 +1,164 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+    <h1>{{ 'pay.subsTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'pay.subsSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterStatus' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="status === ''"
+                  (click)="setStatus('')">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let s of statuses"
+                  [class.is-on]="status === s" (click)="setStatus(s)">
+            {{ 'pay.subStatus.' + s | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Bo loc nay tra loi "ai sap het han", tuc viec can lam — khac ba bo
+           loc kia chi de tra cuu. -->
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterExpiring' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="expiringWithinDays === null"
+                  (click)="setExpiring(null)">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let d of expiryBuckets"
+                  [class.is-on]="expiringWithinDays === d" (click)="setExpiring(d)">
+            {{ 'pay.withinDays' | translate: {days: d} }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group" *ngIf="plans.length">
+        <span class="filter-label">{{ 'pay.filterPlan' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="planCode === ''"
+                  (click)="setPlan('')">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let p of plans"
+                  [class.is-on]="planCode === p.code" (click)="setPlan(p.code)">
+            {{ p.name }}
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="companyId">{{ 'pay.filterCompany' | translate }}</label>
+        <input class="fld fld-id" id="companyId" name="companyId" type="text"
+               [(ngModel)]="companyIdText" (keyup.enter)="onSearch()"
+               [placeholder]="'pay.companyIdPlaceholder' | translate"/>
+        <button type="button" class="link-act" (click)="onSearch()">
+          {{ 'common.search' | translate }}
+        </button>
+      </div>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'pay.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p>{{ (hasFilter ? 'pay.subsEmptyFilter' : 'pay.subsEmpty') | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'pay.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+        <a class="row-open" [routerLink]="['/subscriptions/companies', item.companyId]"
+           [attr.aria-label]="companyOf(item)"></a>
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ companyOf(item) }}</p>
+
+            <p class="row-meta">
+              <span>{{ item.planName || item.planCode }}</span>
+              <span class="sep">&middot;</span>
+              <span class="num">{{ 'pay.months' | translate: {months: item.months} }}</span>
+              <span class="sep">&middot;</span>
+              <span class="num">
+                {{ item.startsAt | date:'dd/MM/yyyy' }}
+                &ndash;
+                {{ item.endsAt | date:'dd/MM/yyyy' }}
+              </span>
+            </p>
+
+            <p class="row-meta">
+              <!-- `amount` cua don moi la doanh thu; o day la so da tra cho
+                   dang ky nay, va `creditApplied` la phan tru tu goi cu. -->
+              <span class="num">
+                {{ 'pay.paid' | translate }}
+                <b>{{ item.amountPaid | number:'1.0-0' }}</b>
+              </span>
+              <ng-container *ngIf="item.creditApplied">
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pay.credit' | translate }}
+                  {{ item.creditApplied | number:'1.0-0' }}
+                </span>
+              </ng-container>
+              <ng-container *ngIf="daysLeft(item) !== null && item.status === 'ACTIVE'
+                && daysLeft(item)! >= 0">
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pay.daysLeft' | translate: {days: daysLeft(item)} }}
+                </span>
+              </ng-container>
+            </p>
+
+            <p class="row-note" *ngIf="item.note">{{ item.note }}</p>
+
+            <!-- Dang ACTIVE ma da qua ngay het han: lech du lieu, chinh la mot
+                 trong nam phep doi soat cua backend. -->
+            <p class="row-warn" *ngIf="isStale(item)">{{ 'pay.staleActive' | translate }}</p>
+          </div>
+
+          <div class="row-side">
+            <span class="tag" *ngIf="item.granted">{{ 'pay.granted' | translate }}</span>
+
+            <span class="stat" [attr.data-s]="tone(item.status)">
+              <span class="dot"></span>
+              {{ 'pay.subStatus.' + item.status | translate }}
+            </span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'pay.subsCount' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

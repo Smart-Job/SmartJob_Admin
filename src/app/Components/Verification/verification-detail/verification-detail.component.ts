@@ -34,6 +34,7 @@ export class VerificationDetailComponent implements OnInit {
   request: VerificationRequest | null = null;
   company: CompanyDetail | null = null;
   histories: VerificationHistory[] = [];
+  historyError: string = '';
 
   loading: boolean = false;
   loadError: string = '';
@@ -83,7 +84,7 @@ export class VerificationDetailComponent implements OnInit {
           // `verificationRequest`, không phải `request` — xem ghi chú ở
           // VerificationDossier: Swagger khai sai tên trường này.
           this.request = dossier.verificationRequest ?? null;
-          this.histories = Array.isArray(dossier.histories) ? dossier.histories : [];
+          this.loadHistories();
         } else {
           this.loadError = response.message || this.translate.instant('vrf.loadFailed');
         }
@@ -91,6 +92,29 @@ export class VerificationDetailComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading = false;
         this.loadError = this.readError(error);
+      }
+    });
+  }
+
+  /**
+   * Lịch sử phải gọi riêng kể từ 29/10/2026 — bộ hồ sơ không còn kèm nữa.
+   *
+   * Là phần phụ: hỏng thì vẫn xem và quyết được, chỉ ghi chú là thiếu.
+   */
+  private loadHistories(): void {
+    const id = this.requestId;
+    if (id === null) {
+      return;
+    }
+    this.historyError = '';
+
+    this.verificationService.getHistories(id).subscribe({
+      next: (response: ResponseBackend) => {
+        this.histories = response.success && Array.isArray(response.data) ? response.data : [];
+      },
+      error: () => {
+        this.histories = [];
+        this.historyError = this.translate.instant('vrf.historyFailed');
       }
     });
   }

@@ -1,4 +1,4 @@
-// Danh sách người dùng. Mỗi hàng dẫn sang màn gán vai trò của người đó.
+// Danh sách người dùng. Mỗi hàng dẫn sang hồ sơ tài khoản của người đó.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
@@ -10,7 +10,8 @@ import {
   AdminUser,
   USER_KINDS,
   USER_PAGE_SIZE,
-  UserKind
+  UserKind,
+  accountTone
 } from '../../../Models/adminUser';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {AdminUserService} from '../../../Services/adminUserService';
@@ -19,17 +20,22 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.scss'
 })
 export class UserListComponent implements OnInit {
   readonly kinds = USER_KINDS;
+  readonly tone = accountTone;
 
   items: AdminUser[] = [];
 
   keyword: string = '';
   kind: UserKind | '' = '';
+  // null là "không lọc". `false` là giá trị lọc thật nên không dùng được falsy
+  // làm dấu hiệu bỏ qua.
+  active: boolean | null = null;
+  emailVerified: boolean | null = null;
 
   page: number = 0;
   size: number = USER_PAGE_SIZE;
@@ -56,6 +62,8 @@ export class UserListComponent implements OnInit {
     this.adminUserService.search({
       keyword: this.keyword.trim(),
       role: this.kind,
+      active: this.active,
+      emailVerified: this.emailVerified,
       page: this.page,
       size: this.size
     }).subscribe({
@@ -92,11 +100,29 @@ export class UserListComponent implements OnInit {
     }
   }
 
+  /* ---------- Bộ lọc ---------- */
+
   setKind(value: UserKind | ''): void {
     if (this.kind === value) {
       return;
     }
     this.kind = value;
+    this.onSearch();
+  }
+
+  setActive(value: boolean | null): void {
+    if (this.active === value) {
+      return;
+    }
+    this.active = value;
+    this.onSearch();
+  }
+
+  setEmailVerified(value: boolean | null): void {
+    if (this.emailVerified === value) {
+      return;
+    }
+    this.emailVerified = value;
     this.onSearch();
   }
 
@@ -108,8 +134,19 @@ export class UserListComponent implements OnInit {
   onClearFilters(): void {
     this.keyword = '';
     this.kind = '';
+    this.active = null;
+    this.emailVerified = null;
     this.onSearch();
   }
+
+  get hasFilter(): boolean {
+    return this.keyword.trim() !== ''
+      || this.kind !== ''
+      || this.active !== null
+      || this.emailVerified !== null;
+  }
+
+  /* ---------- Hiển thị ---------- */
 
   goPage(step: number): void {
     const next = this.page + step;
@@ -120,7 +157,8 @@ export class UserListComponent implements OnInit {
     this.load();
   }
 
-  get hasFilter(): boolean {
-    return this.keyword.trim() !== '' || this.kind !== '';
+  /** Tên để đọc. fullName có thể rỗng nên lùi về email. */
+  title(item: AdminUser): string {
+    return item.fullName?.trim() || item.email;
   }
 }

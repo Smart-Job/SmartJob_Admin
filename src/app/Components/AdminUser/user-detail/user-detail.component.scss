@@ -1,0 +1,121 @@
+// Riêng của hồ sơ tài khoản: dải trạng thái, bảng dự kiện, dòng thời gian
+// khoá/mở. Khung trang, nút, chấm trạng thái, khung hỏi lại nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+/* ---------- Dải trạng thái và hành động ---------- */
+
+.act-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid $rule;
+}
+
+.ask-fld {
+  margin-top: 12px;
+
+  .fld {
+    max-width: 420px;
+  }
+}
+
+/* ---------- Dự kiện ---------- */
+
+// Danh sách định nghĩa, không phải bảng: đây là cặp nhãn–giá trị của MỘT đối
+// tượng chứ không phải nhiều dòng cùng cấu trúc.
+.facts {
+  display: grid;
+  gap: 0 32px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 8px;
+
+  > div {
+    padding: 11px 0;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  dt {
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  dd {
+    margin-top: 3px;
+    font-size: 13.5px;
+  }
+
+  .big {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+// Bóc tách một con số thành các phần của nó, đọc dưới con số tổng.
+.split {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: $muted;
+
+  span:not(:last-child)::after {
+    content: '·';
+    padding: 0 6px;
+    color: $faint;
+  }
+
+  b {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+/* ---------- Dòng thời gian ---------- */
+
+.hist-head {
+  padding-top: 14px;
+  margin-top: 34px;
+  border-top: 1px solid $rule;
+}
+
+.hist {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.hist-item {
+  padding: 14px 0;
+  border-bottom: 1px solid $line-soft;
+}
+
+.hist-when {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.hist-what {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.hist-by {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.hist-note {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+}

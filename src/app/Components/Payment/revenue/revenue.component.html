@@ -1,0 +1,214 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+    <h1>{{ 'pay.revenueTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'pay.revenueSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <!-- Mot hang loc duy nhat, chi phoi moi so o duoi. -->
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.rangeLabel' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" *ngFor="let d of ranges"
+                  [class.is-on]="days === d" (click)="setDays(d)">
+            {{ 'dash.lastDays' | translate: {days: d} }}
+          </button>
+        </div>
+      </div>
+
+      <span class="filter-label" *ngIf="stats?.label">{{ stats?.label }}</span>
+    </div>
+
+    <p class="state" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="state state--bad" *ngIf="loadError && !loading">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ng-container *ngIf="!loading && !loadError && stats">
+
+      <!-- ---------- Con so dan dau trang ---------- -->
+
+      <section class="lead">
+        <p class="lead-label">{{ 'pay.revenueInRange' | translate }}</p>
+        <p class="lead-num num" [class.is-stale]="reloading">
+          {{ totalRevenue | number:'1.0-0' }}
+        </p>
+        <p class="lead-parts num">
+          {{ 'pay.ordersInRange' | translate: {count: totalOrders} }}
+        </p>
+      </section>
+
+      <!-- ---------- Anh chup hien tai ---------- -->
+
+      <section class="block" *ngIf="stats.current">
+        <h2 class="sub-head">{{ 'pay.nowTitle' | translate }}</h2>
+        <p class="head-sub">{{ 'pay.nowNote' | translate }}</p>
+
+        <dl class="tiles">
+          <div>
+            <dt>{{ 'pay.paidCompanies' | translate }}</dt>
+            <dd class="num">{{ stats.current.paidCompanies }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'pay.expiring7' | translate }}</dt>
+            <dd class="num">{{ stats.current.expiringIn7Days }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'pay.reservedMinutes' | translate }}</dt>
+            <dd class="num">{{ stats.current.reservedMinutes }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'pay.featuredPosts' | translate }}</dt>
+            <dd class="num">{{ stats.current.featuredPosts }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'pay.overQuotaInterviews' | translate }}</dt>
+            <dd class="num">{{ stats.current.overQuotaInterviews }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ---------- Doanh thu theo ngay ---------- -->
+
+      <section class="block">
+        <h2 class="sub-head">{{ 'pay.byDayTitle' | translate }}</h2>
+
+        <!-- Ve DOANH THU, khong ve so don: hai thang do khac nhau tren cung
+             mot truc la loi bieu do nang nhat. So don o phan trang thai duoi. -->
+        <app-trend-chart [points]="series" groupBy="DAY" [stale]="reloading"
+                         [caption]="'pay.byDayCaption' | translate"></app-trend-chart>
+      </section>
+
+      <!-- ---------- Doanh thu theo goi ---------- -->
+
+      <section class="block" *ngIf="planRows.length">
+        <h2 class="sub-head">{{ 'pay.byPlanTitle' | translate }}</h2>
+
+        <ul class="bars">
+          <li *ngFor="let r of planRows">
+            <span class="bar-key">{{ r.key }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width]="barWidth(r.value, planRows)"></span>
+            </span>
+            <span class="bar-val num">{{ r.value | number:'1.0-0' }}</span>
+          </li>
+        </ul>
+
+        <p class="bar-note">{{ 'pay.byPlanNote' | translate }}</p>
+      </section>
+
+      <!-- ---------- Don theo trang thai ---------- -->
+
+      <section class="block" *ngIf="statusRows.length">
+        <h2 class="sub-head">{{ 'pay.byStatusTitle' | translate }}</h2>
+
+        <ul class="bars">
+          <li *ngFor="let r of statusRows">
+            <!-- Danh tinh do cham + nhan mang, khong phai do mau thanh. -->
+            <span class="bar-key">
+              <span class="stat" [attr.data-s]="tone(r.key)">
+                <span class="dot"></span>
+                {{ 'pay.orderStatus.' + r.key | translate }}
+              </span>
+            </span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width]="barWidth(r.value, statusRows)"></span>
+            </span>
+            <span class="bar-val num">{{ r.value }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ---------- Doanh nghiep theo goi ---------- -->
+
+      <section class="block" *ngIf="companyRows.length">
+        <h2 class="sub-head">{{ 'pay.byCompanyPlanTitle' | translate }}</h2>
+
+        <ul class="bars">
+          <li *ngFor="let r of companyRows">
+            <span class="bar-key">{{ r.key }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width]="barWidth(r.value, companyRows)"></span>
+            </span>
+            <span class="bar-val num">{{ r.value }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ---------- Dung tinh nang ---------- -->
+
+      <section class="block" *ngIf="featureRows.length">
+        <h2 class="sub-head">{{ 'pay.byFeatureTitle' | translate }}</h2>
+
+        <ul class="bars">
+          <li *ngFor="let r of featureRows">
+            <span class="bar-key">{{ r.key }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width]="barWidth(r.value, featureRows)"></span>
+            </span>
+            <span class="bar-val num">
+              {{ r.value }}
+              <i *ngIf="r.quantity !== r.value">({{ r.quantity }})</i>
+            </span>
+          </li>
+        </ul>
+
+        <p class="bar-note">{{ 'pay.byFeatureNote' | translate }}</p>
+      </section>
+
+    </ng-container>
+
+    <!-- ---------- Doi soat ---------- -->
+
+    <section class="block recon">
+      <h2 class="sub-head">{{ 'pay.reconTitle' | translate }}</h2>
+      <p class="head-sub">{{ 'pay.reconSub' | translate }}</p>
+
+      <p class="state state--bad" *ngIf="reconError">{{ reconError }}</p>
+
+      <ng-container *ngIf="!reconError && recon">
+        <!-- Co `clean` roi thi tin no, dung tu cong nam do dai: backend them
+             phep kiem thu sau thi phep cong tay se bo sot. -->
+        <p class="clean" *ngIf="isClean">
+          <span class="stat" data-s="done">
+            <span class="dot"></span>
+            {{ 'pay.reconClean' | translate }}
+          </span>
+        </p>
+
+        <ng-container *ngIf="!isClean">
+          <p class="fld-hint" *ngIf="!reconRows.length">{{ 'pay.reconUnclear' | translate }}</p>
+
+          <ul class="recon-list" *ngIf="reconRows.length">
+            <li class="recon-row" *ngFor="let row of reconRows">
+              <p class="recon-head">
+                <span class="stat" data-s="deny">
+                  <span class="dot"></span>
+                  {{ 'pay.recon.' + row.key | translate }}
+                </span>
+                <span class="num recon-count">
+                  {{ 'pay.reconCount' | translate: {count: row.values.length} }}
+                </span>
+              </p>
+              <p class="recon-vals mono">{{ row.values.join(', ') }}</p>
+            </li>
+          </ul>
+        </ng-container>
+      </ng-container>
+    </section>
+
+  </div>
+
+</div>

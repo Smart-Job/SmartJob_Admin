@@ -36,6 +36,34 @@
       </button>
     </div>
 
+    <!-- Hai bo loc nay co trong spec va da kiem chung la loc that. KHONG co bo
+         loc theo `status`: backend lang le bo qua tham so do. -->
+    <div class="filters-more">
+      <div class="filter-group">
+        <span class="filter-label">{{ 'usr.filterState' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="active === null"
+                  (click)="setActive(null)">{{ 'usr.anyState' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="active === true"
+                  (click)="setActive(true)">{{ 'usr.active' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="active === false"
+                  (click)="setActive(false)">{{ 'usr.inactive' | translate }}</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">{{ 'usr.filterEmail' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="emailVerified === null"
+                  (click)="setEmailVerified(null)">{{ 'usr.anyEmail' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="emailVerified === true"
+                  (click)="setEmailVerified(true)">{{ 'usr.verified' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="emailVerified === false"
+                  (click)="setEmailVerified(false)">{{ 'usr.unverified' | translate }}</button>
+        </div>
+      </div>
+    </div>
+
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
 
     <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
@@ -52,11 +80,11 @@
     <ul class="rows" *ngIf="!loading && !loadError && items.length">
       <li class="row" *ngFor="let item of items">
         <a class="row-open" [routerLink]="['/users', item.id]"
-           [attr.aria-label]="item.fullName || item.email"></a>
+           [attr.aria-label]="title(item)"></a>
 
         <div class="row-main">
           <div>
-            <p class="row-name">{{ item.fullName || item.email }}</p>
+            <p class="row-name">{{ title(item) }}</p>
             <p class="row-meta">
               <span>{{ item.email }}</span>
               <ng-container *ngIf="item.companyName">
@@ -71,9 +99,9 @@
           <div class="row-side">
             <span class="tag">{{ 'usr.kind.' + item.role | translate }}</span>
 
-            <span class="stat" [attr.data-s]="item.active ? 'done' : 'off'">
+            <span class="stat" [attr.data-s]="tone(item)">
               <span class="dot"></span>
-              {{ (item.active ? 'usr.active' : 'usr.inactive') | translate }}
+              {{ 'usr.state.' + item.status | translate }}
             </span>
 
             <span class="stat" data-s="wait" *ngIf="!item.emailVerified">

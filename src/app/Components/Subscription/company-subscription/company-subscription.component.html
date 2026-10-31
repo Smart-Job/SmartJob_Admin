@@ -1,0 +1,231 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ title }}</h1>
+      <button type="button" class="link-act" (click)="goList()">
+        {{ 'pay.backToSubs' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub" *ngIf="current?.planName || current?.planCode">
+      {{ current?.planName || current?.planCode }}
+      <ng-container *ngIf="current?.endsAt">
+        <span class="sep">&middot;</span>
+        <span class="num">
+          {{ 'pay.until' | translate }} {{ current?.endsAt | date:'dd/MM/yyyy' }}
+        </span>
+      </ng-container>
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'pay.backToSubs' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError">
+
+    <div class="act-row">
+      <button type="button" class="link-act" (click)="openCompany()">
+        {{ 'pay.openCompany' | translate }}
+      </button>
+
+      <button type="button" class="link-act" *ngIf="!granting && plans.length"
+              (click)="openGrant()">
+        {{ 'pay.grantOpen' | translate }}
+      </button>
+
+      <span class="fld-hint" *ngIf="plansError">{{ plansError }}</span>
+    </div>
+
+    <!-- ---------- Tang hoac gia han ---------- -->
+
+    <div class="ask" *ngIf="granting">
+      <p>{{ 'pay.grantAsk' | translate: {name: title} }}</p>
+
+      <div class="form-row">
+        <div class="ask-fld">
+          <label class="fld-label" for="grantPlan">{{ 'pay.grantPlanLabel' | translate }}</label>
+          <select class="fld" id="grantPlan" name="grantPlan" [(ngModel)]="grantPlanCode"
+                  (ngModelChange)="grantError = ''">
+            <option *ngFor="let p of plans" [value]="p.code">{{ p.name }}</option>
+          </select>
+        </div>
+
+        <div class="ask-fld">
+          <label class="fld-label" for="grantMonths">{{ 'pay.monthsLabel' | translate }}</label>
+          <input class="fld fld-num" id="grantMonths" name="grantMonths" type="number"
+                 min="1" step="1" [(ngModel)]="grantMonths" (input)="grantError = ''"/>
+        </div>
+      </div>
+
+      <div class="ask-fld">
+        <label class="fld-label" for="grantReason">{{ 'pay.reasonLabel' | translate }}</label>
+        <textarea class="fld" id="grantReason" name="grantReason" rows="2"
+                  [(ngModel)]="grantReason" (input)="grantError = ''"></textarea>
+        <p class="fld-hint">
+          {{ 'pay.reasonHint' | translate }}
+          <span class="num">
+            ({{ 'pay.reasonLength' | translate: {n: grantReason.trim().length, min: reasonMin} }})
+          </span>
+        </p>
+      </div>
+
+      <p class="fld-bad" *ngIf="grantError">{{ grantError }}</p>
+
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirmGrant()">
+          {{ (sending ? 'pay.sending' : 'pay.grantConfirm') | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeGrant()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Goi dang dung ---------- -->
+
+    <!-- `current` null khi doanh nghiep chua tung mua goi nao: noi ro the,
+         dung de man trang. -->
+    <p class="state" *ngIf="!current">{{ 'pay.noCurrentPlan' | translate }}</p>
+
+    <ng-container *ngIf="current">
+      <h2 class="sub-head">{{ 'pay.currentTitle' | translate }}</h2>
+
+      <dl class="facts">
+        <div>
+          <dt>{{ 'pay.planLabel' | translate }}</dt>
+          <dd>
+            {{ current.planName || current.planCode || '—' }}
+            <span class="tag" *ngIf="current.free">{{ 'pay.freePlan' | translate }}</span>
+          </dd>
+        </div>
+        <div *ngIf="current.badgeLabel">
+          <dt>{{ 'pay.badgeLabel' | translate }}</dt>
+          <dd>{{ current.badgeLabel }}</dd>
+        </div>
+        <div *ngIf="current.startsAt || current.endsAt">
+          <dt>{{ 'pay.term' | translate }}</dt>
+          <dd class="num">
+            {{ current.startsAt | date:'dd/MM/yyyy' }}
+            &ndash;
+            {{ current.endsAt | date:'dd/MM/yyyy' }}
+          </dd>
+        </div>
+        <div *ngIf="current.cycleStart || current.cycleEnd">
+          <dt>{{ 'pay.cycle' | translate }}</dt>
+          <dd class="num">
+            {{ current.cycleStart | date:'dd/MM/yyyy' }}
+            &ndash;
+            {{ current.cycleEnd | date:'dd/MM/yyyy' }}
+          </dd>
+        </div>
+        <div *ngIf="current.postVisibleDays !== null">
+          <dt>{{ 'pay.postVisibleDaysLabel' | translate }}</dt>
+          <dd class="num">{{ current.postVisibleDays }}</dd>
+        </div>
+        <div *ngIf="current.listingPriority !== null">
+          <dt>{{ 'pay.listingPriorityLabel' | translate }}</dt>
+          <dd class="num">{{ current.listingPriority }}</dd>
+        </div>
+      </dl>
+
+      <!-- ---------- Han muc ---------- -->
+
+      <h2 class="sub-head">{{ 'pay.quotaTitle' | translate }}</h2>
+
+      <p class="state" *ngIf="!quotas.length">{{ 'pay.noQuota' | translate }}</p>
+
+      <ul class="quota-list" *ngIf="quotas.length">
+        <li class="quota" *ngFor="let row of quotas">
+          <p class="quota-head">
+            <span class="quota-name">{{ 'pay.quota.' + row.key | translate }}</span>
+            <span class="quota-num num">
+              <b>{{ row.quota.used }}</b>
+              <ng-container *ngIf="!isUnlimited(row.quota)">
+                / {{ row.quota.limit }}
+              </ng-container>
+              <ng-container *ngIf="isUnlimited(row.quota)">
+                / {{ 'pay.unlimited' | translate }}
+              </ng-container>
+            </span>
+          </p>
+
+          <!-- Khong gioi han thi khong co mau so, nen KHONG ve thanh: ve day
+               hay rong deu la bia. -->
+          <div class="bar" *ngIf="percent(row.quota) !== null"
+               role="img"
+               [attr.aria-label]="'pay.quotaPercent' | translate: {percent: percent(row.quota)}">
+            <span [style.width.%]="percent(row.quota)"></span>
+          </div>
+
+          <p class="quota-meta num">
+            <span *ngIf="row.quota.remaining !== null">
+              {{ 'pay.remaining' | translate }} {{ row.quota.remaining }}
+            </span>
+            <ng-container *ngIf="row.quota.reserved">
+              <span class="sep">&middot;</span>
+              <span>{{ 'pay.reserved' | translate }} {{ row.quota.reserved }}</span>
+            </ng-container>
+          </p>
+        </li>
+      </ul>
+    </ng-container>
+
+    <!-- ---------- Lich su mua ---------- -->
+
+    <h2 class="sub-head hist-head">{{ 'pay.historyTitle' | translate }}</h2>
+
+    <p class="state" *ngIf="!history.length">{{ 'pay.noHistory' | translate }}</p>
+
+    <ol class="hist" *ngIf="history.length">
+      <li class="hist-item" *ngFor="let h of history">
+        <p class="hist-when num">
+          {{ h.startsAt | date:'dd/MM/yyyy' }} &ndash; {{ h.endsAt | date:'dd/MM/yyyy' }}
+        </p>
+
+        <p class="hist-what">
+          <span class="stat" [attr.data-s]="tone(h.status)">
+            <span class="dot"></span>
+            {{ 'pay.subStatus.' + h.status | translate }}
+          </span>
+          <span class="hist-by">{{ h.planName || h.planCode }}</span>
+          <span class="tag" *ngIf="h.granted">{{ 'pay.granted' | translate }}</span>
+        </p>
+
+        <p class="hist-meta num">
+          {{ 'pay.months' | translate: {months: h.months} }}
+          <span class="sep">&middot;</span>
+          {{ 'pay.paid' | translate }} {{ h.amountPaid | number:'1.0-0' }}
+          <ng-container *ngIf="h.creditApplied">
+            <span class="sep">&middot;</span>
+            {{ 'pay.credit' | translate }} {{ h.creditApplied | number:'1.0-0' }}
+          </ng-container>
+        </p>
+
+        <p class="hist-note" *ngIf="h.note">{{ h.note }}</p>
+      </li>
+    </ol>
+
+  </div>
+
+</div>

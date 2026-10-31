@@ -1,0 +1,211 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ (editing ? 'pay.planEditTitle' : 'pay.planCreateTitle') | translate }}</h1>
+      <button type="button" class="link-act" (click)="goList()">
+        {{ 'pay.backToPlans' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub">{{ 'pay.planFormSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <p class="state" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="state state--bad" *ngIf="loadError && !loading">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'pay.backToPlans' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <form *ngIf="!loading && !loadError" (ngSubmit)="save()">
+
+      <div class="bad" *ngIf="saveError">{{ saveError }}</div>
+
+      <!-- Sua goi KHONG doi gi voi dang ky dang chay: ho giu ban chup luc mua.
+           Phai noi ra, khong thi nguoi dung tuong sua gia la doi luon tien cua
+           khach dang dung. -->
+      <p class="notice" *ngIf="editing">{{ 'pay.snapshotNote' | translate }}</p>
+
+      <h2 class="sub-head">{{ 'pay.groupIdentity' | translate }}</h2>
+
+      <div class="fields">
+        <div class="fld-box" [class.has-bad]="fieldErrors['code']">
+          <label class="fld-label" for="code">{{ 'pay.codeLabel' | translate }}</label>
+          <!-- Khoa lai khi sua: spec ghi "code cannot change". -->
+          <input class="fld" id="code" name="code" type="text" [(ngModel)]="form.code"
+                 [disabled]="editing" (input)="clearError('code')"/>
+          <p class="fld-hint" *ngIf="editing">{{ 'pay.codeLocked' | translate }}</p>
+          <p class="fld-bad" *ngIf="fieldErrors['code']">{{ fieldErrors['code'] }}</p>
+        </div>
+
+        <div class="fld-box" [class.has-bad]="fieldErrors['name']">
+          <label class="fld-label" for="name">{{ 'pay.nameLabel' | translate }}</label>
+          <input class="fld" id="name" name="name" type="text" [(ngModel)]="form.name"
+                 (input)="clearError('name')"/>
+          <p class="fld-bad" *ngIf="fieldErrors['name']">{{ fieldErrors['name'] }}</p>
+        </div>
+
+        <div class="fld-box fld-wide">
+          <label class="fld-label" for="description">
+            {{ 'pay.descriptionLabel' | translate }}
+          </label>
+          <textarea class="fld" id="description" name="description" rows="2"
+                    [(ngModel)]="form.description"></textarea>
+        </div>
+
+        <div class="fld-box">
+          <label class="fld-label" for="badgeLabel">{{ 'pay.badgeLabel' | translate }}</label>
+          <input class="fld" id="badgeLabel" name="badgeLabel" type="text"
+                 [(ngModel)]="form.badgeLabel"/>
+          <p class="fld-hint">{{ 'pay.badgeHint' | translate }}</p>
+        </div>
+      </div>
+
+      <h2 class="sub-head">{{ 'pay.groupPrice' | translate }}</h2>
+
+      <div class="fields">
+        <div class="fld-box" [class.has-bad]="fieldErrors['monthlyPrice']">
+          <label class="fld-label" for="monthlyPrice">
+            {{ 'pay.monthlyPriceLabel' | translate }}
+          </label>
+          <!-- Goi mien phi: backend bat luon 0d, nen khoa o gia. -->
+          <input class="fld" id="monthlyPrice" name="monthlyPrice" type="number" min="0"
+                 step="1000" [(ngModel)]="form.monthlyPrice" [disabled]="isFree"
+                 (input)="clearError('monthlyPrice')"/>
+          <p class="fld-hint">
+            {{ (isFree ? 'pay.freeLocked' : 'pay.monthlyPriceHint') | translate }}
+          </p>
+          <p class="fld-bad" *ngIf="fieldErrors['monthlyPrice']">
+            {{ fieldErrors['monthlyPrice'] }}
+          </p>
+        </div>
+
+        <div class="fld-box">
+          <label class="fld-label" for="sortOrder">{{ 'pay.sortOrderLabel' | translate }}</label>
+          <input class="fld" id="sortOrder" name="sortOrder" type="number" step="1"
+                 [(ngModel)]="form.sortOrder"/>
+          <p class="fld-hint">{{ 'pay.sortOrderHint' | translate }}</p>
+        </div>
+      </div>
+
+      <h2 class="sub-head">{{ 'pay.groupQuota' | translate }}</h2>
+      <p class="head-sub">{{ 'pay.quotaNote' | translate }}</p>
+
+      <div class="fields">
+        <div class="fld-box" [class.has-bad]="fieldErrors['postQuota']">
+          <label class="fld-label" for="postQuota">{{ 'pay.postQuota' | translate }}</label>
+          <input class="fld" id="postQuota" name="postQuota" type="number" min="0" step="1"
+                 [ngModel]="form.postQuota"
+                 (ngModelChange)="onQuotaChange('postQuota', $event)"
+                 [placeholder]="'pay.unlimited' | translate"/>
+          <p class="fld-bad" *ngIf="fieldErrors['postQuota']">{{ fieldErrors['postQuota'] }}</p>
+        </div>
+
+        <div class="fld-box" [class.has-bad]="fieldErrors['featuredQuota']">
+          <label class="fld-label" for="featuredQuota">
+            {{ 'pay.featuredQuota' | translate }}
+          </label>
+          <input class="fld" id="featuredQuota" name="featuredQuota" type="number" min="0"
+                 step="1" [ngModel]="form.featuredQuota"
+                 (ngModelChange)="onQuotaChange('featuredQuota', $event)"
+                 [placeholder]="'pay.unlimited' | translate"/>
+          <p class="fld-bad" *ngIf="fieldErrors['featuredQuota']">
+            {{ fieldErrors['featuredQuota'] }}
+          </p>
+        </div>
+
+        <div class="fld-box" [class.has-bad]="fieldErrors['interviewMinutes']">
+          <label class="fld-label" for="interviewMinutes">
+            {{ 'pay.interviewMinutes' | translate }}
+          </label>
+          <input class="fld" id="interviewMinutes" name="interviewMinutes" type="number"
+                 min="0" step="1" [ngModel]="form.interviewMinutes"
+                 (ngModelChange)="onQuotaChange('interviewMinutes', $event)"
+                 [placeholder]="'pay.unlimited' | translate"/>
+          <p class="fld-bad" *ngIf="fieldErrors['interviewMinutes']">
+            {{ fieldErrors['interviewMinutes'] }}
+          </p>
+        </div>
+      </div>
+
+      <h2 class="sub-head">{{ 'pay.groupDisplay' | translate }}</h2>
+
+      <div class="fields">
+        <div class="fld-box" [class.has-bad]="fieldErrors['postVisibleDays']">
+          <label class="fld-label" for="postVisibleDays">
+            {{ 'pay.postVisibleDaysLabel' | translate }}
+          </label>
+          <input class="fld" id="postVisibleDays" name="postVisibleDays" type="number"
+                 min="0" step="1" [(ngModel)]="form.postVisibleDays"
+                 (input)="clearError('postVisibleDays')"/>
+          <p class="fld-bad" *ngIf="fieldErrors['postVisibleDays']">
+            {{ fieldErrors['postVisibleDays'] }}
+          </p>
+        </div>
+
+        <div class="fld-box" [class.has-bad]="fieldErrors['featuredDays']">
+          <label class="fld-label" for="featuredDays">
+            {{ 'pay.featuredDaysLabel' | translate }}
+          </label>
+          <input class="fld" id="featuredDays" name="featuredDays" type="number" min="0"
+                 step="1" [(ngModel)]="form.featuredDays"
+                 (input)="clearError('featuredDays')"/>
+          <p class="fld-bad" *ngIf="fieldErrors['featuredDays']">
+            {{ fieldErrors['featuredDays'] }}
+          </p>
+        </div>
+
+        <div class="fld-box" [class.has-bad]="fieldErrors['listingPriority']">
+          <label class="fld-label" for="listingPriority">
+            {{ 'pay.listingPriorityLabel' | translate }}
+          </label>
+          <input class="fld" id="listingPriority" name="listingPriority" type="number"
+                 min="0" step="1" [(ngModel)]="form.listingPriority"
+                 (input)="clearError('listingPriority')"/>
+          <p class="fld-hint">{{ 'pay.listingPriorityHint' | translate }}</p>
+          <p class="fld-bad" *ngIf="fieldErrors['listingPriority']">
+            {{ fieldErrors['listingPriority'] }}
+          </p>
+        </div>
+
+        <div class="fld-box">
+          <label class="check">
+            <input type="checkbox" name="active" [(ngModel)]="form.active" [disabled]="isFree"/>
+            {{ 'pay.activeLabel' | translate }}
+          </label>
+          <p class="fld-hint">
+            {{ (isFree ? 'pay.freeLocked' : 'pay.activeHint') | translate }}
+          </p>
+        </div>
+      </div>
+
+      <div class="act-row">
+        <button type="submit" class="btn" [disabled]="sending">
+          {{ (sending ? 'pay.sending'
+              : (editing ? 'common.save' : 'pay.planCreate')) | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="goList()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

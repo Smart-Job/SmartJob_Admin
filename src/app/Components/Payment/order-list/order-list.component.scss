@@ -1,0 +1,69 @@
+// Riêng của danh sách đơn thanh toán: hai dải lọc, mã đơn, số tiền ở cuối
+// hàng. Khung trang, hàng, chip, chấm trạng thái nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+.filters {
+  display: flex;
+  gap: 14px 32px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+
+  &:last-of-type {
+    padding-bottom: 22px;
+    border-bottom: 1px solid $rule;
+  }
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 200px;
+  max-width: 280px;
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.fld-date {
+  width: 150px;
+}
+
+// Mã đơn đứng trước tên công ty: đây là thứ người ta tra theo.
+.code {
+  margin-right: 9px;
+  font-family: $mono;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: $brand-deep;
+}
+
+// Số tiền là con số quan trọng nhất của hàng nên đứng riêng, cỡ lớn hơn một
+// bậc, và dùng chữ số đều bề ngang để các hàng thẳng cột.
+.amount {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-warn {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $s-wait;
+}

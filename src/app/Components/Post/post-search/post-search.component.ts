@@ -1,0 +1,315 @@
+// Tin tuyển dụng: /posts
+//
+// Màn danh sách DUY NHẤT của khu tin, dựng trên `POST /admin/posts/search`.
+// Màn hàng đợi kiểm duyệt cũ đã bỏ: nó chỉ lọc được theo trạng thái kiểm
+// duyệt, mà endpoint ở đây làm được đúng việc đó và còn lọc thêm theo vòng đời
+// tin, theo doanh nghiệp, theo tài khoản người đăng; mỗi dòng cũng mang đủ nội
+// dung nên hiện được tên công ty với nơi làm việc (hàng đợi chỉ trả
+// `companyId` trơ).
+//
+// Việc ẩn và gỡ ẩn tin làm NGAY TRONG HÀNG, qua một bước hỏi lại chen vào dưới
+// hàng đó. Đọc kỹ rồi mới quyết thì mở màn chi tiết — ở đó cũng có hai việc này.
+//
+// `?companyId=` và `?employerId=` trên địa chỉ là đường vào từ hồ sơ doanh
+// nghiệp và hồ sơ tài khoản: bấm con số là tới đúng danh sách tin của họ.
+
+import {CommonModule} from '@angular/common';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {Component, OnInit} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {
+  MODERATION_STATUSES,
+  ModerationStatus,
+  POST_PAGE_SIZE,
+  POST_STATUSES,
+  PostDetail,
+  PostStatus,
+  allowedActions,
+  moderationTone
+} from '../../../Models/post';
+import {ResponseBackend, readSpringPage} from '../../../Models/response';
+import {PostService} from '../../../Services/postService';
+import {ToastService} from '../../../Services/toastService';
+import {TokenService} from '../../../Services/tokenService';
+import {MenuComponent} from '../../Share/menu/menu.component';
+
+@Component({
+  selector: 'app-post-search',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent],
+  templateUrl: './post-search.component.html',
+  styleUrl: './post-search.component.scss'
+})
+export class PostSearchComponent implements OnInit {
+  readonly postStatuses = POST_STATUSES;
+  readonly moderationStatuses = MODERATION_STATUSES;
+  readonly tone = moderationTone;
+
+  items: PostDetail[] = [];
+
+  keyword: string = '';
+  status: PostStatus | '' = '';
+  moderationStatus: ModerationStatus | '' = '';
+  // null là "không lọc"; `false` là giá trị lọc thật nên không dùng được falsy.
+  publicationHeld: boolean | null = null;
+
+  /** Phạm vi lấy từ địa chỉ, không đổi được tại chỗ — chỉ bỏ ra được. */
+  companyId: number | null = null;
+  employerId: number | null = null;
+
+  page: number = 0;
+  size: number = POST_PAGE_SIZE;
+  totalPages: number = 0;
+  totalItems: number = 0;
+
+  loading: boolean = false;
+  loadError: string = '';
+
+  /** Tin đang hỏi lại, cùng việc sắp làm với nó. */
+  pendingId: number | null = null;
+  pendingAction: 'hide' | 'restore' | null = null;
+  reason: string = '';
+  reasonError: string = '';
+  sending: boolean = false;
+
+  tokenService: TokenService = new TokenService();
+
+  constructor(private http: HttpClient,
+              private router: Router,
+              private route: ActivatedRoute,
+              private translate: TranslateService,
+              private toast: ToastService) {
+  }
+
+  postService: PostService = new PostService(this.http);
+
+  ngOnInit(): void {
+    // Đọc một lần từ ảnh chụp: vào lại màn này với tham số khác là một lần
+    // điều hướng mới nên component được dựng lại.
+    const query = this.route.snapshot.queryParamMap;
+    this.companyId = this.readId(query.get('companyId'));
+    this.employerId = this.readId(query.get('employerId'));
+    this.load();
+  }
+
+  /** Tham số trên địa chỉ do người dùng sửa được, nên số rác phải bỏ qua. */
+  private readId(raw: string | null): number | null {
+    const value = Number(raw);
+    return raw !== null && Number.isInteger(value) && value > 0 ? value : null;
+  }
+
+  load(): void {
+    this.loading = true;
+    this.loadError = '';
+    this.closeAsk();
+
+    this.postService.search({
+      page: this.page,
+      size: this.size,
+      keyword: this.keyword.trim() || undefined,
+      status: this.status || undefined,
+      moderationStatus: this.moderationStatus || undefined,
+      companyId: this.companyId ?? undefined,
+      employerId: this.employerId ?? undefined,
+      publicationHeld: this.publicationHeld ?? undefined
+    }).subscribe({
+      next: (response: ResponseBackend) => {
+        this.loading = false;
+        if (response.success) {
+          // Vỏ Spring Page (content/totalElements/number) — CHỈ endpoint này
+          // dùng vỏ đó, mọi API admin khác dùng PagedItems.
+          const paged = readSpringPage<PostDetail>(response.data);
+          this.items = paged.items;
+          this.page = paged.page;
+          this.totalPages = paged.totalPages;
+          this.totalItems = paged.totalItems;
+        } else {
+          this.fail(response.message);
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        this.fail(error.error?.message, error);
+      }
+    });
+  }
+
+  private fail(message?: string, httpError?: HttpErrorResponse): void {
+    this.items = [];
+    this.totalPages = 0;
+    this.totalItems = 0;
+    this.loadError = this.readError(httpError, message, 'pm.loadFailed');
+  }
+
+  private readError(httpError: HttpErrorResponse | undefined, message: string | undefined,
+                    fallbackKey: string): string {
+    if (httpError?.status === 403) {
+      // Thông điệp 403 của cổng này nói rõ nguyên nhân nên giữ nguyên lời
+      // backend thì hữu ích hơn câu chung.
+      return httpError.error?.message || this.translate.instant('pm.noPermission');
+    }
+    if (httpError?.status === 0) {
+      return this.translate.instant('common.networkError');
+    }
+    return message || httpError?.error?.message || this.translate.instant(fallbackKey);
+  }
+
+  /* ---------- Ẩn và gỡ ẩn, làm ngay trong hàng ---------- */
+
+  /** Việc làm được với một tin, theo trạng thái kiểm duyệt của nó. */
+  actionsOf(post: PostDetail): ('hide' | 'restore')[] {
+    return allowedActions(post.moderationStatus);
+  }
+
+  ask(post: PostDetail, action: 'hide' | 'restore'): void {
+    this.pendingId = post.id;
+    this.pendingAction = action;
+    this.reason = '';
+    this.reasonError = '';
+  }
+
+  closeAsk(): void {
+    this.pendingId = null;
+    this.pendingAction = null;
+    this.reason = '';
+    this.reasonError = '';
+  }
+
+  confirm(post: PostDetail): void {
+    const action = this.pendingAction;
+    if (this.pendingId !== post.id || !action || this.sending) {
+      return;
+    }
+    // Cả hai việc đều đòi lý do, và doanh nghiệp đọc được lý do đó.
+    if (!this.reason.trim()) {
+      this.reasonError = this.translate.instant('pm.reasonRequired');
+      return;
+    }
+    if (!this.tokenService.isLoggedIn()) {
+      this.toast.warning(this.translate.instant('pm.needLogin'));
+      return;
+    }
+
+    this.sending = true;
+    const reason = this.reason.trim();
+
+    const call = action === 'hide'
+      ? this.postService.hide(post.id, post.version, reason)
+      : this.postService.restore(post.id, post.version, reason);
+
+    call.subscribe({
+      next: (response: ResponseBackend) => {
+        this.sending = false;
+        if (!response.success) {
+          this.toast.error(response.message || this.translate.instant('pm.sendFailed'));
+          return;
+        }
+        this.toast.success(this.translate.instant('pm.done.' + action));
+        // Tải lại cả trang thay vì sửa một hàng: `version` và trạng thái của
+        // tin đó đều đổi, mà bộ lọc đang bật có thể khiến nó rời khỏi danh sách.
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.sending = false;
+        if (error.status === 409) {
+          this.toast.error(this.translate.instant('pm.conflict'));
+          this.load();
+          return;
+        }
+        this.toast.error(this.readError(error, undefined, 'pm.sendFailed'));
+      }
+    });
+  }
+
+  /* ---------- Bộ lọc ---------- */
+
+  setStatus(value: PostStatus | ''): void {
+    if (this.status === value) {
+      return;
+    }
+    this.status = value;
+    this.onSearch();
+  }
+
+  setModerationStatus(value: ModerationStatus | ''): void {
+    if (this.moderationStatus === value) {
+      return;
+    }
+    this.moderationStatus = value;
+    this.onSearch();
+  }
+
+  setHeld(value: boolean | null): void {
+    if (this.publicationHeld === value) {
+      return;
+    }
+    this.publicationHeld = value;
+    this.onSearch();
+  }
+
+  onSearch(): void {
+    this.page = 0;
+    this.load();
+  }
+
+  onClearFilters(): void {
+    this.keyword = '';
+    this.status = '';
+    this.moderationStatus = '';
+    this.publicationHeld = null;
+    this.onSearch();
+  }
+
+  /** Bỏ phạm vi doanh nghiệp / tài khoản: đổi địa chỉ để địa chỉ còn chia sẻ được. */
+  clearScope(): void {
+    this.router.navigate(['/posts']);
+  }
+
+  get hasFilter(): boolean {
+    return this.keyword.trim() !== ''
+      || this.status !== ''
+      || this.moderationStatus !== ''
+      || this.publicationHeld !== null;
+  }
+
+  get hasScope(): boolean {
+    return this.companyId !== null || this.employerId !== null;
+  }
+
+  /* ---------- Hiển thị ---------- */
+
+  goPage(step: number): void {
+    const next = this.page + step;
+    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+      return;
+    }
+    this.page = next;
+    this.load();
+  }
+
+  /**
+   * Tên doanh nghiệp. `company.name` NULL ở 24/28 dòng thật, nên lùi dần sang
+   * tên giao dịch rồi số hiệu thay vì để ô trống.
+   */
+  companyOf(post: PostDetail): string {
+    const company = post.company;
+    if (!company) {
+      return '';
+    }
+    return company.name || company.tradeName
+      || this.translate.instant('pm.companyNo', {id: company.id});
+  }
+
+  /** Nơi làm việc. `location` NULL ở 24/28 dòng thật. */
+  placeOf(post: PostDetail): string {
+    const location = post.location;
+    if (!location) {
+      return '';
+    }
+    return [location.ward?.name, location.province?.name]
+      .filter(part => !!part && part.trim() !== '')
+      .join(', ');
+  }
+}

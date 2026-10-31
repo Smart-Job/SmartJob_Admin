@@ -16,14 +16,15 @@ phải nhìn thuyết phục và dễ trình bày trong vài phút. **Không** c
 thao tác, không cần phân quyền ở mức vận hành thật, không cần làm việc theo lô
 hàng trăm bản ghi.
 
-Lưu ý một điểm dễ hiểu sai: phần phân quyền là **tính năng để trình diễn**,
-không phải nhu cầu vận hành của chính người demo. Thiết kế nó để *xem và hiểu
-được*, không phải để chịu tải.
+**Khu phân quyền đã bị bỏ hẳn.** Trước đây cổng này có màn gán vai trò cho
+người dùng; lần deploy 29/10/2026 backend xoá luôn ba endpoint nó cần
+(`GET /admin/roles`, `POST /admin/users/{id}/roles`,
+`DELETE /admin/users/{id}/roles/{roleId}` — kiểm bằng lệnh gọi thật, cả ba trả
+404) và không có cái thay thế. Màn đó đã bỏ theo. Thấy cổng không có chỗ nào
+phân quyền là **đúng hiện trạng**, không phải việc còn dở.
 
-Vì vậy phạm vi đã **thu lại**: cổng này chỉ gán vai trò cho người dùng, không
-tạo / sửa / xoá vai trò. Vai trò do backend cài sẵn. Backend vẫn có
-`POST/PUT/DELETE admin/roles` nhưng FE cố tình không bọc — thấy thiếu màn quản
-lý vai trò là chủ ý, không phải việc còn dở.
+Phần người dùng còn lại là **quản lý tài khoản**: tra cứu, xem hoạt động, và
+khoá / mở tài khoản — đúng năm endpoint backend còn giữ.
 
 ## Product Purpose
 
@@ -31,8 +32,8 @@ Cổng quản trị của nền tảng tuyển dụng SmartJob. Nó là một tr
 riêng biệt dùng chung một backend: ứng viên, doanh nghiệp, và quản trị.
 
 Việc của nó là cấp cho quản trị viên những công cụ mà hai bản kia không có:
-duyệt xác minh doanh nghiệp, gán vai trò cho người dùng, và quản lý bộ template
-CV mà ứng viên chọn khi tạo hồ sơ.
+duyệt xác minh doanh nghiệp, tra cứu và ẩn tin tuyển dụng, quản lý tài khoản
+người dùng, và quản lý bộ template CV mà ứng viên chọn khi tạo hồ sơ.
 
 Thành công = demo trọn ba khu đó trước hội đồng mà không vỡ luồng ở bất cứ
 bước nào, kể cả khi bấm vào chỗ chưa có dữ liệu.
@@ -75,17 +76,34 @@ quản trị CRUD thông thường.
   sửa (tự gọi `GET /{id}` để lấy `templateHtml`); bật/tắt ngay trên ô.
 - Duyệt xác minh doanh nghiệp: hàng đợi lọc theo trạng thái, mở giấy phép kinh
   doanh, duyệt / từ chối qua một bước hỏi lại; từ chối bắt buộc nhập lý do.
-  Thêm màn bộ hồ sơ `/company-verification/:id` — một request lấy cả thông tin
-  công ty, yêu cầu, và lịch sử xử lý.
+  Thêm màn bộ hồ sơ `/company-verification/:id` — `GET /{requestId}` cho thông
+  tin công ty và yêu cầu, `GET /{requestId}/histories` cho lịch sử xử lý. Bản
+  trước gộp cả ba vào một request; deploy 29/10/2026 bỏ `histories` khỏi bộ hồ
+  sơ nên giờ phải gọi hai lần.
 - Hồ sơ doanh nghiệp: danh sách lọc theo trạng thái xác minh và loại hình; màn
   chi tiết gộp `overview` (số tin, số đơn, bóc theo trạng thái) với lịch sử xác
   minh, và là đường **thu hồi xác minh** đã cấp (`PATCH verification-status`,
   ghi chú bắt buộc).
-- Kiểm duyệt tin: hàng đợi lọc theo 5 trạng thái kiểm duyệt; màn đọc tin đầy đủ
-  rồi duyệt / từ chối / ẩn / gỡ ẩn, kèm lịch sử kiểm duyệt. Mỗi trạng thái chỉ
-  mở đúng bộ hành động hợp lệ.
-- Gán vai trò cho người dùng: tìm và lọc người dùng, mở ra rồi tích / bỏ tích
-  vai trò. Vai trò lấy từ `GET /admin/roles`, **chỉ đọc**.
+- Tin tuyển dụng: **một** màn danh sách `/posts` dựng trên
+  `POST /admin/posts/search` — lọc theo từ khoá, vòng đời tin, trạng thái kiểm
+  duyệt, cờ giữ hiển thị; mỗi dòng mang đủ nội dung nên hiện được tên công ty
+  với nơi làm việc. Ẩn / gỡ ẩn làm ngay trong hàng qua một bước hỏi lại, và màn
+  chi tiết `/posts/:id` cũng có hai việc đó sau khi đọc hết tin, kèm lịch sử
+  kiểm duyệt. `?companyId=` và `?employerId=` là đường vào từ hồ sơ doanh nghiệp
+  và hồ sơ tài khoản: con số tin ở hai màn đó bấm được.
+- Quản lý tài khoản người dùng: danh sách lọc theo loại tài khoản, theo
+  `active` và theo `emailVerified`; màn hồ sơ `/users/:id` gộp chi tiết, tổng
+  quan hoạt động (chỉ gọi cho tài khoản doanh nghiệp vì endpoint không nói gì
+  về hai loại kia), lịch sử khoá/mở có phân trang, và việc khoá / mở tài khoản
+  qua một bước hỏi lại kèm chọn lý do trong bảy mã backend nhận.
+- Bán gói (ghép 31/10/2026, **CHƯA chạy được — xem mục chặn bên dưới**): bảy
+  màn bọc đủ 16 endpoint `admin/subscriptions/*` và `admin/payments/*`.
+  `/plans` (gói + kỳ mua, sửa kỳ mua tại hàng), `/plans/create` và `/plans/:id`
+  (biểu mẫu gói), `/subscriptions` (đăng ký gói, lọc theo hạn sắp hết),
+  `/subscriptions/companies/:companyId` (gói đang dùng, hạn mức, lịch sử, và
+  tặng / gia hạn gói), `/payment-orders` và `/payment-orders/:code` (đơn thanh
+  toán, nhật ký cổng thanh toán, hỏi lại VNPay), `/call-billings` (phút gọi,
+  quyết toán tay), `/revenue` (doanh thu và đối soát trên cùng một màn).
 - Khung ứng dụng: menu cột dọc thu gọn được, `authGuard`, song ngữ, toast dùng
   chung, bộ từ vựng bề mặt `.work` trong `src/styles/_work.scss`.
 
@@ -95,14 +113,42 @@ quản trị CRUD thông thường.
   trường bắt buộc gồm địa chỉ, ngành nghề, lĩnh vực hoạt động, tức là phải kéo
   thêm các API lookup và dựng lại nguyên form hồ sơ của cổng doanh nghiệp. Việc
   của quản trị là *xét* hồ sơ, không phải gõ lại hồ sơ.
-- `GET /admin/company-verification-requests/{requestId}/histories` — thừa, vì
-  `GET /{requestId}` đã trả kèm `histories` trong cùng một request.
+- `GET /admin/audit-logs?targetType=USER&targetId={id}` — nhật ký thao tác đầy
+  đủ, backend tự chỉ đường tới nó trong `relatedResources` của tổng quan người
+  dùng. Không bọc: phần cần cho việc duyệt đã có ở `status-histories`, còn nhật
+  ký thao tác thì chính phần Users ở trên ghi là không cần.
+- `POST /admin/posts/{id}/approve` và `POST /admin/posts/{id}/reject` — **bỏ
+  khỏi phạm vi 30/10/2026**. Cổng này không còn xét nội dung tin; nó chỉ ẩn tin
+  đã duyệt và gỡ tin đang ẩn.
+- `GET /admin/posts/moderation-queue` — cùng ngày, cùng lúc bỏ màn hàng đợi.
+  `POST /admin/posts/search` lọc được theo `moderationStatus` nên làm được đúng
+  việc của hàng đợi, mà còn lọc thêm theo vòng đời tin, doanh nghiệp, tài khoản
+  người đăng, và trả về dòng đầy đủ thay vì `companyId` trơ.
+
+**HỆ QUẢ ĐÃ BIẾT của việc bỏ duyệt / từ chối**
+
+`allowedActions()` chỉ mở `hide` cho tin **đã duyệt** và `restore` cho tin
+**đang ẩn**. Không có đường nào trong cổng này đưa một tin tới trạng thái đã
+duyệt nữa, nên chừng nào chưa có tin nào ở hai trạng thái đó thì **không tin nào
+có hành động**.
+
+Đo trên dữ liệu thật ngày 30/10/2026: 28 tin, trong đó 27 PENDING và 1
+NOT_SUBMITTED — tức **0/28 hàng hiện nút Ẩn hoặc Gỡ ẩn**. Khu tin hiện là khu
+chỉ đọc. Đây là hệ quả trực tiếp của quyết định bỏ hai endpoint kia, không phải
+lỗi; nếu muốn ẩn tin thì phải có nơi khác (backend hoặc cổng khác) duyệt tin
+trước.
+
+Con số dẫn đầu trang tổng quan vì vậy **chỉ còn đếm hồ sơ chờ xác minh**. Trước
+đây nó cộng thêm số tin chờ kiểm duyệt; giữ vậy là hứa một việc cổng này không
+làm được nữa. Số tin chờ vẫn hiện nguyên trong khối Tin tuyển dụng, dưới dạng
+số liệu chứ không phải việc tồn.
 
 **ĐANG CHẶN: mọi lệnh ghi của quản trị trả 403**
 
-Kiểm chứng ngày 29/10/2026 bằng tài khoản `admin@smartjob.com`. Cả 7 endpoint
-ghi — duyệt / từ chối hồ sơ xác minh, `PATCH verification-status`, và duyệt /
-từ chối / ẩn / gỡ ẩn tin — đều trả:
+Kiểm chứng ngày 29/10/2026, kiểm lại 30/10/2026, bằng tài khoản
+`admin@smartjob.com`. Cả 6 endpoint ghi mà cổng này còn bọc — duyệt / từ chối hồ
+sơ xác minh, `PATCH verification-status`, ẩn / gỡ ẩn tin, và
+`PATCH /admin/users/{userId}/status` — đều trả:
 
 ```
 403  Admin mutations require APP_ADMIN_SUPER_ROLE_ID to identify a reviewed,
@@ -111,7 +157,9 @@ từ chối / ẩn / gỡ ẩn tin — đều trả:
 
 Đây là **cấu hình backend**, không phải lỗi FE: body gửi đi được backend nhận
 và chạy Bean Validation trước guard này (gửi `reason: ""` thì trả đúng
-`400 must not be blank`). Không có dòng dữ liệu nào bị đổi.
+`400 must not be blank`). Với `PATCH users/{userId}/status` còn kiểm thêm một
+lớp: gửi `expectedVersion: 1` sai có ý mà vẫn ra 403 chứ không ra 409, tức là
+guard chặn trước cả khoá lạc quan. Không có dòng dữ liệu nào bị đổi.
 
 Soát dữ liệu thật thì vai trò `id=1 "Super Admin"` thoả mọi tiêu chí nhìn thấy
 được: `defaultRole=false`, có đủ nhóm quyền vai trò và người dùng, và người
@@ -120,8 +168,53 @@ nhóm thanh toán (`payment_admin_*`), không liên quan tới "recovery". Vậy
 năng cao chỉ cần đặt biến môi trường `APP_ADMIN_SUPER_ROLE_ID=1` cho backend.
 Tiêu chí "reviewed" không kiểm được vì API không trả cờ đó.
 
-Chừng nào guard còn chặn thì bốn khu duyệt / kiểm duyệt **chỉ xem được, không
-quyết được** — demo phải lưu ý điều này.
+Chừng nào guard còn chặn thì mọi khu có lệnh ghi — xác minh doanh nghiệp, hồ sơ
+doanh nghiệp, tin tuyển dụng, tài khoản người dùng — **chỉ xem được, không quyết
+được**. Demo phải lưu ý điều này.
+
+**ĐANG CHẶN, KIỂU KHÁC: khu bán gói thiếu quyền, chặn cả lệnh ĐỌC**
+
+Kiểm 31/10/2026. Cả 16 endpoint bán gói đòi quyền `payment_admin_read` (spec
+ghi trong phần mô tả từng endpoint). Tài khoản `admin@smartjob.com` có 34 quyền,
+**không quyền nào thuộc nhóm thanh toán**, nên 11 lệnh đọc trả:
+
+```
+403  Bạn không có quyền thực hiện thao tác này
+```
+
+Khác hẳn guard `APP_ADMIN_SUPER_ROLE_ID` ở trên: guard đó chỉ chặn lệnh ghi,
+còn đây chặn cả đọc — nên **chưa soát được hình dữ liệu nào** của khu này bằng
+lệnh gọi thật. Mọi model trong `Models/subscription.ts` và `Models/payment.ts`
+lấy từ spec và mang nhãn CHƯA KIỂM CHỨNG. Cách gỡ: cấp `payment_admin_read`
+(và có lẽ một quyền ghi tương ứng) cho vai trò của tài khoản quản trị ở backend.
+Khi có quyền, việc đầu tiên là đối chiếu từng trường — dự án này đã ba lần bắt
+spec khai sai.
+
+Cả bảy màn bắt 403 qua `Services/payApiError.ts` và nói thẳng **thiếu quyền
+gì**, thay vì câu chung "không có quyền" của backend.
+
+**Ba luật thật đo được dù bị 403** — năm lệnh ghi chạy validate TRƯỚC khi kiểm
+quyền, nên gửi body sai có ý vẫn nhận lại nguyên văn luật (chỉ gửi body chắc
+chắn sai, để không lệnh nào lọt qua validate):
+
+- Giá gói: **0 hoặc từ 10.000đ/tháng trở lên**. Gói miễn phí **luôn 0đ và luôn
+  bật**. Mã gói không đổi được. Nguyên văn: "mã gói không đổi được; gói trả phí
+  tối thiểu 10.000đ/tháng; gói Miễn phí luôn 0đ và luôn bật".
+- Lý do tặng / gia hạn gói: **ít nhất 10 ký tự** — spec chỉ ghi "bắt buộc".
+- Lệnh tặng gói có lý do đủ dài thì đi tới 403, tức lệnh ghi **có** bị kiểm
+  quyền, chỉ là kiểm sau validate.
+
+Cả ba đã đưa vào biểu mẫu (`MIN_PAID_PRICE`, `GRANT_REASON_MIN`, khoá ô giá và
+ô bật/tắt của gói miễn phí), để người dùng không phải nhận một lượt 400.
+
+Hai điều spec ghi và đáng giữ: **suất để trống là KHÔNG GIỚI HẠN** ("Empty quota
+= unlimited"), nên 0 và null nghĩa ngược nhau — service gửi null, màn hình hiện
+chữ "Không giới hạn", thanh hạn mức không vẽ khi không có mẫu số. Và **sửa gói
+không đổi đăng ký đang chạy** ("Running subscriptions keep their snapshot") —
+biểu mẫu sửa nói điều này ngay đầu trang.
+
+Không có `GET /admin/subscriptions/plans/{id}`: biểu mẫu sửa phải tải cả danh
+sách rồi tìm theo id.
 
 **Ràng buộc kỹ thuật**
 
@@ -147,6 +240,32 @@ quyết được** — demo phải lưu ý điều này.
     dịch là in ra chuỗi `co.type.null` ngay trên màn hình.
 
   Thêm model nào cũng nên đối chiếu lại bằng lệnh gọi thật, đừng tin mỗi spec.
+- **Tham số lạ bị bỏ qua lặng lẽ, không trả 400.** `GET /admin/users?status=...`
+  trả về nguyên 56 dòng với mọi giá trị, kể cả `status=KHONG_TON_TAI`: endpoint
+  không có tham số đó. Bộ lọc duy nhất chạy thật là `active` và `emailVerified`
+  (18/38 và 13/43 trên 56 dòng). Một bộ lọc hỏng theo kiểu này nhìn như đang
+  chạy — nó vẫn trả dữ liệu, chỉ là không lọc. Thêm bộ lọc nào cũng phải **đếm
+  lại tổng** để biết nó có tác dụng.
+- `GET /admin/users/{userId}/status-histories` **có phân trang** (`PagedItems`),
+  còn `GET /admin/company-verification-requests/{id}/histories` trả **mảng
+  phẳng**. Hai chỗ lịch sử, hai vỏ khác nhau, đừng chép qua.
+- Hai kiểu "tham số sai" khác nhau, đừng suy từ chỗ này sang chỗ kia. Trong
+  body của `POST /admin/posts/search`: giá trị enum lạ trả **400 "Body request
+  không hợp lệ"** (nên bộ lọc rỗng phải BỎ KHỎI body, không gửi `''`), còn
+  **khoá lạ thì bị bỏ qua lặng lẽ**. Ở query param của `GET /admin/users` thì
+  ngay cả tham số lạ cũng bị bỏ qua lặng lẽ.
+- `POST /admin/posts/search` **không sắp xếp được**: gửi `sortBy` /
+  `sortDirection` thì backend bỏ qua — asc, desc và một tên cột bịa đều trả về
+  đúng cùng một thứ tự, và thứ tự đó cũng không theo `createdAt`. Màn hình
+  không được hứa "mới nhất trước". `size` còn bị chặn ở 100: gửi 200 thì
+  response trả về `size: 100`.
+- `POST /admin/posts/search` cũng **không trả `companyId` phẳng** (kiểm trên cả
+  28 dòng) — giống `GET /admin/posts/{id}`, chỉ hàng đợi mới có. Lấy qua
+  `company.id`.
+- Trong 28 tin thật, `company.name` NULL ở **24 dòng** và `location` NULL ở
+  **24 dòng**. Cùng một chuyện với `GET /admin/companies`: tài khoản đăng ký rồi
+  chưa điền hồ sơ. Màn tra cứu tin lùi về tên giao dịch rồi `Doanh nghiệp #id`,
+  và ẩn hẳn dòng nơi làm việc.
 - `postsByStatus` dùng mã `DRAFT|ACTIVE|CLOSED|EXPIRED`;
   `applicationsByStatus` dùng `APPLIED|REVIEWING|INTERVIEW|OFFER|HIRED|REJECTED|WITHDRAWN`.
   Cả hai được spec khai là `object` không kèm khoá; hai bộ mã trên lấy từ dữ
@@ -174,9 +293,11 @@ quyết được** — demo phải lưu ý điều này.
 - `authGuard` hiện chỉ xét đã đăng nhập, **chưa xét role hay permission**. Các
   màn tự xử lý 403 bằng thông báo riêng, nhưng người không có quyền vẫn mở được
   trang rồi mới thấy lỗi.
-- Gán / bỏ vai trò cho người dùng **không nguyên tử**: API chỉ có "gán thêm" và
-  "bỏ một", không có "đặt lại cả danh sách". Màn hình gọi tuần tự rồi đọc lại
-  từ server; nếu hỏng giữa đường thì một phần thay đổi đã vào.
+- Bảy mã lý do của `PATCH /admin/users/{userId}/status` **không được backend
+  ràng buộc theo chiều thao tác**: nó nhận cả bảy cho cả khoá lẫn mở. FE tự
+  chia bốn/bốn trong `LOCK_REASONS` / `UNLOCK_REASONS` để người duyệt khỏi
+  chọn giữa bảy dòng lẫn lộn. Nếu backend về sau có ràng buộc riêng thì cách
+  chia này phải sửa theo — chưa kiểm được vì mọi lệnh ghi còn bị 403.
 
 **Đã chốt nhờ Swagger thật** (`https://api.phhjob.click/v3/api-docs`, không
 dùng Bruno collection cho những điểm này — nó cũ hơn API)

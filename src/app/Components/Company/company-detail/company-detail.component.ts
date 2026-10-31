@@ -7,7 +7,7 @@ import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
   COMPANY_VERIFICATION_STATUSES,
@@ -27,7 +27,8 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 @Component({
   selector: 'app-company-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DocViewComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent,
+    DocViewComponent],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.scss'
 })
@@ -37,11 +38,12 @@ export class CompanyDetailComponent implements OnInit {
 
   companyId: number | null = null;
   company: CompanyDetail | null = null;
-  postCount: number = 0;
-  applicationCount: number = 0;
+
+  /** Số đếm từ `/overview`. Phần phụ: hỏng thì vẫn xem được hồ sơ. */
+  postCount: number | null = null;
   /** Map mã trạng thái -> số lượng, đọc động vì spec khai là `object`. */
   postsByStatus: {key: string; count: number}[] = [];
-  applicationsByStatus: {key: string; count: number}[] = [];
+  overviewError: string = '';
 
   histories: VerificationHistory[] = [];
   historyError: string = '';
@@ -87,11 +89,17 @@ export class CompanyDetailComponent implements OnInit {
     this.loadError = '';
     this.closeChange();
 
-    this.companyService.getOverview(id).subscribe({
+    // Hồ sơ là thứ CHÍNH và tự tải độc lập.
+    //
+    // Trước đây màn này lấy hồ sơ từ `overview.company`; backend bỏ trường đó
+    // thì cả màn trắng trơn mà HTTP vẫn 200. Giờ hai lệnh gọi rời nhau, và
+    // overview chỉ là phần thêm.
+    this.companyService.getById(id).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
         if (response.success && response.data) {
-          this.fillFrom(response.data as CompanyOverview);
+          this.company = response.data as CompanyDetail;
+          this.loadOverview();
           this.loadHistories();
         } else {
           this.loadError = response.message || this.translate.instant('co.loadFailed');
@@ -104,12 +112,30 @@ export class CompanyDetailComponent implements OnInit {
     });
   }
 
-  private fillFrom(overview: CompanyOverview): void {
-    this.company = overview.company ?? null;
-    this.postCount = overview.postCount ?? 0;
-    this.applicationCount = overview.applicationCount ?? 0;
-    this.postsByStatus = this.toPairs(overview.postsByStatus);
-    this.applicationsByStatus = this.toPairs(overview.applicationsByStatus);
+  /** Số đếm tin. Hỏng thì chỉ ghi chú, không chặn phần còn lại. */
+  private loadOverview(): void {
+    const id = this.companyId;
+    if (id === null) {
+      return;
+    }
+    this.overviewError = '';
+
+    this.companyService.getOverview(id).subscribe({
+      next: (response: ResponseBackend) => {
+        if (response.success && response.data) {
+          const overview = response.data as CompanyOverview;
+          this.postCount = overview.postCount ?? 0;
+          this.postsByStatus = this.toPairs(overview.postsByStatus);
+        } else {
+          this.overviewError = this.translate.instant('co.overviewFailed');
+        }
+      },
+      error: () => {
+        this.postCount = null;
+        this.postsByStatus = [];
+        this.overviewError = this.translate.instant('co.overviewFailed');
+      }
+    });
   }
 
   private toPairs(map: Record<string, number> | null | undefined): {key: string; count: number}[] {

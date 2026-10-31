@@ -1,0 +1,158 @@
+// Riêng của chi tiết đơn: mã đơn làm tiêu đề, con số tiền dẫn đầu, bảng dự
+// kiện, nhật ký cổng thanh toán. Khung trang, nút, chấm trạng thái ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+.mono {
+  font-family: $mono;
+  font-size: 12.5px;
+}
+
+// Mã đơn là tiêu đề trang: chữ máy, vì nó là mã để đối chiếu với cổng thanh
+// toán chứ không phải một cái tên để đọc.
+.code-title {
+  font-family: $mono;
+  font-size: 22px;
+  letter-spacing: -.01em;
+}
+
+.act-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid $rule;
+}
+
+/* ---------- Số tiền ---------- */
+
+// Một con số được phóng to: số khách thật sự phải trả.
+.lead-num {
+  margin-top: 4px;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+// Đường đi tính ra con số trên, đọc nhỏ hơn ngay bên dưới.
+.split {
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: $muted;
+
+  span:not(:last-child)::after {
+    content: '·';
+    padding: 0 7px;
+    color: $faint;
+  }
+
+  b {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+/* ---------- Dự kiện ---------- */
+
+.facts {
+  display: grid;
+  gap: 0 32px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  margin-top: 8px;
+
+  > div {
+    padding: 11px 0;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  dt {
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  dd {
+    margin-top: 3px;
+    font-size: 13.5px;
+  }
+}
+
+.notice {
+  max-width: 68ch;
+  padding: 12px 15px;
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  background-color: $brand-tint;
+  border-radius: 10px;
+}
+
+/* ---------- Nhật ký cổng thanh toán ---------- */
+
+.logs-head {
+  padding-top: 14px;
+  margin-top: 34px;
+  border-top: 1px solid $rule;
+}
+
+.logs {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.log {
+  padding: 13px 0;
+  border-bottom: 1px solid $line-soft;
+}
+
+.log-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.log-kind {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.log-when {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.log-code {
+  color: $muted;
+}
+
+.log-msg {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+// Nguyên văn cổng trả về. Đây là thứ duy nhất trong cổng này có nền tối: nó
+// không phải nội dung để đọc trôi mà là dữ liệu thô để soi, và cuộn ngang được
+// thay vì bị bẻ dòng làm sai cấu trúc.
+.raw {
+  max-height: 340px;
+  padding: 13px 15px;
+  margin-top: 9px;
+  overflow: auto;
+  font-family: $mono;
+  font-size: 12px;
+  line-height: 1.55;
+  color: $paper;
+  white-space: pre;
+  background-color: $ink;
+  border-radius: 8px;
+}

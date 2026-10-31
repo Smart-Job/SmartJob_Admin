@@ -1,0 +1,89 @@
+// Riêng của màn tra cứu tin: dòng phạm vi và hai dải lọc. Khung trang, hàng,
+// chip, chấm trạng thái, dải số trang nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+// Phạm vi lấy từ địa chỉ. Nằm trên thanh lọc vì nó bao trùm mọi bộ lọc dưới:
+// bỏ nó ra là đổi cả tập hợp đang xem, không chỉ cách lọc tập hợp đó.
+.scope {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  font-size: 13px;
+  color: $muted;
+}
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+}
+
+.filter-find {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+// Ba bộ lọc ba trạng thái. Chỉ dải DƯỚI mang đường kẻ, để hai dải đọc như một
+// cụm chứ không phải hai khu.
+.filters-more {
+  display: flex;
+  gap: 14px 32px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+/* ---------- Ẩn / gỡ ẩn ngay trong hàng ---------- */
+
+// Hàng đang hỏi lại thì KHÔNG sáng lên khi trỏ chuột vào: khung hỏi cũng dùng
+// $brand-tint, để nền hàng đổi sang đúng màu đó thì khung hỏi tan vào nền.
+.row--asking:hover {
+  background-color: transparent;
+}
+
+// Hai nút trong hàng. Khoảng cách hẹp hơn .row-side vì chúng là một cặp.
+.row-act {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+}
+
+// Khung hỏi nằm trong hàng nên không cần lề âm của .ask ở _work.scss — hàng đã
+// có lề âm 12px rồi, cộng thêm là nó tràn qua mép cột.
+.ask.row-act {
+  display: block;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.ask-fld {
+  margin-top: 12px;
+
+  .fld {
+    max-width: 480px;
+  }
+}

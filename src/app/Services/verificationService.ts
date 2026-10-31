@@ -44,14 +44,20 @@ export class VerificationService {
   }
 
   /**
-   * Bộ hồ sơ xác minh của một lần nộp: `{company, request, histories}`.
+   * Hồ sơ của một lần nộp: `{company, verificationRequest}`.
    *
-   * Vì đã kèm `histories`, màn chi tiết không cần gọi
-   * `GET /{requestId}/histories` nữa — endpoint đó tồn tại nhưng ở đây cố tình
-   * không bọc để khỏi tốn một request lấy đúng thứ vừa nhận được.
+   * KHÔNG còn kèm `histories` — bản trước có, lần deploy 29/10/2026 đã bỏ.
+   * Muốn lịch sử thì gọi thêm `getHistories()`.
    */
   getDossier(requestId: number): Observable<ResponseBackend> {
     this.apiUrl = this.base() + '/' + requestId;
+    this.idToken = this.tokenService.getToken();
+    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+  }
+
+  /** Lịch sử xử lý của một lần nộp. data là mảng phẳng. */
+  getHistories(requestId: number): Observable<ResponseBackend> {
+    this.apiUrl = this.base() + '/' + requestId + '/histories';
     this.idToken = this.tokenService.getToken();
     return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
   }

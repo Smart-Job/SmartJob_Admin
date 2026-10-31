@@ -1,0 +1,166 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+    <h1>{{ 'pay.ordersTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'pay.ordersSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="fld-wrap filter-find">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="text" class="fld" [(ngModel)]="code" name="code"
+               (keyup.enter)="onSearch()"
+               [placeholder]="'pay.codePlaceholder' | translate"/>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="from">{{ 'pay.fromLabel' | translate }}</label>
+        <input class="fld fld-date" id="from" name="from" type="date" [(ngModel)]="from"/>
+        <label class="filter-label" for="to">{{ 'pay.toLabel' | translate }}</label>
+        <input class="fld fld-date" id="to" name="to" type="date" [(ngModel)]="to"/>
+        <button type="button" class="link-act" (click)="onSearch()">
+          {{ 'common.search' | translate }}
+        </button>
+      </div>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'pay.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterStatus' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="status === ''"
+                  (click)="setStatus('')">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let s of statuses"
+                  [class.is-on]="status === s" (click)="setStatus(s)">
+            {{ 'pay.orderStatus.' + s | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterGateway' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="gateway === ''"
+                  (click)="setGateway('')">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let g of gateways"
+                  [class.is-on]="gateway === g" (click)="setGateway(g)">{{ g }}</button>
+        </div>
+      </div>
+
+      <!-- Viec can lam, khac cac bo loc kia chi de tra cuu. -->
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterReview' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="reviewRequired === null"
+                  (click)="setReview(null)">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="reviewRequired === true"
+                  (click)="setReview(true)">{{ 'pay.needsReview' | translate }}</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p>{{ (hasFilter ? 'pay.ordersEmptyFilter' : 'pay.ordersEmpty') | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'pay.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row" *ngFor="let item of items">
+        <a class="row-open" [routerLink]="['/payment-orders', item.code]"
+           [attr.aria-label]="item.code"></a>
+
+        <div class="row-main">
+          <div>
+            <p class="row-name">
+              <span class="code">{{ item.code }}</span>
+              {{ companyOf(item) }}
+            </p>
+
+            <p class="row-meta">
+              <span>{{ item.planName || item.planCode || '—' }}</span>
+              <ng-container *ngIf="item.months">
+                <span class="sep">&middot;</span>
+                <span class="num">{{ 'pay.months' | translate: {months: item.months} }}</span>
+              </ng-container>
+              <ng-container *ngIf="item.purchaseType">
+                <span class="sep">&middot;</span>
+                <span>{{ 'pay.purchase.' + item.purchaseType | translate }}</span>
+              </ng-container>
+              <span class="sep">&middot;</span>
+              <span class="num">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </p>
+
+            <!-- Chi bay bong tach khi that su co giam hoac co tru tien goi cu:
+                 ba so tien tren moi hang lam chim so duy nhat quan trong. -->
+            <p class="row-meta num" *ngIf="hasBreakdown(item)">
+              {{ 'pay.listAmount' | translate }} {{ item.listAmount | number:'1.0-0' }}
+              <ng-container *ngIf="item.discountAmount">
+                <span class="sep">&middot;</span>
+                {{ 'pay.discount' | translate }} &minus;{{ item.discountAmount | number:'1.0-0' }}
+              </ng-container>
+              <ng-container *ngIf="item.creditAmount">
+                <span class="sep">&middot;</span>
+                {{ 'pay.credit' | translate }} &minus;{{ item.creditAmount | number:'1.0-0' }}
+              </ng-container>
+            </p>
+
+            <p class="row-warn" *ngIf="item.reviewReason">
+              {{ 'pay.reviewReason' | translate }}: {{ item.reviewReason }}
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="amount num">{{ item.amount | number:'1.0-0' }}</span>
+
+            <span class="tag" *ngIf="item.gateway">{{ item.gateway }}</span>
+
+            <span class="stat" [attr.data-s]="tone(item.status)">
+              <span class="dot"></span>
+              {{ 'pay.orderStatus.' + item.status | translate }}
+            </span>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'pay.ordersCount' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

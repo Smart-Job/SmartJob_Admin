@@ -1,4 +1,4 @@
-// Riêng của danh sách người dùng: thanh lọc. Khung trang, hàng, chip, chấm
+// Riêng của danh sách người dùng: hai dải lọc. Khung trang, hàng, chip, chấm
 // trạng thái và dải số trang nằm ở styles/_work.scss.
 
 @use '../../../../styles/tokens' as *;
@@ -8,14 +8,36 @@
   gap: 14px;
   align-items: center;
   flex-wrap: wrap;
-  padding-bottom: 22px;
-  border-bottom: 1px solid $rule;
+  padding-bottom: 14px;
 }
 
 .filter-find {
   flex: 1;
   min-width: 220px;
   max-width: 320px;
+}
+
+// Dải thứ hai: hai bộ lọc ba trạng thái. Chỉ dải DƯỚI mang đường kẻ, để hai
+// dải đọc như một cụm chứ không phải hai khu.
+.filters-more {
+  display: flex;
+  gap: 14px 32px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
 }
 
 .sep {

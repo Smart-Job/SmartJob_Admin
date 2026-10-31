@@ -1,0 +1,198 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ 'pay.plansTitle' | translate }}</h1>
+      <a class="link-act" routerLink="/plans/create">{{ 'pay.planCreate' | translate }}</a>
+    </div>
+
+    <p class="head-sub">{{ 'pay.plansSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <p class="state" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="state state--bad" *ngIf="loadError && !loading">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Goi dich vu ---------- -->
+
+    <ng-container *ngIf="!loading && !loadError">
+      <p class="state" *ngIf="!plans.length">{{ 'pay.plansEmpty' | translate }}</p>
+
+      <ul class="rows" *ngIf="plans.length">
+        <li class="row" *ngFor="let plan of plans">
+          <a class="row-open" [routerLink]="['/plans', plan.id]"
+             [attr.aria-label]="plan.name"></a>
+
+          <div class="row-main">
+            <div>
+              <p class="row-name">
+                {{ plan.name }}
+                <span class="code">{{ plan.code }}</span>
+              </p>
+
+              <p class="row-meta">
+                <span class="num">
+                  {{ 'pay.perMonth' | translate: {amount: plan.monthlyPrice | number:'1.0-0'} }}
+                </span>
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pay.visibleDays' | translate: {days: plan.postVisibleDays} }}
+                </span>
+                <span class="sep">&middot;</span>
+                <span class="num">
+                  {{ 'pay.priority' | translate: {n: plan.listingPriority} }}
+                </span>
+              </p>
+
+              <!-- Suat rong = KHONG GIOI HAN. Hien so 0 o day la sai nghia han. -->
+              <p class="row-meta quotas">
+                <span>
+                  {{ 'pay.postQuota' | translate }}:
+                  <b>{{ isUnlimited(plan.postQuota)
+                      ? ('pay.unlimited' | translate) : plan.postQuota }}</b>
+                </span>
+                <span>
+                  {{ 'pay.featuredQuota' | translate }}:
+                  <b>{{ isUnlimited(plan.featuredQuota)
+                      ? ('pay.unlimited' | translate) : plan.featuredQuota }}</b>
+                </span>
+                <span>
+                  {{ 'pay.interviewMinutes' | translate }}:
+                  <b>{{ isUnlimited(plan.interviewMinutes)
+                      ? ('pay.unlimited' | translate) : plan.interviewMinutes }}</b>
+                </span>
+              </p>
+
+              <p class="row-meta" *ngIf="pricesOf(plan).length">
+                {{ 'pay.priceTable' | translate }}:
+                <span class="price" *ngFor="let p of pricesOf(plan)">
+                  {{ 'pay.monthsShort' | translate: {months: p.months} }}
+                  <b class="num">{{ p.amount | number:'1.0-0' }}</b>
+                  <i *ngIf="p.discountPercent">&minus;{{ p.discountPercent }}%</i>
+                </span>
+              </p>
+            </div>
+
+            <div class="row-side">
+              <span class="tag" *ngIf="plan.badgeLabel">{{ plan.badgeLabel }}</span>
+              <span class="tag" *ngIf="plan.free">{{ 'pay.freePlan' | translate }}</span>
+
+              <span class="stat" [attr.data-s]="plan.active ? 'done' : 'off'">
+                <span class="dot"></span>
+                {{ (plan.active ? 'pay.on' : 'pay.off') | translate }}
+              </span>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <p class="fld-hint" *ngIf="plans.length">
+        {{ 'pay.plansCount' | translate: {total: plans.length, on: activePlans} }}
+      </p>
+    </ng-container>
+
+    <!-- ---------- Ky mua ---------- -->
+
+    <h2 class="sub-head periods-head">{{ 'pay.periodsTitle' | translate }}</h2>
+    <p class="head-sub">{{ 'pay.periodsSub' | translate }}</p>
+
+    <p class="state state--bad" *ngIf="periodError">{{ periodError }}</p>
+
+    <p class="state" *ngIf="!periodError && !periods.length && !loading">
+      {{ 'pay.periodsEmpty' | translate }}
+    </p>
+
+    <ul class="rows" *ngIf="periods.length">
+      <li class="row" *ngFor="let period of periods">
+        <div class="row-main">
+          <div>
+            <p class="row-name num">
+              {{ 'pay.months' | translate: {months: period.months} }}
+            </p>
+            <p class="row-meta num">
+              {{ period.discountPercent
+                  ? ('pay.discountIs' | translate: {percent: period.discountPercent})
+                  : ('pay.noDiscount' | translate) }}
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="stat" [attr.data-s]="period.active ? 'done' : 'off'">
+              <span class="dot"></span>
+              {{ (period.active ? 'pay.on' : 'pay.off') | translate }}
+            </span>
+
+            <button type="button" class="link-act" *ngIf="editingPeriod === null"
+                    (click)="editPeriod(period)">
+              {{ 'pay.edit' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <div class="ask" *ngIf="editingPeriod === period.id">
+          <ng-container [ngTemplateOutlet]="periodForm"></ng-container>
+        </div>
+      </li>
+    </ul>
+
+    <div class="period-add" *ngIf="!periodError">
+      <button type="button" class="link-act" *ngIf="editingPeriod === null"
+              (click)="addPeriod()">
+        {{ 'pay.periodAdd' | translate }}
+      </button>
+
+      <div class="ask" *ngIf="editingPeriod === -1">
+        <ng-container [ngTemplateOutlet]="periodForm"></ng-container>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Mot bieu mau dung cho ca them moi va sua: ba truong y nhau, va de hai ban
+     thi hai ban se troi khoi nhau. -->
+<ng-template #periodForm>
+  <div class="form-row">
+    <div class="ask-fld">
+      <label class="fld-label" for="months">{{ 'pay.monthsLabel' | translate }}</label>
+      <input class="fld" id="months" name="months" type="number" min="1" step="1"
+             [(ngModel)]="form.months" (input)="formError = ''"/>
+    </div>
+
+    <div class="ask-fld">
+      <label class="fld-label" for="discount">{{ 'pay.discountLabel' | translate }}</label>
+      <input class="fld" id="discount" name="discount" type="number" min="0" max="100" step="1"
+             [(ngModel)]="form.discountPercent" (input)="formError = ''"/>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="active" [(ngModel)]="form.active"/>
+      {{ 'pay.activeLabel' | translate }}
+    </label>
+  </div>
+
+  <p class="fld-bad" *ngIf="formError">{{ formError }}</p>
+
+  <div class="ask-row">
+    <button type="button" class="btn" [disabled]="sending" (click)="savePeriod()">
+      {{ (sending ? 'pay.sending' : 'common.save') | translate }}
+    </button>
+    <button type="button" class="link-act" [disabled]="sending" (click)="closeForm()">
+      {{ 'common.cancel' | translate }}
+    </button>
+  </div>
+</ng-template>

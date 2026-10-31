@@ -1,0 +1,247 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'usr.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1>{{ title || ('usr.detailTitle' | translate) }}</h1>
+      <button type="button" class="link-act" (click)="goList()">
+        {{ 'usr.backToList' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub" *ngIf="user">
+      {{ user.email }}
+      <span class="sep">&middot;</span>
+      {{ 'usr.kind.' + user.role | translate }}
+      <span class="sep">&middot;</span>
+      <span class="num">
+        {{ 'usr.joined' | translate }} {{ user.createdAt | date:'dd/MM/yyyy' }}
+      </span>
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'usr.backToList' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && user">
+
+    <!-- ---------- Trạng thái và hành động ---------- -->
+
+    <div class="act-row">
+      <span class="stat" [attr.data-s]="tone(user)">
+        <span class="dot"></span>
+        {{ 'usr.state.' + user.status | translate }}
+      </span>
+
+      <span class="stat" [attr.data-s]="user.emailVerified ? 'done' : 'wait'">
+        <span class="dot"></span>
+        {{ (user.emailVerified ? 'usr.verified' : 'usr.unverified') | translate }}
+      </span>
+
+      <button type="button" class="link-act" *ngIf="user.companyId" (click)="openCompany()">
+        {{ 'usr.openCompany' | translate }}
+      </button>
+
+      <ng-container *ngIf="!pending && !isSelf">
+        <button type="button" class="link-act link-act--danger" *ngIf="user.active"
+                (click)="ask('lock')">
+          {{ 'usr.lock' | translate }}
+        </button>
+        <button type="button" class="link-act" *ngIf="!user.active"
+                (click)="ask('unlock')">
+          {{ 'usr.unlock' | translate }}
+        </button>
+      </ng-container>
+    </div>
+
+    <p class="fld-hint" *ngIf="isSelf">{{ 'usr.selfHint' | translate }}</p>
+
+    <!-- Khung hỏi lại: đỏ của cổng này là nhận diện, nên việc khoá phải tự
+         phân biệt bằng chữ và một bước xác nhận. -->
+    <div class="ask" *ngIf="pending">
+      <p *ngIf="pending === 'lock'">
+        {{ 'usr.askLock' | translate: {name: title} }}
+      </p>
+      <p *ngIf="pending === 'unlock'">
+        {{ 'usr.askUnlock' | translate: {name: title} }}
+      </p>
+
+      <div class="ask-fld">
+        <label class="fld-label" for="reasonCode">{{ 'usr.reasonLabel' | translate }}</label>
+        <select class="fld" id="reasonCode" name="reasonCode"
+                [(ngModel)]="reasonCode" (ngModelChange)="reasonError = ''">
+          <option value="">{{ 'usr.reasonPick' | translate }}</option>
+          <option *ngFor="let code of reasons" [value]="code">
+            {{ 'usr.reason.' + code | translate }}
+          </option>
+        </select>
+        <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
+      </div>
+
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirm()">
+          {{ (sending ? 'usr.sending'
+                : (pending === 'lock' ? 'usr.confirmLock' : 'usr.confirmUnlock'))
+              | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Dự kiện tài khoản ---------- -->
+
+    <h2 class="sub-head">{{ 'usr.accountTitle' | translate }}</h2>
+
+    <dl class="facts">
+      <div>
+        <dt>{{ 'usr.email' | translate }}</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.kindLabel' | translate }}</dt>
+        <dd>{{ 'usr.kind.' + user.role | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.lastLogin' | translate }}</dt>
+        <dd class="num">
+          {{ user.lastLoginAt
+              ? (user.lastLoginAt | date:'dd/MM/yyyy HH:mm')
+              : ('usr.neverLoggedIn' | translate) }}
+        </dd>
+      </div>
+      <!-- companyName có thể null dù companyId có giá trị: doanh nghiệp chưa
+           điền hồ sơ. Lùi về số hiệu thay vì để trống. -->
+      <div *ngIf="user.companyId">
+        <dt>{{ 'usr.company' | translate }}</dt>
+        <dd>
+          {{ user.companyName
+              || ('usr.companyNo' | translate: {id: user.companyId}) }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.createdAt' | translate }}</dt>
+        <dd class="num">{{ user.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'usr.updatedAt' | translate }}</dt>
+        <dd class="num">{{ user.updatedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+    </dl>
+
+    <!-- ---------- Tổng quan: chỉ tài khoản doanh nghiệp mới có nội dung ---------- -->
+
+    <ng-container *ngIf="user.role === 'EMPLOYER'">
+      <h2 class="sub-head">{{ 'usr.overviewTitle' | translate }}</h2>
+
+      <p class="fld-hint" *ngIf="overviewError">{{ overviewError }}</p>
+
+      <dl class="facts" *ngIf="overview">
+        <div>
+          <dt>{{ 'usr.postCount' | translate }}</dt>
+          <!-- Con số dẫn sang chính danh sách tin đó. `employerId` là id TÀI
+               KHOẢN người đăng, đúng thứ backend tự chỉ đường tới trong
+               `relatedResources.posts` của tổng quan này. -->
+          <dd class="big num">
+            <a class="count-link" *ngIf="overview.employerPostCount"
+               [routerLink]="['/posts']" [queryParams]="{employerId: user.id}">
+              {{ overview.employerPostCount }}
+            </a>
+            <span *ngIf="!overview.employerPostCount">{{ overview.employerPostCount }}</span>
+          </dd>
+          <p class="split" *ngIf="postRows.length">
+            <span *ngFor="let row of postRows">
+              {{ label('pm.postStatus', row.key) }} <b>{{ row.count }}</b>
+            </span>
+          </p>
+        </div>
+        <div *ngIf="overview.companyVerificationStatus">
+          <dt>{{ 'usr.companyVerification' | translate }}</dt>
+          <dd>{{ 'co.status.' + overview.companyVerificationStatus | translate }}</dd>
+        </div>
+      </dl>
+
+      <p class="fld-hint" *ngIf="overview">
+        {{ 'usr.generatedAt' | translate }}
+        {{ overview.generatedAt | date:'dd/MM/yyyy HH:mm' }}
+      </p>
+    </ng-container>
+
+    <!-- ---------- Lịch sử khoá / mở ---------- -->
+
+    <h2 class="sub-head hist-head">{{ 'usr.historyTitle' | translate }}</h2>
+
+    <p class="fld-hint" *ngIf="historyError">{{ historyError }}</p>
+
+    <p class="state" *ngIf="!historyError && !histories.length">
+      {{ 'usr.noHistory' | translate }}
+    </p>
+
+    <ol class="hist" *ngIf="histories.length">
+      <li class="hist-item" *ngFor="let event of histories">
+        <p class="hist-when num">{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+        <p class="hist-what">
+          <!-- Không có trường "khoá hay mở": suy ra từ beforeState/afterState. -->
+          <span class="stat"
+                [attr.data-s]="kindOf(event) === 'lock' ? 'deny'
+                  : (kindOf(event) === 'unlock' ? 'done' : 'off')">
+            <span class="dot"></span>
+            {{ 'usr.event.' + kindOf(event) | translate }}
+          </span>
+          <span class="hist-by" *ngIf="event.actorId">
+            &mdash; {{ 'usr.byActor' | translate: {id: event.actorId} }}
+          </span>
+          <span class="hist-by" *ngIf="event.outcome && event.outcome !== 'SUCCESS'">
+            &middot; {{ event.outcome }}
+          </span>
+        </p>
+
+        <p class="hist-note" *ngIf="reasonOf(event)">
+          {{ 'usr.reasonLabel' | translate }}: {{ label('usr.reason', reasonOf(event)) }}
+        </p>
+        <p class="hist-note" *ngIf="event.reason">{{ event.reason }}</p>
+      </li>
+    </ol>
+
+    <div class="pager" *ngIf="histories.length && historyPages > 1">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: historyPage + 1, total: historyPages} }}
+        &middot;
+        {{ 'usr.historyCount' | translate: {count: historyTotal} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="historyPage === 0" (click)="goHistoryPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="historyPage + 1 >= historyPages"
+                (click)="goHistoryPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>

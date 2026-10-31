@@ -115,17 +115,26 @@ export interface CompanyDetail {
 }
 
 /**
- * `GET admin/companies/{id}/overview`.
+ * `GET admin/companies/{id}/overview` — CHỈ là số đếm, KHÔNG kèm hồ sơ.
  *
- * `postsByStatus` và `applicationsByStatus` là map mã trạng thái -> số lượng;
- * spec khai là `object` nên không có danh sách khoá cố định, phải đọc động.
+ * Shape này đã đổi trong lần deploy 29/10/2026. Bản cũ trả
+ * `{company, postCount, applicationCount, postsByStatus, applicationsByStatus}`;
+ * bản mới bỏ `company` và cả hai trường đơn ứng tuyển. Vì màn chi tiết từng
+ * lấy hồ sơ từ `overview.company`, đổi này làm cả màn trắng trơn mà không báo
+ * lỗi gì — HTTP vẫn 200, `success` vẫn true.
+ *
+ * Nay hồ sơ lấy riêng từ `GET admin/companies/{id}`, và overview chỉ là phần
+ * phụ: hỏng thì vẫn xem được hồ sơ.
+ *
+ * Số đơn ứng tuyển theo từng công ty thì KHÔNG còn endpoint admin nào trả —
+ * cả nhóm `/admin/applications/*` đã bị bỏ cùng lần deploy đó.
  */
 export interface CompanyOverview {
-  company: CompanyDetail;
+  companyId: number;
   postCount: number;
-  applicationCount: number;
+  /** Map mã trạng thái tin -> số lượng. Spec khai `object`, phải đọc động. */
   postsByStatus: Record<string, number> | null;
-  applicationsByStatus: Record<string, number> | null;
+  generatedAt: string;
 }
 
 /**

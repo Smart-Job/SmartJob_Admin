@@ -62,10 +62,6 @@
       </button>
 
       <ng-container *ngIf="!pending">
-        <button type="button" class="link-act" *ngIf="actions.includes('approve')"
-                (click)="ask('approve')">{{ 'pm.approve' | translate }}</button>
-        <button type="button" class="link-act link-act--danger" *ngIf="actions.includes('reject')"
-                (click)="ask('reject')">{{ 'pm.reject' | translate }}</button>
         <button type="button" class="link-act link-act--danger" *ngIf="actions.includes('hide')"
                 (click)="ask('hide')">{{ 'pm.hide' | translate }}</button>
         <button type="button" class="link-act" *ngIf="actions.includes('restore')"
@@ -85,22 +81,17 @@
       {{ 'pm.reason' | translate }}: {{ post.moderationReason }}
     </p>
 
-    <!-- Buoc hoi lai. Khong lay lai duoc bang mot cu bam nen ca bon hanh dong
-         deu di qua day. -->
+    <!-- Buoc hoi lai. Khong lay lai duoc bang mot cu bam nen ca hai hanh dong
+         deu di qua day. Hide va restore chi nhan `reason`, khong nhan ghi chu
+         noi bo — chi approve va reject nhan, va hai cai do da bo. -->
     <div class="ask" *ngIf="pending">
       <p>{{ 'pm.ask.' + pending | translate: {title: post.title} }}</p>
 
-      <div class="ask-fld" *ngIf="needsReason">
+      <div class="ask-fld">
         <label class="fld-label" for="reason">{{ 'pm.reasonLabel' | translate }}</label>
         <textarea class="fld" id="reason" name="reason" rows="2"
                   [(ngModel)]="reason" (input)="reasonError = ''"></textarea>
         <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
-      </div>
-
-      <!-- Hide va restore khong nhan note, chi nhan reason. -->
-      <div class="ask-fld" *ngIf="pending === 'approve' || pending === 'reject'">
-        <label class="fld-label" for="note">{{ 'pm.noteLabel' | translate }}</label>
-        <textarea class="fld" id="note" name="note" rows="2" [(ngModel)]="note"></textarea>
       </div>
 
       <div class="ask-row">

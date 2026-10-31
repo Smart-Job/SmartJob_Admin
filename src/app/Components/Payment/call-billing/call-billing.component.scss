@@ -1,0 +1,73 @@
+// Riêng của màn phút gọi: thanh lọc, bốn con số phút, dòng lỗi đồng bộ.
+// Khung trang, hàng, chip, chấm trạng thái, khung hỏi lại nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+.filters {
+  display: flex;
+  gap: 14px 32px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $rule;
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.fld-id {
+  width: 150px;
+}
+
+// Hàng không mở sang trang nào thì đừng sáng lên khi trỏ chuột vào — nền đổi
+// màu là lời hứa rằng bấm sẽ mở ra gì đó.
+.row--flat:hover {
+  background-color: transparent;
+}
+
+// Trừ khi nó đang mở khung hỏi lại: khung hỏi cùng màu $brand-tint nên nền
+// hàng phải để nguyên, không thì khung hỏi tan vào nền.
+.row--asking:hover {
+  background-color: transparent;
+}
+
+// Bốn con số phút đọc thành một hàng nhãn–giá trị: chúng là bốn cách đếm của
+// cùng một buổi gọi, không phải bốn hạng mục rời.
+.minutes {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  b {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+.settled {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+// Lý do đồng bộ tự động hỏng. Mực màu chờ, và tự đứng được bằng chữ.
+.row-warn {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $s-wait;
+}

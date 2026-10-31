@@ -1,0 +1,201 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+
+    <div class="head-row">
+      <h1 class="code-title">{{ code }}</h1>
+      <button type="button" class="link-act" (click)="goList()">
+        {{ 'pay.backToOrders' | translate }}
+      </button>
+    </div>
+
+    <p class="head-sub" *ngIf="order">
+      {{ companyName }}
+      <span class="sep">&middot;</span>
+      <span class="num">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    </p>
+  </div>
+
+  <div class="work-body" *ngIf="loading">
+    <p class="state">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="work-body" *ngIf="loadError && !loading">
+    <div class="state state--bad">
+      <p>{{ loadError }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="reload()">
+          {{ 'tpl.retry' | translate }}
+        </button>
+        &nbsp;&nbsp;
+        <button type="button" class="link-act" (click)="goList()">
+          {{ 'pay.backToOrders' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-body" *ngIf="!loading && !loadError && order">
+
+    <div class="act-row">
+      <span class="stat" [attr.data-s]="tone(order.status)">
+        <span class="dot"></span>
+        {{ 'pay.orderStatus.' + order.status | translate }}
+      </span>
+
+      <button type="button" class="link-act" (click)="openCompany()">
+        {{ 'pay.openCompany' | translate }}
+      </button>
+      <button type="button" class="link-act" (click)="openSubscription()">
+        {{ 'pay.openSubscription' | translate }}
+      </button>
+
+      <!-- Hoi lai cong CHI chay voi don dang cho; goi tren don da chot thi 409. -->
+      <button type="button" class="link-act" *ngIf="!asking && canRequery(order)"
+              (click)="ask()">
+        {{ 'pay.requery' | translate }}
+      </button>
+    </div>
+
+    <p class="fld-hint" *ngIf="!canRequery(order)">{{ 'pay.requeryOnlyPending' | translate }}</p>
+
+    <div class="ask" *ngIf="asking">
+      <p>{{ 'pay.requeryAsk' | translate: {code: order.code} }}</p>
+      <div class="ask-row">
+        <button type="button" class="btn" [disabled]="sending" (click)="confirmRequery()">
+          {{ (sending ? 'pay.sending' : 'pay.requeryConfirm') | translate }}
+        </button>
+        <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- So tien ---------- -->
+
+    <h2 class="sub-head">{{ 'pay.amountTitle' | translate }}</h2>
+
+    <!-- Mot con so duoc phong to: so khach that su phai tra. Ba so kia la
+         duong di tinh ra no, doc nho hon ngay ben duoi. -->
+    <p class="lead-num num">{{ order.amount | number:'1.0-0' }}</p>
+
+    <p class="split num" *ngIf="hasBreakdown">
+      <span>
+        {{ 'pay.listAmount' | translate }} <b>{{ order.listAmount | number:'1.0-0' }}</b>
+      </span>
+      <span *ngIf="order.discountAmount">
+        {{ 'pay.discount' | translate }} <b>&minus;{{ order.discountAmount | number:'1.0-0' }}</b>
+      </span>
+      <span *ngIf="order.creditAmount">
+        {{ 'pay.credit' | translate }} <b>&minus;{{ order.creditAmount | number:'1.0-0' }}</b>
+      </span>
+    </p>
+
+    <!-- ---------- Du kien don ---------- -->
+
+    <h2 class="sub-head">{{ 'pay.orderFacts' | translate }}</h2>
+
+    <dl class="facts">
+      <div>
+        <dt>{{ 'pay.planLabel' | translate }}</dt>
+        <dd>{{ order.planName || order.planCode || '—' }}</dd>
+      </div>
+      <div *ngIf="order.months">
+        <dt>{{ 'pay.monthsLabel' | translate }}</dt>
+        <dd class="num">{{ order.months }}</dd>
+      </div>
+      <div *ngIf="order.purchaseType">
+        <dt>{{ 'pay.purchaseLabel' | translate }}</dt>
+        <dd>{{ 'pay.purchase.' + order.purchaseType | translate }}</dd>
+      </div>
+      <div *ngIf="order.gateway">
+        <dt>{{ 'pay.gatewayLabel' | translate }}</dt>
+        <dd>{{ order.gateway }}</dd>
+      </div>
+      <div *ngIf="order.paidAt">
+        <dt>{{ 'pay.paidAt' | translate }}</dt>
+        <dd class="num">{{ order.paidAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div *ngIf="order.expiresAt">
+        <dt>{{ 'pay.expiresAt' | translate }}</dt>
+        <dd class="num">{{ order.expiresAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div *ngIf="order.completedBy">
+        <dt>{{ 'pay.completedBy' | translate }}</dt>
+        <dd>{{ order.completedBy }}</dd>
+      </div>
+      <div *ngIf="order.gatewayTxnNo">
+        <dt>{{ 'pay.txnNo' | translate }}</dt>
+        <dd class="mono">{{ order.gatewayTxnNo }}</dd>
+      </div>
+      <div *ngIf="order.bankCode">
+        <dt>{{ 'pay.bankCode' | translate }}</dt>
+        <dd>{{ order.bankCode }}<ng-container *ngIf="order.cardType">
+          &middot; {{ order.cardType }}</ng-container></dd>
+      </div>
+      <div *ngIf="order.responseCode || order.transactionStatus">
+        <dt>{{ 'pay.gatewayCode' | translate }}</dt>
+        <dd class="mono">
+          {{ order.responseCode || '—' }} / {{ order.transactionStatus || '—' }}
+        </dd>
+      </div>
+      <div *ngIf="order.queryAttempts">
+        <dt>{{ 'pay.queryAttempts' | translate }}</dt>
+        <dd class="num">
+          {{ order.queryAttempts }}
+          <ng-container *ngIf="order.lastQueriedAt">
+            &middot; {{ order.lastQueriedAt | date:'dd/MM/yyyy HH:mm' }}
+          </ng-container>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="notice" *ngIf="order.reviewReason">
+      {{ 'pay.reviewReason' | translate }}: {{ order.reviewReason }}
+      <ng-container *ngIf="order.reviewRequiredAt">
+        <span class="sep">&middot;</span>
+        <span class="num">{{ order.reviewRequiredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </ng-container>
+    </p>
+
+    <p class="fld-hint" *ngIf="order.note">{{ order.note }}</p>
+
+    <!-- ---------- Nhat ky cong thanh toan ---------- -->
+
+    <h2 class="sub-head logs-head">{{ 'pay.logsTitle' | translate }}</h2>
+    <p class="head-sub">{{ 'pay.logsSub' | translate }}</p>
+
+    <p class="state" *ngIf="!logs.length">{{ 'pay.noLogs' | translate }}</p>
+
+    <ol class="logs" *ngIf="logs.length">
+      <li class="log" *ngFor="let log of logs">
+        <div class="log-head">
+          <span class="log-kind">{{ log.kind || '—' }}</span>
+          <span class="log-when num">{{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+
+          <!-- Chu ky khong hop le la dieu dang doc ky, nen co chu rieng chu
+               khong chi doi mau cham. -->
+          <span class="stat" *ngIf="log.signatureValid === false" data-s="deny">
+            <span class="dot"></span>
+            {{ 'pay.signatureBad' | translate }}
+          </span>
+
+          <span class="log-code mono" *ngIf="log.resultCode">{{ log.resultCode }}</span>
+
+          <button type="button" class="link-act" (click)="toggleLog(log.id)">
+            {{ (openLog === log.id ? 'pay.hideRaw' : 'pay.showRaw') | translate }}
+          </button>
+        </div>
+
+        <p class="log-msg" *ngIf="log.resultMessage">{{ log.resultMessage }}</p>
+
+        <pre class="raw" *ngIf="openLog === log.id">{{ prettyPayload(log.payload) }}</pre>
+      </li>
+    </ol>
+
+  </div>
+
+</div>

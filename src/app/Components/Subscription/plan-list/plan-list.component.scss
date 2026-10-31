@@ -1,0 +1,95 @@
+// Riêng của màn gói và kỳ mua: mã gói, bảng giá, ô đánh dấu, biểu mẫu kỳ mua.
+// Khung trang, hàng, chấm trạng thái, khung hỏi lại nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+// Mã gói đi liền sau tên, chữ máy để phân biệt đây là mã chứ không phải tên.
+.code {
+  margin-left: 9px;
+  font-family: $mono;
+  font-size: 12px;
+  font-weight: 400;
+  color: $muted;
+}
+
+// Ba suất đọc thành một hàng nhãn–giá trị, không phải bảng: chúng là ba con số
+// của cùng một gói.
+.quotas {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  b {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+// Bảng giá theo kỳ mua. Mỗi mức là một cụm "số tháng – tiền – phần giảm".
+.price {
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+  margin-left: 12px;
+
+  b {
+    font-weight: 600;
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  i {
+    font-size: 12px;
+    font-style: normal;
+    color: $s-done;
+  }
+}
+
+/* ---------- Kỳ mua ---------- */
+
+.periods-head {
+  padding-top: 14px;
+  margin-top: 34px;
+  border-top: 1px solid $rule;
+}
+
+.period-add {
+  padding-top: 16px;
+}
+
+// Hai ô số nhỏ nằm cạnh nhau: chúng ngắn nên để mỗi ô một dòng là thừa chỗ.
+.form-row {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  .ask-fld {
+    margin-top: 0;
+  }
+
+  .fld {
+    width: 120px;
+  }
+}
+
+.check {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 10px;
+  font-size: 13px;
+  cursor: pointer;
+
+  input {
+    width: 15px;
+    height: 15px;
+    accent-color: $brand-dark;
+    cursor: pointer;
+  }
+}

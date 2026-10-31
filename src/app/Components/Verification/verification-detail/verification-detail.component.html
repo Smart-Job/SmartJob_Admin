@@ -170,7 +170,11 @@
 
     <h2 class="sub-head hist-head">{{ 'vrf.historyTitle' | translate }}</h2>
 
-    <p class="state" *ngIf="!histories.length">{{ 'vrf.noHistory' | translate }}</p>
+    <p class="fld-hint" *ngIf="historyError">{{ historyError }}</p>
+
+    <p class="state" *ngIf="!historyError && !histories.length">
+      {{ 'vrf.noHistory' | translate }}
+    </p>
 
     <ol class="hist" *ngIf="histories.length">
       <li class="hist-item" *ngFor="let h of histories">

@@ -27,6 +27,14 @@ export const routes: Routes = [
       .then(m => m.RegisterComponent)
   },
 
+  // ---------- Tổng quan ----------
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./Components/Dashboard/dashboard/dashboard.component')
+      .then(m => m.DashboardComponent),
+    canActivate: [authGuard]
+  },
+
   // ---------- Template CV ----------
   {
     path: 'resume-templates',
@@ -76,11 +84,16 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
-  // ---------- Kiểm duyệt tin tuyển dụng ----------
+  // ---------- Tin tuyển dụng ----------
+  //
+  // MỘT màn danh sách duy nhất. Màn hàng đợi kiểm duyệt đã bỏ: nó chỉ lọc được
+  // theo trạng thái kiểm duyệt, mà `POST /admin/posts/search` của màn này làm
+  // được đúng việc đó và còn lọc thêm theo vòng đời tin, doanh nghiệp, tài
+  // khoản người đăng. Việc ẩn / gỡ ẩn tin giờ làm ngay trong hàng.
   {
     path: 'posts',
-    loadComponent: () => import('./Components/Post/post-queue/post-queue.component')
-      .then(m => m.PostQueueComponent),
+    loadComponent: () => import('./Components/Post/post-search/post-search.component')
+      .then(m => m.PostSearchComponent),
     canActivate: [authGuard]
   },
   {
@@ -90,8 +103,13 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
-  // ---------- Người dùng và vai trò của họ ----------
-  // Không có route /roles: cổng quản trị chỉ gán vai trò, không tạo sửa xoá.
+  // ---------- Người dùng ----------
+  //
+  // Tra cứu rồi mở hồ sơ tài khoản để xem tổng quan, lịch sử khoá/mở và khoá
+  // hoặc mở tài khoản. KHÔNG có màn gán vai trò: backend đã bỏ hẳn khu vai
+  // trò/quyền trong lần deploy 29/10/2026 — `GET /admin/roles`,
+  // `POST /admin/users/{id}/roles` và `DELETE /admin/users/{id}/roles/{roleId}`
+  // đều trả 404, và không có endpoint thay thế.
   {
     path: 'users',
     loadComponent: () => import('./Components/AdminUser/user-list/user-list.component')
@@ -100,8 +118,71 @@ export const routes: Routes = [
   },
   {
     path: 'users/:id',
-    loadComponent: () => import('./Components/AdminUser/user-roles/user-roles.component')
-      .then(m => m.UserRolesComponent),
+    loadComponent: () => import('./Components/AdminUser/user-detail/user-detail.component')
+      .then(m => m.UserDetailComponent),
+    canActivate: [authGuard]
+  },
+
+  // ---------- Bán gói ----------
+  //
+  // Cả 16 endpoint của khu này đòi quyền `payment_admin_read`, và tài khoản
+  // quản trị hiện có KHÔNG có quyền đó (kiểm 31/10/2026) — kể cả lệnh đọc cũng
+  // trả 403. Các màn dựng theo spec, chưa soát được bằng dữ liệu thật.
+  {
+    path: 'plans',
+    loadComponent: () => import('./Components/Subscription/plan-list/plan-list.component')
+      .then(m => m.PlanListComponent),
+    canActivate: [authGuard]
+  },
+  // PHẢI đứng trước 'plans/:id', nếu không ':id' ăn luôn chữ "create".
+  {
+    path: 'plans/create',
+    loadComponent: () => import('./Components/Subscription/plan-form/plan-form.component')
+      .then(m => m.PlanFormComponent),
+    canActivate: [authGuard]
+  },
+  // Sửa dùng LẠI component của màn tạo.
+  {
+    path: 'plans/:id',
+    loadComponent: () => import('./Components/Subscription/plan-form/plan-form.component')
+      .then(m => m.PlanFormComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'subscriptions',
+    loadComponent: () => import('./Components/Subscription/subscription-list/subscription-list.component')
+      .then(m => m.SubscriptionListComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'subscriptions/companies/:companyId',
+    loadComponent: () => import('./Components/Subscription/company-subscription/company-subscription.component')
+      .then(m => m.CompanySubscriptionComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'payment-orders',
+    loadComponent: () => import('./Components/Payment/order-list/order-list.component')
+      .then(m => m.OrderListComponent),
+    canActivate: [authGuard]
+  },
+  // Tham số là MÃ đơn (chuỗi), không phải id.
+  {
+    path: 'payment-orders/:code',
+    loadComponent: () => import('./Components/Payment/order-detail/order-detail.component')
+      .then(m => m.OrderDetailComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'call-billings',
+    loadComponent: () => import('./Components/Payment/call-billing/call-billing.component')
+      .then(m => m.CallBillingComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'revenue',
+    loadComponent: () => import('./Components/Payment/revenue/revenue.component')
+      .then(m => m.RevenueComponent),
     canActivate: [authGuard]
   },
 

@@ -1,0 +1,59 @@
+// Riêng của biểu mẫu gói: lưới ô nhập theo nhóm, dòng nhắc, ô đánh dấu.
+// Khung trang, nút, ô nhập, khung báo lỗi nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+// Lưới hai cột trên màn rộng. Mười bốn trường xếp một cột thì phải cuộn mới
+// thấy hết, mà chúng đã chia nhóm có tiêu đề nên hai cột vẫn đọc đúng thứ tự.
+.fields {
+  display: grid;
+  gap: 18px 32px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 10px;
+  margin-bottom: 8px;
+}
+
+.fld-wide {
+  grid-column: 1 / -1;
+}
+
+.fld-box .fld-hint {
+  max-width: 44ch;
+}
+
+// Điều người dùng cần biết TRƯỚC khi sửa, không phải lỗi: mực chữ thường trên
+// nền nhạt của bộ nhận diện, và tự đứng được bằng chữ chứ không nhờ màu.
+.notice {
+  max-width: 68ch;
+  padding: 12px 15px;
+  margin-bottom: 22px;
+  font-size: 13px;
+  line-height: 1.6;
+  background-color: $brand-tint;
+  border-radius: 10px;
+}
+
+.check {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+
+  input {
+    width: 15px;
+    height: 15px;
+    accent-color: $brand-dark;
+    cursor: pointer;
+  }
+}
+
+.act-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  margin-top: 14px;
+  border-top: 1px solid $rule;
+}

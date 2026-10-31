@@ -1,0 +1,180 @@
+// Riêng của màn gói một doanh nghiệp: dải hành động, bảng dự kiện, thanh hạn
+// mức, dòng thời gian. Khung trang, nút, chấm trạng thái nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+.act-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid $rule;
+}
+
+.form-row {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.fld-num {
+  width: 110px;
+}
+
+.ask-fld {
+  margin-top: 12px;
+
+  .fld {
+    max-width: 420px;
+  }
+}
+
+/* ---------- Dự kiện ---------- */
+
+.facts {
+  display: grid;
+  gap: 0 32px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 8px;
+
+  > div {
+    padding: 11px 0;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  dt {
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  dd {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    font-size: 13.5px;
+  }
+}
+
+/* ---------- Hạn mức ---------- */
+
+.quota-list {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.quota {
+  max-width: 460px;
+  padding: 13px 0;
+  border-bottom: 1px solid $line-soft;
+}
+
+.quota-head {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.quota-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.quota-num {
+  font-size: 13px;
+  color: $muted;
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+// Một màu, độ dài mang nghĩa. Nền là rãnh chứ không phải màu thứ hai, nên nó
+// mảnh một bậc so với giấy thay vì là một sắc khác.
+.bar {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  background-color: $line-soft;
+  border-radius: 999px;
+
+  span {
+    display: block;
+    height: 100%;
+    background-color: $brand-dark;
+    border-radius: 999px;
+    transition: width .22s ease;
+  }
+}
+
+.quota-meta {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+/* ---------- Dòng thời gian ---------- */
+
+.hist-head {
+  padding-top: 14px;
+  margin-top: 34px;
+  border-top: 1px solid $rule;
+}
+
+.hist {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.hist-item {
+  padding: 14px 0;
+  border-bottom: 1px solid $line-soft;
+}
+
+.hist-when {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.hist-what {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.hist-by {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hist-meta {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.hist-note {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar span {
+    transition: none;
+  }
+}

@@ -1,0 +1,98 @@
+<div class="chart" [class.is-stale]="stale">
+
+  <div class="chart-head">
+    <p class="chart-cap">{{ caption }}</p>
+    <button type="button" class="link-act" (click)="toggleTable()">
+      {{ (showTable ? 'dash.showChart' : 'dash.showTable') | translate }}
+    </button>
+  </div>
+
+  <p class="chart-empty" *ngIf="!plotted.length">{{ 'dash.noSeries' | translate }}</p>
+
+  <!-- ---------- Bieu do ---------- -->
+
+  <div class="chart-wrap" *ngIf="plotted.length && !showTable">
+
+    <!-- Nhan truc doc, dat ngoai SVG de khong bi keo gian theo viewBox. -->
+    <div class="chart-axis">
+      <span *ngFor="let v of gridValues.slice().reverse()" class="num">{{ v }}</span>
+    </div>
+
+    <div class="chart-plot">
+      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" preserveAspectRatio="none"
+           (mousemove)="onMove($event)" (mouseleave)="onLeave()" aria-hidden="true">
+
+        <!-- Luoi: net lien manh, mot bac so voi nen. Khong net dut. -->
+        <line *ngFor="let y of gridLines" class="grid"
+              x1="0" [attr.y1]="y" [attr.x2]="w" [attr.y2]="y"/>
+
+        <path class="area" [attr.d]="area"/>
+        <path class="line" [attr.d]="line"/>
+
+        <!-- Thanh do doc, bam vao cot gan nhat theo truc ngang. -->
+        <line *ngIf="hover" class="cross"
+              [attr.x1]="hover.x" y1="0" [attr.x2]="hover.x" [attr.y2]="baseY"/>
+
+        <!-- Diem cuoi: vanh nen 2px de no ro tren duong va tren luoi. -->
+        <circle *ngIf="last" class="dot-ring" [attr.cx]="last.x" [attr.cy]="last.y" r="1.7"/>
+        <circle *ngIf="last" class="dot" [attr.cx]="last.x" [attr.cy]="last.y" r="1"/>
+
+        <circle *ngIf="hover" class="dot-ring" [attr.cx]="hover.x" [attr.cy]="hover.y" r="1.7"/>
+        <circle *ngIf="hover" class="dot" [attr.cx]="hover.x" [attr.cy]="hover.y" r="1"/>
+      </svg>
+
+      <!-- Nhan so: CHI o diem cao nhat va diem cuoi. -->
+      <span class="mark-val num" *ngIf="peak"
+            [style.left]="tipLeft(peak)" [style.top]="(peak.y / h * 100) + '%'">
+        {{ peak.count }}
+      </span>
+      <span class="mark-val num" *ngIf="last"
+            [style.left]="tipLeft(last)" [style.top]="(last.y / h * 100) + '%'">
+        {{ last.count }}
+      </span>
+
+      <!-- Chu giai. Gia tri la thu doc truoc, nhan di sau. -->
+      <div class="tip" *ngIf="hover" [style.left]="tipLeft(hover)">
+        <b class="num">{{ hover.count }}</b>
+        <span class="num">{{ hover.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM') }}</span>
+      </div>
+
+      <!-- Vung bat cho ban phim: moi cot mot o, de Tab doc duoc tung gia tri. -->
+      <div class="hits">
+        <button type="button" class="hit" *ngFor="let p of plotted"
+                (focus)="onFocusPoint(p)" (blur)="onLeave()"
+                (mouseenter)="onFocusPoint(p)"
+                [attr.aria-label]="(p.label | date:'dd/MM/yyyy') + ': ' + p.count"></button>
+      </div>
+    </div>
+
+    <div class="chart-ticks">
+      <span class="num" *ngFor="let t of ticks" [style.left]="(t.x / w * 100) + '%'">
+        {{ t.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM') }}
+      </span>
+    </div>
+  </div>
+
+  <!-- ---------- Bang so thay the ---------- -->
+
+  <table class="chart-table" *ngIf="plotted.length && showTable">
+    <caption class="chart-sum">
+      {{ 'dash.seriesTotal' | translate: {count: total} }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'dash.bucket' | translate }}</th>
+        <th scope="col">{{ 'dash.count' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of plotted">
+        <td class="num">
+          {{ p.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM/yyyy') }}
+        </td>
+        <td class="num">{{ p.count }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

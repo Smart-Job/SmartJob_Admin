@@ -1,8 +1,11 @@
 // Đọc một tin rồi quyết định: /posts/:id
 //
-// Bốn hành động, mỗi trạng thái cho phép một bộ khác nhau (xem allowedActions
-// trong Models/post.ts). Ba trong bốn đòi lý do; tất cả đều đi qua một bước
-// hỏi lại vì không lấy lại được bằng một cú bấm.
+// Hai hành động — ẩn và gỡ ẩn — và mỗi trạng thái chỉ mở đúng một trong hai
+// (xem allowedActions trong Models/post.ts). Cả hai đòi lý do, và cả hai đi
+// qua một bước hỏi lại vì không lấy lại được bằng một cú bấm.
+//
+// Duyệt và từ chối nội dung đã bỏ khỏi phạm vi cổng này, nên tin ĐANG CHỜ ở đây
+// chỉ đọc được chứ không quyết được.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
@@ -23,7 +26,7 @@ import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
-type Action = 'approve' | 'reject' | 'hide' | 'restore';
+type Action = 'hide' | 'restore';
 
 @Component({
   selector: 'app-post-detail',
@@ -47,7 +50,6 @@ export class PostDetailComponent implements OnInit {
   /** Hành động đang hỏi lại, null nghĩa là chưa chọn gì. */
   pending: Action | null = null;
   reason: string = '';
-  note: string = '';
   reasonError: string = '';
   sending: boolean = false;
 
@@ -138,22 +140,15 @@ export class PostDetailComponent implements OnInit {
     return this.post ? allowedActions(this.post.moderationStatus) : [];
   }
 
-  /** Ba trong bốn hành động đòi lý do; chỉ duyệt là không. */
-  get needsReason(): boolean {
-    return this.pending !== null && this.pending !== 'approve';
-  }
-
   ask(action: Action): void {
     this.pending = action;
     this.reason = '';
-    this.note = '';
     this.reasonError = '';
   }
 
   closeAsk(): void {
     this.pending = null;
     this.reason = '';
-    this.note = '';
     this.reasonError = '';
   }
 
@@ -163,7 +158,8 @@ export class PostDetailComponent implements OnInit {
     if (!post || !action || this.sending) {
       return;
     }
-    if (this.needsReason && !this.reason.trim()) {
+    // Cả hai hành động còn lại đều đòi lý do, không còn trường hợp miễn.
+    if (!this.reason.trim()) {
       this.reasonError = this.translate.instant('pm.reasonRequired');
       return;
     }
@@ -173,26 +169,13 @@ export class PostDetailComponent implements OnInit {
     }
 
     const reason = this.reason.trim();
-    const note = this.note.trim();
 
-    // expectedContentRevision là bản nội dung quản trị VỪA ĐỌC trên màn này —
-    // dùng contentRevision, không phải submittedRevision. Nếu doanh nghiệp sửa
-    // tin trong lúc đọc thì số lệch và backend trả 409, đúng như mong muốn.
-    let call;
-    switch (action) {
-      case 'approve':
-        call = this.postService.approve(post.id, post.version, post.contentRevision, note);
-        break;
-      case 'reject':
-        call = this.postService.reject(post.id, post.version, post.contentRevision, reason, note);
-        break;
-      case 'hide':
-        call = this.postService.hide(post.id, post.version, reason);
-        break;
-      case 'restore':
-        call = this.postService.restore(post.id, post.version, reason);
-        break;
-    }
+    // Chỉ `version` đi theo, không có revision: hide và restore không nhận
+    // `expectedContentRevision` — chỉ approve và reject nhận, và hai cái đó
+    // đã bỏ khỏi phạm vi.
+    const call = action === 'hide'
+      ? this.postService.hide(post.id, post.version, reason)
+      : this.postService.restore(post.id, post.version, reason);
 
     this.sending = true;
     call.subscribe({

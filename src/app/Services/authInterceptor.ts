@@ -11,11 +11,15 @@ let refreshInFlight: Observable<string> | null = null;
 //
 // Lưu ý 'auth/admin/login' phải liệt kê riêng: so khớp ở đây là includes(),
 // mà chuỗi 'auth/admin/login' KHÔNG chứa 'auth/login'.
+// 'auth/logout' phải có mặt: đăng xuất với token đã hết hạn thì backend trả
+// 401, và bộ bắt lỗi bên dưới sẽ đi làm mới token rồi đá về màn đăng nhập kèm
+// lời than "phiên đã hết hạn" — giữa lúc người dùng đang chủ động thoát ra.
 const SKIP_URLS = [
   'auth/refresh-token',
   'auth/admin/login',
   'auth/login',
   'auth/google',
+  'auth/logout',
   'register'
 ];
 

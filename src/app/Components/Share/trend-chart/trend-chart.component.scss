@@ -1,0 +1,234 @@
+// Biểu đồ đường. Chỉ dữ liệu được phép đậm; lưới và trục lùi hẳn ra sau.
+
+@use '../../../../styles/tokens' as *;
+
+.chart {
+  margin-top: 14px;
+  transition: opacity .18s;
+}
+
+// Tải lại thì giữ nguyên bản vẽ cũ và làm mờ, không nhảy sang khung chờ —
+// khỏi giật bố cục.
+.is-stale {
+  opacity: .45;
+}
+
+.chart-head {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+// Một chuỗi thì không có khung chú giải màu; câu này nói đang vẽ gì.
+.chart-cap {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.chart-empty {
+  padding: 22px 0;
+  font-size: 13px;
+  color: $muted;
+}
+
+/* ---------- Khung vẽ ---------- */
+
+.chart-wrap {
+  display: grid;
+  grid-template-areas:
+    'axis plot'
+    '.    ticks';
+  grid-template-columns: auto 1fr;
+  gap: 0 9px;
+  margin-top: 10px;
+}
+
+.chart-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  grid-area: axis;
+  height: 148px;
+  padding: 2px 0 14px;
+  font-size: 11px;
+  color: $faint;
+  text-align: right;
+}
+
+.chart-plot {
+  position: relative;
+  grid-area: plot;
+  height: 148px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+/* ---------- Nét vẽ ---------- */
+
+.grid {
+  stroke: $rule;
+  // vector-effect giữ nét đúng 1px dù viewBox bị kéo giãn phi tỉ lệ.
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  fill: none;
+  stroke: $brand;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+// Dải loang nhạt, không phải khối màu đặc.
+.area {
+  fill: $brand;
+  fill-opacity: .1;
+  stroke: none;
+}
+
+.cross {
+  stroke: $ink;
+  stroke-width: 1;
+  stroke-opacity: .28;
+  vector-effect: non-scaling-stroke;
+}
+
+// Vành nền 2px để điểm vẫn rõ khi nằm trên đường hoặc trên lưới.
+.dot-ring {
+  fill: $paper;
+}
+
+.dot {
+  fill: $brand;
+}
+
+/* ---------- Nhãn trên khung ---------- */
+
+.mark-val {
+  position: absolute;
+  transform: translate(-50%, -150%);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $ink;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  top: -4px;
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  transform: translate(-50%, -100%);
+  padding: 5px 9px;
+  background: $paper;
+  border: 1px solid $rule;
+  white-space: nowrap;
+  pointer-events: none;
+
+  // Giá trị đọc trước, nhãn đi sau.
+  b {
+    font-size: 13px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  span {
+    font-size: 11.5px;
+    color: $muted;
+  }
+}
+
+/* ---------- Vùng bắt cho bàn phím ---------- */
+
+// Mỗi cột một ô trong suốt, cao hết khung: người đọc nhắm vào một ngày chứ
+// không nhắm vào đường 2px.
+.hits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.hit {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+}
+
+/* ---------- Mốc trục ngang ---------- */
+
+.chart-ticks {
+  position: relative;
+  grid-area: ticks;
+  height: 16px;
+
+  span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: $faint;
+    white-space: nowrap;
+  }
+
+  // Mốc đầu và cuối ép vào trong, khỏi tràn khỏi hai mép.
+  span:first-child {
+    transform: none;
+  }
+
+  span:last-child {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---------- Bảng số thay thế ---------- */
+
+.chart-table {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 12px;
+  border-collapse: collapse;
+
+  .chart-sum {
+    padding-bottom: 8px;
+    font-size: 12.5px;
+    color: $muted;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 7px 0;
+    font-size: 12.5px;
+    text-align: left;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  th {
+    font-weight: 600;
+    color: $muted;
+  }
+
+  td:last-child,
+  th:last-child {
+    text-align: right;
+  }
+}

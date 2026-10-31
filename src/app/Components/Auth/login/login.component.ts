@@ -64,7 +64,7 @@ export class LoginComponent implements AfterViewInit {
         this.code = response.statusCode;
         if (response.success) {
           this.toast.success(response.message);
-          this.router.navigate(['/resume-templates']);
+          this.router.navigate(['/dashboard']);
         } else {
           this.toast.error(response.message);
         }
@@ -123,7 +123,7 @@ export class LoginComponent implements AfterViewInit {
       next: (result: ResponseBackend) => {
         if (result.success) {
           this.toast.success(result.message);
-          this.router.navigate(['/resume-templates']);
+          this.router.navigate(['/dashboard']);
         } else {
           this.toast.error(result.message ?? this.translate.instant('login.failed'));
         }

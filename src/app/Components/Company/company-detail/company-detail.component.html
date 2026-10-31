@@ -108,24 +108,25 @@
 
     <h2 class="sub-head">{{ 'co.activityTitle' | translate }}</h2>
 
-    <dl class="facts">
+    <p class="fld-hint" *ngIf="overviewError">{{ overviewError }}</p>
+
+    <!-- Chi con so tin. Backend bo so don ung tuyen theo cong ty (29/10/2026),
+         va khong co endpoint admin nao khac tra no. -->
+    <dl class="facts" *ngIf="postCount !== null">
       <div>
         <dt>{{ 'co.postCount' | translate }}</dt>
-        <dd class="num big">{{ postCount }}</dd>
+        <!-- Con số dẫn sang chính danh sách tin đó, lọc sẵn theo công ty này:
+             đếm được bao nhiêu thì xem được bấy nhiêu. -->
+        <dd class="num big">
+          <a class="count-link" *ngIf="postCount"
+             [routerLink]="['/posts']" [queryParams]="{companyId: companyId}">
+            {{ postCount }}
+          </a>
+          <span *ngIf="!postCount">{{ postCount }}</span>
+        </dd>
         <p class="split" *ngIf="postsByStatus.length">
           <span *ngFor="let s of postsByStatus">
             {{ label('co.postStatus', s.key) }} <b class="num">{{ s.count }}</b>
-          </span>
-        </p>
-      </div>
-      <div>
-        <dt>{{ 'co.applicationCount' | translate }}</dt>
-        <dd class="num big">{{ applicationCount }}</dd>
-        <!-- Chua biet bo ma trang thai don ung tuyen, nen label() se tra ve ma
-             tho — do la y muon, khong phai thieu ban dich. -->
-        <p class="split" *ngIf="applicationsByStatus.length">
-          <span *ngFor="let s of applicationsByStatus">
-            {{ label('co.applicationStatus', s.key) }} <b class="num">{{ s.count }}</b>
           </span>
         </p>
       </div>

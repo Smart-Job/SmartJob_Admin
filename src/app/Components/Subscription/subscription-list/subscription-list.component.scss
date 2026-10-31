@@ -1,0 +1,61 @@
+// Riêng của danh sách đăng ký gói: hai dải lọc, ô số doanh nghiệp, dòng nhắc
+// dữ liệu lệch. Khung trang, hàng, chip, chấm trạng thái nằm ở _work.scss.
+
+@use '../../../../styles/tokens' as *;
+
+.sep {
+  padding: 0 6px;
+  color: $faint;
+}
+
+// Hai dải lọc. Chỉ dải CUỐI mang đường kẻ, để cả cụm đọc như một khối.
+.filters {
+  display: flex;
+  gap: 14px 32px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+
+  &:last-of-type {
+    padding-bottom: 22px;
+    border-bottom: 1px solid $rule;
+  }
+}
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.fld-id {
+  width: 150px;
+}
+
+.row-meta b {
+  font-weight: 600;
+  color: $ink;
+}
+
+.row-note {
+  max-width: 68ch;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: $muted;
+}
+
+// Việc cần biết, không phải lỗi hệ thống: mực màu chờ, và có chữ đứng một mình
+// nên không trông chờ vào màu.
+.row-warn {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $s-wait;
+}

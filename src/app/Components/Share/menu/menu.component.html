@@ -77,7 +77,8 @@
         <span class="action-label">{{ 'menu.login' | translate }}</span>
       </a>
 
-      <button *ngIf="isLoggedIn()" type="button" class="side-logout" (click)="onLogOut()">
+      <button *ngIf="isLoggedIn()" type="button" class="side-logout" [disabled]="loggingOut"
+              (click)="onLogOut()">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12.5 6V4.5a1.5 1.5 0 0 0-1.5-1.5H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H11a1.5 1.5 0 0 0 1.5-1.5V14"/>

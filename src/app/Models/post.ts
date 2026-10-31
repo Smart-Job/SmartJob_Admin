@@ -9,17 +9,19 @@ export const MODERATION_STATUSES: ModerationStatus[] =
 /** Trạng thái VÒNG ĐỜI của tin, do doanh nghiệp điều khiển — khác kiểm duyệt. */
 export type PostStatus = 'DRAFT' | 'ACTIVE' | 'CLOSED' | 'EXPIRED';
 
+export const POST_STATUSES: PostStatus[] = ['DRAFT', 'ACTIVE', 'CLOSED', 'EXPIRED'];
+
 /**
  * Một dòng trong hàng đợi kiểm duyệt.
  *
- * Ba số revision là cốt lõi của luồng kiểm duyệt:
+ * Ba số revision nói nội dung tin đang ở đâu:
  * - `contentRevision`  — bản nội dung hiện tại của tin
  * - `submittedRevision` — bản đã gửi đi xét
  * - `approvedRevision`  — bản đã được duyệt
  *
- * Approve và reject đòi `expectedContentRevision`: nếu doanh nghiệp sửa tin
- * trong lúc quản trị đang xem, số này lệch và backend từ chối — tránh duyệt
- * nhầm một nội dung đã đổi.
+ * Cổng này chỉ ĐỌC ba số đó. Chúng từng là tham số của approve và reject
+ * (`expectedContentRevision`), nhưng hai hành động ấy đã bỏ khỏi phạm vi, nên
+ * giờ không lệnh ghi nào gửi revision đi — hide và restore chỉ cần `version`.
  */
 export interface PostModerationItem {
   id: number;
@@ -73,6 +75,12 @@ export interface PostSalary {
  * Spec còn nhiều trường nữa (mảng mã ngày làm việc, ca, ngôn ngữ, thiết bị...);
  * ở đây chỉ khai những trường màn kiểm duyệt thật sự đọc, để model không phình
  * thành bản sao của toàn bộ schema.
+ *
+ * CẢNH BÁO về dữ liệu rỗng — đếm trên 28 tin thật ngày 30/10/2026:
+ * - `company` luôn có, nhưng `company.name` NULL ở 24/28 dòng (doanh nghiệp
+ *   đăng ký rồi chưa điền hồ sơ). Nối thẳng vào màn hình là ra ô trống.
+ * - `location` NULL ở 24/28 dòng.
+ * - `moderationReason` NULL ở cả 28 dòng.
  */
 export interface PostDetail extends Omit<PostModerationItem, 'companyId'> {
   /**
@@ -124,12 +132,31 @@ export interface PostModerationHistory {
   occurredAt: string;
 }
 
-/** Query của `GET admin/posts/moderation-queue`. */
-export interface PostQueueSearch {
-  status: ModerationStatus;
-  keyword: string;
+/**
+ * Body của `POST admin/posts/search` (AdminPostFilterRequest).
+ *
+ * Tám trường, không trường nào bắt buộc. Đã kiểm từng cái trên dữ liệu thật:
+ * cả sáu bộ lọc đều LỌC THẬT, không có cái nào bị bỏ qua lặng lẽ như
+ * `status` của `GET admin/users`.
+ *
+ * KHÔNG CÓ sắp xếp. Gửi `sortBy` / `sortDirection` thì backend bỏ qua — thử
+ * asc, desc và một tên cột bịa đều trả về đúng cùng một thứ tự. Thứ tự đó
+ * cũng KHÔNG theo `createdAt`, nên màn hình đừng hứa "mới nhất trước".
+ *
+ * `size` bị chặn ở 100: gửi 200 thì response trả về `size: 100`.
+ */
+export interface PostFilter {
   page: number;
   size: number;
+  keyword?: string;
+  /** Trạng thái vòng đời. Giá trị lạ -> 400 "Body request không hợp lệ". */
+  status?: PostStatus;
+  /** Trạng thái kiểm duyệt. Giá trị lạ -> 400. */
+  moderationStatus?: ModerationStatus;
+  companyId?: number;
+  /** Id TÀI KHOẢN người đăng, không phải id doanh nghiệp. */
+  employerId?: number;
+  publicationHeld?: boolean;
 }
 
 export const POST_PAGE_SIZE = 20;
@@ -153,15 +180,17 @@ export function moderationTone(status: string): 'wait' | 'done' | 'deny' | 'off'
 /**
  * Việc quản trị làm được với một tin, theo trạng thái kiểm duyệt hiện tại.
  *
- * - đang chờ  -> duyệt hoặc từ chối
  * - đã duyệt  -> ẩn (nếu phát hiện vi phạm sau khi đã cho hiển thị)
  * - đang ẩn   -> gỡ ẩn
- * - bị từ chối / chưa gửi -> không làm gì, chờ doanh nghiệp gửi lại
+ * - mọi trạng thái còn lại -> không làm gì
+ *
+ * ĐANG CHỜ KHÔNG CÒN HÀNH ĐỘNG NÀO. Trước đây nó mở duyệt và từ chối, nhưng
+ * `POST /{id}/approve` và `POST /{id}/reject` đã bỏ khỏi phạm vi cổng này. Chừng
+ * nào chưa có tin nào ở trạng thái đã duyệt hay đang ẩn thì KHÔNG tin nào có
+ * hành động — đó là hệ quả đã biết, không phải lỗi.
  */
-export function allowedActions(status: string): ('approve' | 'reject' | 'hide' | 'restore')[] {
+export function allowedActions(status: string): ('hide' | 'restore')[] {
   switch (status) {
-    case 'PENDING':
-      return ['approve', 'reject'];
     case 'APPROVED':
       return ['hide'];
     case 'HIDDEN':

@@ -1,9 +1,11 @@
 import {CommonModule} from '@angular/common';
+import {HttpClient} from '@angular/common/http';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {Menu} from '../../../Models/menu';
 import {TokenService} from '../../../Services/tokenService';
+import {UserService} from '../../../Services/userService';
 import {LanguageSwitcherComponent} from '../language-switcher/language-switcher.component';
 
 /**
@@ -27,6 +29,12 @@ export class MenuComponent implements OnInit, OnDestroy {
    * dựng một route trống chỉ để menu khỏi gãy.
    */
   menu: Menu[] = [
+    {
+      labelKey: 'menu.dashboard',
+      path: '/dashboard',
+      exact: true,
+      icon: 'M3.5 16.5h13M6 16.5V11M10 16.5V6M14 16.5v-7'
+    },
     {
       labelKey: 'menu.resumeTemplates',
       // Mục cha chỉ để gom nhóm, không có màn hình riêng nên path rỗng. Có
@@ -71,15 +79,55 @@ export class MenuComponent implements OnInit, OnDestroy {
       ]
     },
     {
-      labelKey: 'menu.postModeration',
+      // Mục đơn, không gom nhóm: khu tin chỉ còn một trang gốc (/posts) còn
+      // màn chi tiết (/posts/:id) mở từ trong hàng. `exact` để trống nên mục
+      // vẫn sáng khi đang đọc một tin.
+      labelKey: 'menu.posts',
       path: '/posts',
-      exact: true,
       icon: 'M5 3.5h10A1.5 1.5 0 0 1 16.5 5v10A1.5 1.5 0 0 1 15 16.5H5A1.5 1.5 0 0 1 3.5 15V5'
         + 'A1.5 1.5 0 0 1 5 3.5ZM6.8 10.2 8.8 12.2l4.4-4.6'
     },
     {
-      // Mục đơn, không gom nhóm: bỏ màn quản lý vai trò nên khu phân quyền chỉ
-      // còn một màn duy nhất là gán vai trò cho người dùng.
+      labelKey: 'menu.sales',
+      // Mục cha chỉ gom nhóm. Có children nên nút vẫn bấm được.
+      path: '',
+      icon: 'M3.5 6.5h13v9A1.5 1.5 0 0 1 15 17H5a1.5 1.5 0 0 1-1.5-1.5v-9Z'
+        + 'M7 6.5V5a3 3 0 0 1 6 0v1.5',
+      children: [
+        {
+          labelKey: 'menu.revenue',
+          path: '/revenue',
+          exact: true,
+          icon: 'M3.5 16.5h13M6 16.5V11M10 16.5V6M14 16.5v-7'
+        },
+        {
+          // Không `exact`: vẫn sáng khi đang ở /plans/create hay /plans/3.
+          labelKey: 'menu.plans',
+          path: '/plans',
+          icon: 'M4.5 5.5h11M4.5 10h11M4.5 14.5h7'
+        },
+        {
+          labelKey: 'menu.subscriptions',
+          path: '/subscriptions',
+          icon: 'M5 4.5h10v11H5zM8 8h4M8 11h4'
+        },
+        {
+          labelKey: 'menu.paymentOrders',
+          path: '/payment-orders',
+          icon: 'M3.5 6h13v8h-13zM3.5 9h13'
+        },
+        {
+          labelKey: 'menu.callBillings',
+          path: '/call-billings',
+          exact: true,
+          icon: 'M10 16.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM10 6.5V10l2.5 1.5'
+        }
+      ]
+    },
+    {
+      // Mục đơn, không gom nhóm: khu này chỉ có một trang gốc (/users) còn hồ
+      // sơ tài khoản (/users/:id) mở từ trong hàng, không đứng riêng ở menu.
+      // `exact` để trống nên mục vẫn sáng khi đang ở màn hồ sơ.
       labelKey: 'menu.users',
       path: '/users',
       icon: 'M10 10.5a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8Z'
@@ -92,8 +140,13 @@ export class MenuComponent implements OnInit, OnDestroy {
   /** Cột đang thu về rãnh hẹp hay không. */
   collapsed: boolean = false;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private http: HttpClient) {
   }
+
+  userService: UserService = new UserService(this.http);
+
+  /** Đang thoát ra: chặn bấm lần hai trong lúc chờ backend thu hồi phiên. */
+  loggingOut: boolean = false;
 
   ngOnInit(): void {
     this.applyWidth();
@@ -148,7 +201,25 @@ export class MenuComponent implements OnInit, OnDestroy {
     return url === item.path || url.startsWith(item.path + '/');
   }
 
+  /**
+   * Thoát ra. Gọi backend TRƯỚC khi xoá token, vì lệnh thu hồi phiên cần chính
+   * token đó; xoá trước thì lệnh đi tay không và phiên vẫn sống ở phía server.
+   *
+   * Lệnh hỏng cũng vẫn dọn sạch ở máy: không bao giờ được giữ người dùng lại
+   * trong trạng thái đang-đăng-nhập chỉ vì mạng rớt.
+   */
   onLogOut(): void {
+    if (this.loggingOut) {
+      return;
+    }
+    this.loggingOut = true;
+    this.userService.logout().subscribe({
+      next: () => this.finishLogOut(),
+      error: () => this.finishLogOut()
+    });
+  }
+
+  private finishLogOut(): void {
     this.tokenService.clearToken();
     this.router.navigate(['/login']);
   }

@@ -1,0 +1,161 @@
+<app-menu></app-menu>
+
+<div class="work work-page">
+
+  <div class="work-head">
+    <p class="crumb">{{ 'pay.section' | translate }}</p>
+    <h1>{{ 'pay.callsTitle' | translate }}</h1>
+    <p class="head-sub">{{ 'pay.callsSub' | translate }}</p>
+  </div>
+
+  <div class="work-body">
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterStatus' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="status === ''"
+                  (click)="setStatus('')">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" *ngFor="let s of statuses"
+                  [class.is-on]="status === s" (click)="setStatus(s)">
+            {{ 'pay.callStatus.' + s | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterShortfall' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="shortfallOnly === null"
+                  (click)="setShortfall(null)">{{ 'pay.any' | translate }}</button>
+          <button type="button" class="chip" [class.is-on]="shortfallOnly === true"
+                  (click)="setShortfall(true)">{{ 'pay.overQuotaOnly' | translate }}</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="companyId">{{ 'pay.filterCompany' | translate }}</label>
+        <input class="fld fld-id" id="companyId" name="companyId" type="text"
+               [(ngModel)]="companyIdText" (keyup.enter)="onSearch()"
+               [placeholder]="'pay.companyIdPlaceholder' | translate"/>
+        <button type="button" class="link-act" (click)="onSearch()">
+          {{ 'common.search' | translate }}
+        </button>
+      </div>
+
+      <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
+        {{ 'pay.clearFilters' | translate }}
+      </button>
+    </div>
+
+    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+
+    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+
+    <div class="state" *ngIf="!loading && !loadError && !items.length">
+      <p>{{ (hasFilter ? 'pay.callsEmptyFilter' : 'pay.callsEmpty') | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter">
+        <button type="button" class="link-act" (click)="onClearFilters()">
+          {{ 'pay.clearFilters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && items.length">
+      <li class="row row--flat" [class.row--asking]="pendingInterview === item.interviewId"
+          *ngFor="let item of items">
+        <div class="row-main">
+          <div>
+            <p class="row-name">
+              {{ 'pay.interviewNo' | translate: {id: item.interviewId} }}
+            </p>
+
+            <p class="row-meta">
+              <button type="button" class="link-act"
+                      (click)="openCompany(item.companyId)">
+                {{ 'pay.companyNo' | translate: {id: item.companyId} }}
+              </button>
+              <span class="sep">&middot;</span>
+              <span class="num">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </p>
+
+            <p class="row-meta minutes num">
+              <span>
+                {{ 'pay.reserved' | translate }} <b>{{ item.reservedMinutes ?? '—' }}</b>
+              </span>
+              <span>
+                {{ 'pay.billed' | translate }} <b>{{ minutesOf(item) ?? '—' }}</b>
+              </span>
+              <span>
+                {{ 'pay.charged' | translate }} <b>{{ item.chargedMinutes ?? '—' }}</b>
+              </span>
+              <span *ngIf="item.shortfallMinutes">
+                {{ 'pay.shortfall' | translate }} <b>{{ item.shortfallMinutes }}</b>
+              </span>
+            </p>
+
+            <!-- Ly do lan quyet toan tu dong gan nhat that bai: day la thu
+                 nguoi ta mo man nay ra de doc. -->
+            <p class="row-warn" *ngIf="item.lastError">
+              {{ 'pay.lastError' | translate }}: {{ item.lastError }}
+              <ng-container *ngIf="item.settleAttempts">
+                <span class="sep">&middot;</span>
+                {{ 'pay.attempts' | translate: {n: item.settleAttempts} }}
+              </ng-container>
+            </p>
+          </div>
+
+          <div class="row-side">
+            <span class="stat" [attr.data-s]="tone(item.status)">
+              <span class="dot"></span>
+              {{ 'pay.callStatus.' + item.status | translate }}
+            </span>
+
+            <span class="num settled" *ngIf="item.settledAt">
+              {{ item.settledAt | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+
+            <button type="button" class="link-act"
+                    *ngIf="pendingInterview === null && canSettle(item)"
+                    (click)="ask(item)">
+              {{ 'pay.settle' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Buoc hoi lai, chen ngay duoi hang cua chinh buoi goi do. -->
+        <div class="ask" *ngIf="pendingInterview === item.interviewId">
+          <p>{{ 'pay.settleAsk' | translate: {id: item.interviewId} }}</p>
+          <div class="ask-row">
+            <button type="button" class="btn" [disabled]="sending"
+                    (click)="confirmSettle(item)">
+              {{ (sending ? 'pay.sending' : 'pay.settleConfirm') | translate }}
+            </button>
+            <button type="button" class="link-act" [disabled]="sending" (click)="closeAsk()">
+              {{ 'common.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pager" *ngIf="!loading && !loadError && items.length">
+      <span class="pager-text">
+        {{ 'tplList.pageOf' | translate: {page: page + 1, total: totalPages || 1} }}
+        &middot;
+        {{ 'pay.callsCount' | translate: {count: totalItems} }}
+      </span>
+
+      <span class="pager-go">
+        <button type="button" [disabled]="page === 0" (click)="goPage(-1)">
+          {{ 'tplList.prev' | translate }}
+        </button>
+        <button type="button" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+          {{ 'tplList.next' | translate }}
+        </button>
+      </span>
+    </div>
+
+  </div>
+
+</div>
