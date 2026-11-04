@@ -44,10 +44,75 @@ Phần không thể sao chép là **hệ thống template CV**: quản trị vi�
 CV dưới dạng HTML có marker gắn dữ liệu (`data-section-code`, `data-repeat`,
 `data-field`), rồi CV của ứng viên được render từ bố cục đó.
 
-Điểm cốt lõi: **quản trị viên không cần biết HTML**. Bộ dựng trực quan sinh ra
-HTML kèm marker hợp lệ từ việc tích chọn mục và trường, nên một người không
-biết lập trình vẫn tạo được mẫu CV mới. Đây là thứ phân biệt nó với một trang
-quản trị CRUD thông thường.
+Điểm cốt lõi: **quản trị viên không cần biết HTML**. Bộ dựng kéo thả sinh ra
+HTML kèm marker hợp lệ, nên một người không biết lập trình vẫn tạo được mẫu CV
+mới. Đây là thứ phân biệt nó với một trang quản trị CRUD thông thường.
+
+Bộ dựng làm việc bằng **vùng**, và các vùng xếp thành một **bản đồ thu nhỏ của
+tờ giấy**: dải trên vắt ngang, hai cột đứng đúng bên và rộng đúng tỉ lệ sẽ in
+(xem `sheetColumns`). Kéo thẻ mục vào vùng nào thì nó in ra chỗ ấy, nên nhìn
+một cái là biết tờ CV ra sao, không phải đọc tên vùng rồi tự hình dung. "Kho
+mục" nằm **ngoài** tờ giấy, dưới bản đồ: những mục trong đó không in ra, để lẫn
+vào bản đồ là chỉ sai chỗ chúng sẽ hiện.
+
+Bấm tên một mục thì bảng chỉnh mở ra **dưới bản đồ**, không mở trong ô: cột phụ
+chỉ rộng chừng 200px, nhét cả hàng thẻ trường vào đó là mỗi thẻ còn một chữ. Ở
+bảng ấy, trường cũng là thẻ kéo được: kéo từ hàng dưới lên là thêm trường, kéo
+xuống là bỏ, đổi chỗ là đổi thứ tự in. Nhờ vậy việc *chọn thành phần* và việc
+*sắp xếp* là cùng một động tác, không còn một cột ô tích kèm hai mũi tên lên
+xuống. Số cột, bên của cột phụ, bề rộng, bộ chữ, cỡ chữ và kiểu tiêu đề chọn ở
+khối "khung tờ giấy" phía trên.
+
+**Kéo thả không phải đường duy nhất**: CDK không kéo được bằng bàn phím, nên mỗi
+tay cầm nhận mũi tên lên/xuống để đổi thứ tự và `Alt` + mũi tên ngang để đổi
+vùng, còn mỗi thẻ có nút tắt/bật riêng.
+
+**HTML dán vào không bao giờ bị ghi đè âm thầm.** Bộ dựng phân biệt ba nguồn
+HTML (`htmlSource` trong component):
+
+- `builder` — do bộ dựng sinh, hoặc đọc được cấu hình nhúng trong comment.
+- `imported` — HTML không khớp cấu hình nhúng, nhưng `importLayoutFromHtml`
+  đọc được các mục ra từ chính marker trong đó (thứ tự, vùng, tiêu đề, trường,
+  số cột lấy từ cây thẻ; màu, bộ chữ, cỡ chữ, kiểu tiêu đề moi từ khối
+  `<style>`). Mẫu cũ viết tay từ trước khi có bộ dựng cũng vào đường này, nên
+  mở lên là xếp lại trực quan được ngay.
+
+**Vùng chia theo THẺ CHA của các mục, không theo tên lớp.** `.cv-main` và
+`.cv-side` là tên của bộ dựng; HTML tự viết đặt tên gì cũng được — `<main>`,
+`<aside class="side">`, một lưới `.body`. Dò theo tên lớp thì gặp HTML lạ là
+dồn hết về một vùng, rồi lúc xếp lại cắm mục thẳng vào thẻ trang và phá tan
+thẻ bọc của họ. `zonePlan()` nhóm các mục theo thẻ cha: nhóm đông mục nhất là
+cột chính (thẻ tự nhận mình là lề — thẻ `aside`, hay lớp mang chữ "side" —
+phải đông hơn hẳn mới được làm cột chính), nhóm nào BỌC nó là dải trên, nhóm
+còn lại là cột phụ. Vùng nào HTML không có thẻ bọc thật thì màn hình KHÔNG vẽ
+ô để thả (`zonesInHtml`): mời thả vào chỗ không tồn tại là mục lặng lẽ rơi về
+cột chính.
+- `foreign` — không đọc được mục nào. Bộ dựng bị **khoá**: màn hình hiện khối
+  hỏi (giữ HTML / bỏ HTML) và ẩn toàn bộ UI kéo thả.
+
+Lý do có trạng thái `foreign`: `regenerate()` sinh lại `templateHtml`, nên nếu
+để UI kéo thả sống trên một bản dán không đọc được thì cú kéo đầu tiên xoá sạch
+nó mà không báo gì. Bỏ HTML vẫn giữ nguyên văn ở `discardedHtml` để hoàn tác.
+
+**Cây thẻ là bản mới nhất, comment cấu hình chỉ là lối tắt.** Comment chỉ được
+dùng khi nó dựng ra ĐÚNG chuỗi HTML đang có (`templateHtml === buildTemplateHtml(parsed)`).
+HTML chép từ mẫu khác mang theo comment của mẫu ấy; tin vào comment là cú kéo
+đầu tiên sinh lại HTML của mẫu kia. Lệch một chữ thì đi đường `imported`, nơi
+cấu hình nhúng chỉ còn làm nền cho những thứ không đọc được từ cây thẻ.
+
+**`regenerate()` có HAI đường, chọn sai là mất bài của admin:**
+
+- `builder` → `buildTemplateHtml(layout)`, sinh lại toàn bộ như cũ.
+- `imported` → `rearrangeHtml(baseHtml, layout)`: chỉ DI CHUYỂN và XOÁ thẻ mục
+  ngay trên bản gốc. CSS riêng, thẻ bọc và chữ viết tay giữ nguyên từng ký tự.
+  Luôn xếp từ `baseHtml` chứ không xếp chồng lên kết quả lần trước — mục ẩn bị
+  xoá hẳn khỏi cây thẻ, xếp chồng thì bật lại không còn gì để bật. Cùng cách
+  `Services/resumeArrange.ts` bên app ứng viên làm.
+
+Đổi lại, ở chế độ xếp lại thì **khung tờ giấy và bảng chỉnh trường bị ẩn**: mọi
+nút ở đó đều đòi sinh lại HTML. Muốn chúng thì admin phải tự bấm "sinh lại bằng
+bộ dựng", và đó là lúc — chỉ lúc đó — CSS riêng bị thay. Không bao giờ tự ý làm
+thay họ.
 
 ## Operating Context
 
@@ -321,6 +386,14 @@ Bốn ràng buộc dưới đây người dùng đã xác nhận là chủ ý, k
 - **Logo SmartJob và linh vật robot Jobi** (`src/assets/logo/`,
   `src/assets/mascot/`) là nhận diện đã chốt, dùng chung với hai app kia.
 - **Ba app tách riêng**, không gộp thành một.
+- **Cấu hình bộ dựng nhúng trong chính `templateHtml`** (comment base64
+  `<!--cv-builder:...-->`), vì backend không có cột nào chứa nó. Mọi trường thêm
+  về sau PHẢI có giá trị mặc định: template đã lưu mang cấu hình của bản cũ, và
+  `normalizeLayout` trong `Models/cvLayout.ts` là chỗ bù chúng vào. Thiếu một
+  trường mà cứ dựng thì CV in ra đúng chữ "undefined" ngay trong CSS.
+- **Mục chỉ in ra khi nó đang bật và có trường**, nên một mục bỏ trống không để
+  lại tiêu đề trơ trên tờ CV. Cột phụ rỗng thì bộ sinh bỏ luôn thẻ bọc và cả CSS
+  của hai cột, không để lại dải trắng rộng bằng một cột.
 
 Thêm một quy ước đã áp dụng trong code: mỗi cổng có một màu riêng để nhìn vào
 là biết đang ở đâu — ứng viên xanh chuối, doanh nghiệp xanh dương, **quản trị

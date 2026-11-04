@@ -158,42 +158,192 @@
         </div>
       </div>
 
-      <!-- Bo dung truc quan -->
+      <!-- ===== Bo dung keo tha ===== -->
       <div *ngIf="mode === 'visual'">
 
-        <div class="bad" *ngIf="htmlEdited">{{ 'tpl.htmlEditedWarn' | translate }}</div>
-
-        <div class="accent">
-          <span class="fld-label">{{ 'tpl.accent' | translate }}</span>
-          <button type="button" class="swatch" *ngFor="let color of accents"
-                  [class.is-on]="color === layout.accentColor"
-                  [style.backgroundColor]="color" [attr.aria-label]="color"
-                  (click)="setAccent(color)"></button>
+        <!-- Đọc được HTML thành mục, nhưng phần CSS riêng trong đó sẽ bị
+             thay khi admin chỉnh. Nói trước, đừng để họ phát hiện sau. -->
+        <div class="bad" *ngIf="htmlSource === 'imported'">
+          <strong>{{ 'tpl.arrangeTitle' | translate: {count: importedCount} }}</strong>
+          <p>{{ 'tpl.arrangeNote' | translate }}</p>
+          <div class="ask-row">
+            <button type="button" class="link-act" (click)="rebuildWithBuilder()">
+              {{ 'tpl.rebuildWithBuilder' | translate }}
+            </button>
+          </div>
         </div>
 
-        <p class="fld-hint rule-note">{{ 'tpl.orderRule' | translate }}</p>
+        <div class="bad" *ngIf="htmlSource !== 'imported' && htmlEdited">
+          {{ 'tpl.htmlEditedWarn' | translate }}
+        </div>
 
-        <div class="secs">
-          <div class="sec" *ngFor="let section of layout.sections; let i = index"
-               [class.is-off]="!section.enabled">
+        <p class="fld-hint" *ngIf="discardedHtml">
+          <button type="button" class="link-act" (click)="undoDropHtml()">
+            {{ 'tpl.undoDropHtml' | translate }}
+          </button>
+        </p>
 
-            <div class="sec-head">
-              <label class="sec-check">
-                <input type="checkbox" [checked]="section.enabled"
-                       (change)="toggleSection(section)"/>
-                <b>{{ sectionLabel(section.code) }}</b>
-              </label>
+        <!-- HTML không đọc được thành mục: KHOÁ bộ dựng lại. Để nguyên thì cú
+             kéo đầu tiên sinh lại HTML từ cấu hình cũ và nuốt mất bản dán. -->
+        <div class="bad" *ngIf="htmlSource === 'foreign'">
+          <strong>{{ 'tpl.foreignTitle' | translate }}</strong>
+          <p>{{ 'tpl.foreignNote' | translate }}</p>
+          <div class="ask-row">
+            <button type="button" class="link-act" (click)="setMode('html')">
+              {{ 'tpl.keepHtml' | translate }}
+            </button>
+            <button type="button" class="link-act" (click)="dropHtml()">
+              {{ 'tpl.dropHtml' | translate }}
+            </button>
+          </div>
+        </div>
 
-              <span class="sec-move">
-                <button type="button" (click)="moveSection(i, -1)" [disabled]="i === 0"
-                        [attr.aria-label]="'tpl.moveUp' | translate">&#9650;</button>
-                <button type="button" (click)="moveSection(i, 1)"
-                        [disabled]="i === layout.sections.length - 1"
-                        [attr.aria-label]="'tpl.moveDown' | translate">&#9660;</button>
-              </span>
+        <ng-container *ngIf="htmlSource !== 'foreign'">
+
+          <!-- Khung to giay: so cot, cot phu, mau, chu. An o che do xep lai:
+               moi nut o day deu doi sinh lai HTML, ma sinh lai la mat CSS
+               rieng trong ban dan. -->
+          <div class="frame" *ngIf="htmlSource === 'builder'">
+
+            <div class="frame-row">
+              <span class="fld-label">{{ 'tpl.columns' | translate }}</span>
+              <div class="chips">
+                <button type="button" class="chip" [class.is-on]="layout.columns === 1"
+                        (click)="setColumnCount(1)">{{ 'tpl.col1' | translate }}</button>
+                <button type="button" class="chip" [class.is-on]="layout.columns === 2"
+                        (click)="setColumnCount(2)">{{ 'tpl.col2' | translate }}</button>
+              </div>
             </div>
 
-            <div class="sec-body" *ngIf="section.enabled">
+            <div class="frame-row" *ngIf="layout.columns === 2">
+              <span class="fld-label">{{ 'tpl.sideAt' | translate }}</span>
+              <div class="chips">
+                <button type="button" class="chip" [class.is-on]="layout.sidePosition === 'left'"
+                        (click)="setSidePosition('left')">{{ 'tpl.sideLeft' | translate }}</button>
+                <button type="button" class="chip" [class.is-on]="layout.sidePosition === 'right'"
+                        (click)="setSidePosition('right')">{{ 'tpl.sideRight' | translate }}</button>
+              </div>
+
+              <label class="slider">
+                <span class="fld-label">{{ 'tpl.sideWidth' | translate }}</span>
+                <input type="range" name="sideWidth" [min]="sideWidthMin" [max]="sideWidthMax"
+                       [(ngModel)]="layout.sideWidth" (ngModelChange)="regenerate()"/>
+                <span class="num">{{ layout.sideWidth }}%</span>
+              </label>
+
+              <label class="fld-check fld-check--thin">
+                <input type="checkbox" name="sideTint" [checked]="layout.sideTint"
+                       (change)="setSideTint(!layout.sideTint)"/>
+                <span>{{ 'tpl.sideTint' | translate }}</span>
+              </label>
+            </div>
+
+            <div class="frame-row">
+              <span class="fld-label">{{ 'tpl.accent' | translate }}</span>
+              <div class="swatches">
+                <button type="button" class="swatch" *ngFor="let color of accents"
+                        [class.is-on]="color === layout.accentColor"
+                        [style.backgroundColor]="color" [attr.aria-label]="color"
+                        (click)="setAccent(color)"></button>
+              </div>
+            </div>
+
+            <div class="frame-row">
+              <span class="fld-label">{{ 'tpl.font' | translate }}</span>
+              <div class="chips">
+                <button type="button" class="chip" *ngFor="let font of fonts"
+                        [class.is-on]="font.key === layout.fontKey"
+                        [style.fontFamily]="font.stack" (click)="setFont(font.key)">
+                  {{ font.label }}
+                </button>
+              </div>
+
+              <label class="slider">
+                <span class="fld-label">{{ 'tpl.fontSize' | translate }}</span>
+                <input type="range" name="fontSize" [min]="fontSizeMin" [max]="fontSizeMax"
+                       [(ngModel)]="layout.fontSize" (ngModelChange)="regenerate()"/>
+                <span class="num">{{ layout.fontSize }}px</span>
+              </label>
+            </div>
+
+            <div class="frame-row">
+              <span class="fld-label">{{ 'tpl.headingStyle' | translate }}</span>
+              <div class="chips">
+                <button type="button" class="chip" *ngFor="let style of headingStyles"
+                        [class.is-on]="style === layout.headingStyle"
+                        (click)="setHeadingStyle(style)">{{ 'tpl.hs.' + style | translate }}</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="fld-hint rule-note">{{ 'tpl.orderRule' | translate }}</p>
+
+          <!-- Bản đồ thu nhỏ của tờ CV: dải trên vắt ngang cả hai cột, cột phụ
+               đứng đúng bên của nó và rộng đúng tỉ lệ sẽ in ra. Bốn danh sách
+               nằm trong CÙNG MỘT nhóm nên kéo thẻ từ vùng nào sang vùng nào
+               cũng được, kể cả ra kho mục. -->
+          <div cdkDropListGroup>
+
+            <div class="sheet" [style.gridTemplateColumns]="sheetColumns">
+
+              <div class="zone" *ngFor="let zone of zones"
+                   [class.zone--side]="zone === 'side'" [class.zone--top]="zone === 'top'">
+                <p class="zone-name">{{ zoneLabel(zone) }}</p>
+
+                <div class="zone-list" cdkDropList [cdkDropListData]="listOf(zone)"
+                     (cdkDropListDropped)="onSectionDrop($event)">
+
+                  <article class="card" *ngFor="let section of listOf(zone); let i = index"
+                           [class.is-open]="openSection === section.code" cdkDrag>
+                    <div class="card-top">
+                      <!-- Tay nam: chi cho keo tu day, neu khong thi keo mot the
+                           truong ben trong cung nhac ca muc len. -->
+                      <button type="button" class="grip" cdkDragHandle
+                              [attr.data-handle]="'s-' + section.code"
+                              [title]="'tpl.gripHint' | translate"
+                              [attr.aria-label]="(('tpl.gripHint' | translate)) + ' — ' + sectionLabel(section.code)"
+                              (keydown)="onSectionKey($event, zone, i)">
+                        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                          <circle cx="6" cy="4" r="1.3"/><circle cx="10" cy="4" r="1.3"/>
+                          <circle cx="6" cy="8" r="1.3"/><circle cx="10" cy="8" r="1.3"/>
+                          <circle cx="6" cy="12" r="1.3"/><circle cx="10" cy="12" r="1.3"/>
+                        </svg>
+                      </button>
+
+                      <button type="button" class="card-name" (click)="toggleOpen(section)"
+                              [disabled]="htmlSource !== 'builder'"
+                              [attr.aria-expanded]="openSection === section.code">
+                        <b>{{ sectionLabel(section.code) }}</b>
+                        <small *ngIf="hasFieldPicker(section)">
+                          {{ 'tpl.fieldCount' | translate: {count: section.fields.length} }}
+                        </small>
+                      </button>
+
+                      <button type="button" class="card-x" (click)="toggleSection(section)"
+                              [title]="'tpl.hideSection' | translate"
+                              [attr.aria-label]="('tpl.hideSection' | translate) + ' — ' + sectionLabel(section.code)">
+                        &#10005;
+                      </button>
+                    </div>
+                  </article>
+
+                  <p class="zone-empty" *ngIf="!listOf(zone).length">{{ 'tpl.zoneEmpty' | translate }}</p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Chỉnh một mục: đặt dưới bản đồ chứ không mở ngay trong ô.
+                 Cột phụ chỉ rộng chừng 200px, nhét cả hàng thẻ trường vào đó
+                 là mỗi thẻ còn một chữ. -->
+            <div class="editor" *ngIf="openSectionObj as section">
+
+              <div class="editor-head">
+                <h3>{{ sectionLabel(section.code) }}</h3>
+                <button type="button" class="link-act" (click)="closeSection()">
+                  {{ 'tpl.doneEdit' | translate }}
+                </button>
+              </div>
 
               <div class="fld-row" *ngIf="section.code !== 'PERSONAL'">
                 <label class="fld-label">{{ 'tpl.heading' | translate }}</label>
@@ -201,29 +351,43 @@
                        [name]="'heading-' + section.code" (change)="regenerate()"/>
               </div>
 
-              <div *ngIf="hasFieldPicker(section)">
+              <!-- Nhom RIENG cho truong: cdkDropList lay nhom to tien gan
+                   nhat, nen the truong khong lot sang cac vung muc. -->
+              <div *ngIf="hasFieldPicker(section)" cdkDropListGroup>
                 <span class="fld-label">{{ 'tpl.fieldsShown' | translate }}</span>
 
-                <p class="fld-hint" *ngIf="!section.fields.length">
-                  {{ 'tpl.noFields' | translate }}
-                </p>
+                <div class="fchips" cdkDropList cdkDropListOrientation="horizontal"
+                     [cdkDropListData]="section.fields"
+                     (cdkDropListDropped)="onFieldDrop($event, section)">
+                  <span class="fchip" *ngFor="let field of section.fields; let fi = index"
+                        cdkDrag tabindex="0" [attr.data-handle]="'f-' + section.code + '-' + field"
+                        [title]="'tpl.dragField' | translate"
+                        (keydown)="onFieldKey($event, section, fi)">
+                    <i class="fchip-no num">{{ fi + 1 }}</i>
+                    {{ fieldLabel(field) }}
+                    <button type="button" class="fchip-x" (click)="removeField(section, fi)"
+                            [attr.aria-label]="('tpl.removeField' | translate) + ' ' + fieldLabel(field)">
+                      &#10005;
+                    </button>
+                  </span>
 
-                <div class="pick" *ngFor="let field of section.fields; let fi = index">
-                  <span class="pick-no num">{{ fi + 1 }}</span>
-                  <span class="pick-name">{{ fieldLabel(field) }}</span>
-                  <button type="button" (click)="moveField(section, fi, -1)" [disabled]="fi === 0"
-                          [attr.aria-label]="'tpl.moveUp' | translate">&#9650;</button>
-                  <button type="button" (click)="moveField(section, fi, 1)"
-                          [disabled]="fi === section.fields.length - 1"
-                          [attr.aria-label]="'tpl.moveDown' | translate">&#9660;</button>
-                  <button type="button" class="pick-x" (click)="removeField(section, fi)"
-                          [attr.aria-label]="'tpl.removeField' | translate">&#10005;</button>
+                  <p class="fld-hint" *ngIf="!section.fields.length">
+                    {{ 'tpl.noFields' | translate }}
+                  </p>
                 </div>
 
-                <div class="adds" *ngIf="restFields(section).length">
-                  <span class="fld-label">{{ 'tpl.addField' | translate }}</span>
-                  <button type="button" class="add" *ngFor="let field of restFields(section)"
-                          (click)="addField(section, field)">+ {{ fieldLabel(field) }}</button>
+                <span class="fld-label" *ngIf="poolOf(section).length">
+                  {{ 'tpl.addField' | translate }}
+                </span>
+
+                <div class="fchips fchips--pool" cdkDropList cdkDropListOrientation="horizontal"
+                     [cdkDropListData]="poolOf(section)"
+                     (cdkDropListDropped)="onFieldDrop($event, section)">
+                  <button type="button" class="fchip fchip--add"
+                          *ngFor="let field of poolOf(section)" cdkDrag
+                          (click)="addField(section, field)">
+                    + {{ fieldLabel(field) }}
+                  </button>
                 </div>
               </div>
 
@@ -241,11 +405,52 @@
                 </label>
               </div>
             </div>
+
+            <!-- Kho mục nằm NGOÀI tờ giấy: những mục này không in ra, để lẫn
+                 vào bản đồ là chỉ sai chỗ chúng sẽ hiện. -->
+            <div class="tray">
+              <p class="zone-name">{{ 'tpl.zone.off' | translate }}</p>
+
+              <div class="zone-list tray-list" cdkDropList [cdkDropListData]="lists.off"
+                   [cdkDropListSortingDisabled]="true"
+                   (cdkDropListDropped)="onSectionDrop($event)">
+
+                <article class="card card--off" *ngFor="let section of lists.off; let i = index" cdkDrag>
+                  <div class="card-top">
+                    <button type="button" class="grip" cdkDragHandle
+                            [attr.data-handle]="'s-' + section.code"
+                            [title]="'tpl.gripHint' | translate"
+                            [attr.aria-label]="(('tpl.gripHint' | translate)) + ' — ' + sectionLabel(section.code)"
+                            (keydown)="onSectionKey($event, 'off', i)">
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <circle cx="6" cy="4" r="1.3"/><circle cx="10" cy="4" r="1.3"/>
+                        <circle cx="6" cy="8" r="1.3"/><circle cx="10" cy="8" r="1.3"/>
+                        <circle cx="6" cy="12" r="1.3"/><circle cx="10" cy="12" r="1.3"/>
+                      </svg>
+                    </button>
+
+                    <span class="card-name card-name--flat">
+                      <b>{{ sectionLabel(section.code) }}</b>
+                    </span>
+
+                    <button type="button" class="card-add" (click)="toggleSection(section)"
+                            [title]="'tpl.showSection' | translate"
+                            [attr.aria-label]="('tpl.showSection' | translate) + ' — ' + sectionLabel(section.code)">
+                      +
+                    </button>
+                  </div>
+                </article>
+
+                <p class="zone-empty" *ngIf="!lists.off.length">{{ 'tpl.offEmpty' | translate }}</p>
+              </div>
+
+              <p class="fld-hint">{{ 'tpl.offNote' | translate }}</p>
+            </div>
           </div>
-        </div>
+        </ng-container>
       </div>
 
-      <!-- Go HTML -->
+      <!-- ===== Go HTML ===== -->
       <div *ngIf="mode === 'html'">
         <p class="fld-hint rule-note">{{ 'tpl.htmlNote' | translate }}</p>
 

@@ -13,7 +13,11 @@
     </div>
 
     <p class="head-sub" *ngIf="post">
-      <span *ngIf="post.company">{{ post.company.name }}</span>
+      <span class="co-line" *ngIf="post.company">
+        <!-- appAuthSrc tu an thang <img> khi tai hong, nen khong co logo thi
+             dong nay y nhu truoc, khong chua mot khoang trong nao. -->
+        <img class="co-mark" *ngIf="post.company.logoUrl"
+             [appAuthSrc]="post.company.logoUrl" alt=""/>{{ post.company.name }}</span>
       <ng-container *ngIf="post.company">
         <span class="sep">&middot;</span>
       </ng-container>

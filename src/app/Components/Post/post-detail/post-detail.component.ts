@@ -20,6 +20,7 @@ import {
   allowedActions,
   moderationTone
 } from '../../../Models/post';
+import {AuthImageDirective} from '../../../Directives/authImage.directive';
 import {ResponseBackend, readPagedItems} from '../../../Models/response';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
@@ -31,7 +32,7 @@ type Action = 'hide' | 'restore';
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })

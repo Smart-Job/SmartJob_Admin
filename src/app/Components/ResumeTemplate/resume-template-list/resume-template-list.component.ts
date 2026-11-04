@@ -3,15 +3,19 @@
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
+import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {
+  createSampleResume,
+  ResumeTemplateDetail,
   ResumeTemplateSummary,
   TEMPLATE_PAGE_SIZE
 } from '../../../Models/resumeTemplate';
 import {AuthImageDirective} from '../../../Directives/authImage.directive';
+import {renderTemplate} from '../../../Services/cvTemplateRenderer';
 import {ResumeTemplateService} from '../../../Services/resumeTemplateService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
@@ -19,6 +23,9 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 
 /** Giá trị của bộ lọc trạng thái. Chuỗi vì nó đi thẳng vào chip. */
 type ActiveFilter = '' | 'true' | 'false';
+
+/** Trạng thái bản xem trước của từng tờ. */
+type ShotState = 'loading' | 'ready' | 'none';
 
 @Component({
   selector: 'app-resume-template-list',
@@ -45,10 +52,31 @@ export class ResumeTemplateListComponent implements OnInit {
   /** Id đang gọi PATCH active. Set chứ không phải một cờ: hai ô bật cùng lúc được. */
   private busy = new Set<number>();
 
+  /**
+   * Bản xem trước dựng từ templateHtml, tra theo id của mẫu.
+   *
+   * Lệnh tìm kiếm KHÔNG trả templateHtml — nó trả ResumeTemplateSummaryResponse,
+   * chỉ có thumbnailUrl. Mà hiện tại không mẫu nào có ảnh: cả mười bốn mẫu đều
+   * có thumbnailFileId null. Nên nếu chỉ biết hiện ảnh thì cả lưới là ô giữ
+   * chỗ trống. Phải lấy chi tiết từng mẫu rồi tự dựng hình.
+   */
+  shots: {[id: number]: SafeHtml} = {};
+  shotState: {[id: number]: ShotState} = {};
+
+  /**
+   * Đánh số lần tải. Bấm trang hoặc tìm liên tục thì lệnh lấy chi tiết của lần
+   * trước vẫn đang bay; thiếu dấu này là hình của trang cũ rơi vào trang mới.
+   */
+  private shotToken: number = 0;
+
+  /** Dữ liệu giả để đổ vào mẫu, dùng chung một bản cho cả lưới. */
+  private readonly sample: any = createSampleResume();
+
   tokenService: TokenService = new TokenService();
 
   constructor(private http: HttpClient,
               private router: Router,
+              private sanitizer: DomSanitizer,
               private translate: TranslateService,
               private toast: ToastService) {
   }
@@ -95,6 +123,52 @@ export class ResumeTemplateListComponent implements OnInit {
     this.totalPages = paged.totalPages ?? 0;
     this.totalItems = paged.totalItems ?? 0;
     this.page = paged.page ?? 0;
+    this.loadShots();
+  }
+
+  /**
+   * Lấy chi tiết từng mẫu để có templateHtml rồi dựng hình. Bắn song song và
+   * điền vào khi về, nên lưới hiện ngay chứ không chờ đủ cả trang.
+   *
+   * Mẫu nào đã có ảnh thumbnail thì bỏ qua — ảnh rẻ hơn một lượt gọi, và đó
+   * mới là đường mà backend định đi về sau.
+   */
+  private loadShots(): void {
+    const token = ++this.shotToken;
+    this.shots = {};
+    this.shotState = {};
+
+    for (const item of this.items) {
+      if (item.thumbnailUrl) {
+        continue;
+      }
+      this.shotState[item.id] = 'loading';
+      this.resumeTemplateService.getById(item.id).subscribe({
+        next: (response: ResponseBackend) => {
+          if (token !== this.shotToken) {
+            return;
+          }
+          const html = (response.data as ResumeTemplateDetail | undefined)?.templateHtml;
+          if (!response.success || !html) {
+            this.shotState[item.id] = 'none';
+            return;
+          }
+          // Bộ dựng tự lọc thẻ và thuộc tính nguy hiểm rồi, nên chỗ này chỉ
+          // còn việc nói với Angular là chuỗi đã sạch. Iframe vẫn có sandbox:
+          // CSS trong <style> của mẫu không được rò ra trang quản trị.
+          const result = renderTemplate(html, this.sample, {
+            presentLabel: this.translate.instant('tpl.present')
+          });
+          this.shots[item.id] = this.sanitizer.bypassSecurityTrustHtml(result.html);
+          this.shotState[item.id] = 'ready';
+        },
+        error: () => {
+          if (token === this.shotToken) {
+            this.shotState[item.id] = 'none';
+          }
+        }
+      });
+    }
   }
 
   private fail(message?: string, httpError?: HttpErrorResponse): void {

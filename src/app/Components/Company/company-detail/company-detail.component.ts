@@ -22,13 +22,14 @@ import {CompanyService} from '../../../Services/companyService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
+import {AuthImageDirective} from '../../../Directives/authImage.directive';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 @Component({
   selector: 'app-company-detail',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent,
-    DocViewComponent],
+    DocViewComponent, AuthImageDirective],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.scss'
 })
@@ -280,6 +281,22 @@ export class CompanyDetailComponent implements OnInit {
    * Tiêu đề trang. `name` có thể null khi doanh nghiệp chưa điền hồ sơ, nên
    * lùi dần sang tên giao dịch rồi email chủ tài khoản.
    */
+  /**
+   * Hai chữ cái đầu của tên doanh nghiệp, hiện phía sau ô logo. appAuthSrc tự
+   * ẩn thẻ <img> khi tải hỏng, nên thứ nằm sau nó mới là thứ người ta thấy —
+   * và hai chữ cái thì trông như một quyết định, còn ô ảnh vỡ thì trông như
+   * lỗi của ứng dụng.
+   */
+  get initials(): string {
+    const parts = this.heading.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) {
+      return '?';
+    }
+    const first = parts[0].charAt(0);
+    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+    return (first + last).toUpperCase();
+  }
+
   get heading(): string {
     const company = this.company;
     if (!company) {

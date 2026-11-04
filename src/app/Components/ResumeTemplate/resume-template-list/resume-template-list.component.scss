@@ -1,6 +1,7 @@
 // Riêng của màn danh sách template: thanh lọc và lưới tờ giấy.
 // Khung trang, chip, nút, chấm trạng thái, dải số trang nằm ở styles/_work.scss.
 
+@use 'sass:math';
 @use '../../../../styles/tokens' as *;
 
 // Khổ A4 ở 96dpi là 794×1123, tỉ lệ 1:1.414. Ô rộng 208px nên tờ giấy cao
@@ -59,6 +60,19 @@ $paper-h: 294px;
     height: 100%;
     object-fit: cover;
     object-position: top center;
+  }
+
+  // Mẫu được dựng ở khổ A4 thật (794x1123 ở 96dpi) rồi co lại cho vừa tờ giấy
+  // tí hon. Co bằng transform chứ không đặt iframe nhỏ lại: đặt nhỏ lại là
+  // trang bên trong chảy lại theo bề rộng mới và không còn giống khổ A4 nữa.
+  iframe {
+    display: block;
+    width: 794px;
+    height: 1123px;
+    border: 0;
+    transform: scale(#{math.div($paper-w, 794px)});
+    transform-origin: top left;
+    pointer-events: none;
   }
 
   &:hover {

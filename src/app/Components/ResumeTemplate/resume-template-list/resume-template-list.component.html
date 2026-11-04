@@ -69,7 +69,18 @@
             <img *ngIf="item.thumbnailUrl" [appAuthSrc]="item.thumbnailUrl"
                  [alt]="item.name"/>
 
-            <span class="sheet-blank" *ngIf="!item.thumbnailUrl">
+            <!-- Khong co anh thi tu dung hinh tu templateHtml. Dung iframe chu
+                 khong nhung thang vao trang: moi mau mang <style> rieng, nhung
+                 thang vao la CSS cua no ro ra lam hong giao dien quan tri. -->
+            <iframe *ngIf="!item.thumbnailUrl && shotState[item.id] === 'ready'"
+                    [srcdoc]="shots[item.id]" sandbox="" loading="lazy"
+                    tabindex="-1" aria-hidden="true" [attr.inert]="true" title=""></iframe>
+
+            <!-- Dang lay thi de to giay trang, chua noi gi: noi "chua co anh"
+                 ngay luc dang tai la noi mot dieu chua biet dung hay sai. -->
+            <span class="sheet-blank"
+                  *ngIf="!item.thumbnailUrl && shotState[item.id] !== 'ready'
+                         && shotState[item.id] !== 'loading'">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 4h7l4 4v12H7z"/>

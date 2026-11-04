@@ -189,6 +189,32 @@
       <p>{{ company.employeeBenefits }}</p>
     </div>
 
+    <!-- ---------- Hinh anh ----------
+         Logo va anh gioi thieu cua doanh nghiep. Backend tra san `logoUrl` va
+         `imageUrls` tu lau roi nhung man nay chua bao gio hien chung ra, nen
+         nguoi xet duyet khong thay duoc ho so nhin nhu the nao.
+
+         appAuthSrc chu khong phai src: directive tai bang HttpClient (co gan
+         token) roi gan blob URL, va TU AN THE <img> khi tai hong — nen o giu
+         cho phia sau no se lo ra thay vi mot o anh vo. -->
+    <ng-container *ngIf="company.logoUrl || company.imageUrls?.length">
+      <h2 class="sub-head">{{ 'co.mediaTitle' | translate }}</h2>
+
+      <div class="media-row">
+        <span class="media-logo" *ngIf="company.logoUrl">
+          <img [appAuthSrc]="company.logoUrl" [alt]="heading"/>
+          <i aria-hidden="true">{{ initials }}</i>
+        </span>
+
+        <!-- Mo anh day du o tab moi: nguoi xet duyet can nhin ro, ma o day
+             anh bi thu con 92px. -->
+        <a class="media-shot" *ngFor="let url of company.imageUrls"
+           [href]="url" target="_blank" rel="noopener">
+          <img [appAuthSrc]="url" alt=""/>
+        </a>
+      </div>
+    </ng-container>
+
     <!-- ---------- Lich su xac minh ---------- -->
 
     <h2 class="sub-head hist-head">{{ 'co.historyTitle' | translate }}</h2>

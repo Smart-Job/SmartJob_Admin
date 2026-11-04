@@ -139,3 +139,77 @@
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* ---------- Hình ảnh doanh nghiệp ---------- */
+
+.media-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+// Ô logo có hai lớp: ảnh phủ kín, và hai chữ cái nằm dưới. appAuthSrc ẩn thẻ
+// <img> khi tải hỏng, nên lúc đó lớp dưới lộ ra — không cần một dòng mã nào ở
+// component để xử lý chuyện ảnh chết.
+.media-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 12px;
+
+  // Chữ cái thay ảnh dùng màu nhạt như mọi ô giữ chỗ khác của trang quản trị
+  // (xem .sheet-blank), không dùng màu thương hiệu: thiếu logo là một khoảng
+  // trống bình thường, không phải một việc cần chú ý.
+  i {
+    font-size: 26px;
+    font-style: normal;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: #fff;
+  }
+}
+
+// Ảnh giới thiệu thì cắt theo khung (cover) chứ không thu vừa như logo: đây là
+// ảnh chụp, mép bị cắt một chút không sao; còn logo bị cắt là mất chữ.
+.media-shot {
+  flex: none;
+  display: block;
+  width: 136px;
+  height: 92px;
+  overflow: hidden;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &:hover {
+    border-color: $line-soft;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}

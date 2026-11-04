@@ -296,22 +296,37 @@
 
   /* ---------- Hàng danh sách ---------- */
 
+  // Dải nào cũng tự có viền khép kín nên không cần một vạch kẻ nào giữa chúng;
+  // thứ ngăn chúng ra là khoảng trống.
   .rows {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
     list-style: none;
   }
 
-  // Không nền, không viền bao, không bo góc — chỉ một đường kẻ dưới. Lề âm 12px
-  // để kẻ ngang và vệt rê chuột tràn rộng hơn chữ, còn chữ vẫn thẳng mép với màn
-  // chi tiết.
+  // Mỗi hàng là một DẢI BO GÓC rời, không phải một vạch kẻ trong một khối liền.
+  // Vẫn là dạng hàng — tràn hết bề ngang, mật độ không đổi — nhưng đường kẻ
+  // $rule giờ khép lại quanh hàng thay vì chỉ nằm dưới nó, và khoảng trống giữa
+  // các dải làm việc tách bạch mà một vạch 1px không làm nổi.
+  //
+  // KHÔNG tô nền lúc nằm yên, để vệt rê chuột còn nói được điều gì. Không đổ
+  // bóng: hàng danh sách không phải một tờ giấy.
+  //
+  // Lề âm 12px để dải tràn rộng hơn chữ, còn chữ vẫn thẳng mép với màn chi tiết.
   .row {
     position: relative;
     padding: 15px 12px;
     margin: 0 -12px;
-    border-bottom: 1px solid $rule;
-    transition: background-color .16s;
+    border: 1px solid $rule;
+    border-radius: 10px;
+    transition: background-color .16s, border-color .16s;
 
     &:hover {
       background-color: $brand-tint;
+      // $faint dam hon $rule mot buoc. Dung $line-soft la vien NHAT di khi re
+      // chuot — phan hoi di nguoc huong voi y nghia cua no.
+      border-color: $faint;
     }
   }
 
@@ -354,6 +369,9 @@
     position: absolute;
     inset: 0;
     z-index: 1;
+    // Bo đúng bằng dải hàng, nếu không vòng focus vẽ ra một góc vuông chạy ra
+    // ngoài góc đã bo của hàng.
+    border-radius: inherit;
 
     &:focus-visible {
       outline: 2px solid $brand;

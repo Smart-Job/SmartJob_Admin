@@ -20,6 +20,24 @@
         ],
         "createdAt": "2026-10-29T03:07:02.357Z",
         "reason": "img nam sau *ngIf=\"preview\" nen src luon la blob URL da tao xong; may quet tinh khong doc duoc dieu kien Angular"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/Components/Company/company-detail/company-detail.component.html"
+        ],
+        "createdAt": "2026-11-01T09:12:22.327Z",
+        "reason": "Duong tinh gia: the <img> logo doanh nghiep dung directive [appAuthSrc], directive do tai anh bang HttpClient roi tu gan src (blob URL) va tu an the khi tai hong. Trinh quet HTML tinh khong doc duoc dieu do."
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/Components/Post/post-detail/post-detail.component.html"
+        ],
+        "createdAt": "2026-11-01T09:12:22.595Z",
+        "reason": "Duong tinh gia: the <img> logo doanh nghiep dung directive [appAuthSrc], directive do tai anh bang HttpClient roi tu gan src (blob URL) va tu an the khi tai hong. Trinh quet HTML tinh khong doc duoc dieu do."
       }
     ]
   }

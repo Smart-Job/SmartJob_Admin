@@ -7,14 +7,18 @@
 // nhưng iframe bên trong vẫn là 794px thật nên bố cục đúng y bản in.
 $page-w: 794px;
 $page-h: 1123px;
-$zoom: .46;
 
-/* ---------- Hai cột ---------- */
+/* ---------- Hai khung ---------- */
 
+// Tỉ lệ thu nhỏ tờ giấy là biến chứ không phải hằng: nó quyết định cả bề rộng
+// cột phải lẫn cỡ iframe, và phải đổi được theo cửa sổ. Hai khung chia xấp xỉ
+// bằng nhau — soát một mẫu CV là việc nhìn tờ giấy, không phải nhìn biểu mẫu.
 .tpl-cols {
+  --zoom: .62;
+
   display: grid;
-  gap: 34px;
-  grid-template-columns: minmax(0, 1fr) ($page-w * $zoom);
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) calc(#{$page-w} * var(--zoom));
   align-items: start;
   padding-top: 8px;
 }
@@ -111,17 +115,63 @@ $zoom: .46;
   }
 }
 
-/* ---------- Màu nhấn ---------- */
+/* ---------- Khung tờ giấy ---------- */
 
-.accent {
+// Mọi lựa chọn về hình dáng chung của mẫu gom vào một khối: số cột, cột phụ,
+// màu, chữ. Chúng tác động lên CẢ tờ CV, nên chúng phải nằm trên các vùng kéo
+// thả chứ không lẫn vào từng mục.
+.frame {
+  padding: 4px 0 2px;
+  margin-bottom: 18px;
+  border-top: 1px solid $line-soft;
+  border-bottom: 1px solid $line-soft;
+}
+
+.frame-row {
   display: flex;
-  gap: 8px;
+  gap: 10px 20px;
   align-items: center;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+
+  & + .frame-row {
+    border-top: 1px solid $line-soft;
+  }
+
+  // Nhãn đứng cùng dòng với lựa chọn, nên bỏ khoảng đệm dưới của nhãn chung.
+  > .fld-label {
+    flex: none;
+    min-width: 92px;
+    margin-bottom: 0;
+  }
+}
+
+.slider {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
 
   .fld-label {
     margin-bottom: 0;
   }
+
+  input {
+    width: 104px;
+    accent-color: $brand;
+  }
+
+  .num {
+    min-width: 38px;
+    font-size: 12px;
+    color: $muted;
+  }
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .swatch {
@@ -147,119 +197,356 @@ $zoom: .46;
   border-radius: 10px;
 }
 
-/* ---------- Danh sách mục ---------- */
+/* ---------- Bản đồ tờ giấy ---------- */
 
-// Không hộp: mỗi mục ngăn nhau bằng một đường kẻ.
-.sec {
-  border-bottom: 1px solid $rule;
+// Bản đồ thu nhỏ của tờ CV, không phải một hàng ô bằng nhau: dải trên vắt
+// ngang, cột phụ đứng đúng bên và rộng đúng tỉ lệ sẽ in (số cột do
+// grid-template-columns gắn từ TS). Nhìn một cái là biết tờ CV ra sao, khỏi
+// phải đọc tên vùng rồi tự hình dung.
+//
+// Nền trắng và viền mảnh để ra dáng tờ giấy, nhưng KHÔNG đổ bóng: khung xem
+// trước bên phải là vật thể duy nhất được đổ bóng trên màn này.
+.sheet {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 14px;
 }
 
-.sec-head {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 0;
+.zone {
+  min-width: 0;
 }
 
-.sec.is-off .sec-head b {
+// Dải trên vắt ngang cả hai cột, y như lúc in.
+.zone--top {
+  grid-column: 1 / -1;
+}
+
+.zone-name {
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
   color: $muted;
 }
 
-.sec-check {
+// Vùng phải có chiều cao tối thiểu kể cả khi rỗng, nếu không thì không còn chỗ
+// nào để thả thẻ đầu tiên vào.
+.zone-list {
   display: flex;
-  gap: 10px;
-  align-items: center;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 82px;
+  padding: 8px;
+  background-color: $field;
+  border: 1px dashed $rule;
+  border-radius: 12px;
+}
 
-  input {
+// Vùng đang được rê thẻ tới: viền đổi màu thương hiệu để biết cú thả sẽ rơi vào
+// đâu. cdk-drop-list-receiving do CDK tự gắn.
+.zone-list.cdk-drop-list-receiving,
+.zone-list.cdk-drop-list-dragging {
+  background-color: $brand-tint;
+  border-color: $brand;
+}
+
+.zone--side .zone-list {
+  background-color: $line-soft;
+}
+
+// Kho mục nằm ngoài tờ giấy. Viền đứt và nền trong suốt để nó không bị đọc
+// nhầm thành một phần của bản đồ.
+.tray {
+  margin-top: 14px;
+  padding: 12px 14px 10px;
+  border: 1px dashed $rule;
+  border-radius: 14px;
+}
+
+// Xếp ô theo lưới ngang cho đỡ dài: kho có thể chứa cả chục mục.
+.tray-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+  min-height: 46px;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+}
+
+// Lưới không sắp xếp lại khi rê (cdkDropListSortingDisabled), nên vùng nhận chỉ
+// còn đổi nền — không có viền để đổi màu.
+.tray-list.cdk-drop-list-receiving {
+  background-color: $brand-tint;
+}
+
+.tray-list .zone-empty {
+  grid-column: 1 / -1;
+  padding: 4px 2px;
+}
+
+.zone-empty {
+  padding: 10px 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: $faint;
+}
+
+/* ---------- Thẻ mục ---------- */
+
+.card {
+  background-color: $paper;
+  border: 1px solid $rule;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(29, 32, 39, .05);
+}
+
+.card--off {
+  background-color: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.card-top {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 5px 6px 5px 2px;
+}
+
+// Tay nắm: chỗ duy nhất kéo được. Để kéo cả thẻ từ bất cứ đâu thì mỗi lần bấm
+// vào ô nhập tiêu đề bên trong cũng thành một cú kéo.
+.grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  color: $faint;
+  cursor: grab;
+  background-color: transparent;
+  border: 0;
+  border-radius: 7px;
+
+  svg {
     width: 15px;
     height: 15px;
-    accent-color: $brand;
   }
+
+  &:hover {
+    color: $ink-soft;
+    background-color: $line-soft;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.card-name {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 3px 2px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+
+  // Cột phụ trên bản đồ chỉ rộng chừng 160px, nên tên dài phải cắt bớt chứ
+  // không được đẩy toang ô.
+  b {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: 11px;
+    color: $muted;
+  }
+}
+
+.card-name--flat {
+  cursor: default;
 
   b {
-    font-size: 13.5px;
-    font-weight: 600;
+    color: $muted;
   }
 }
 
-.sec-move,
-.pick {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.sec-move button,
-.pick button {
+.card-x,
+.card-add {
   flex: none;
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  font-size: 9px;
+  font: inherit;
+  font-size: 12px;
   line-height: 1;
   color: $muted;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid $rule;
+  border: 1px solid transparent;
   border-radius: 7px;
   transition: color .16s, border-color .16s;
 
-  &:hover:not(:disabled) {
-    color: $brand-deep;
-    border-color: $muted;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: .4;
+  &:hover {
+    border-color: $rule;
   }
 }
 
-.pick-x:hover:not(:disabled) {
+.card-x:hover {
   color: $danger;
 }
 
-.sec-body {
-  padding: 0 0 16px;
+.card-add {
+  font-size: 15px;
+
+  &:hover {
+    color: $brand-deep;
+  }
 }
 
-.pick {
-  margin-top: 7px;
+// Bảng chỉnh mục, nằm dưới bản đồ. Viền đậm màu thương hiệu để nối nó với ô
+// đang mở ở trên — hai thứ cách nhau cả một khoảng, không có gì khác chỉ ra
+// chúng là một.
+.editor {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  background-color: $paper;
+  border: 1px solid $rule;
+  border-left: 3px solid $brand;
+  border-radius: 12px;
 }
 
-// Số thứ tự: thứ tự chính là thứ tự in ra CV nên phải thấy được.
-.pick-no {
-  flex: none;
-  width: 18px;
-  font-size: 11.5px;
-  text-align: center;
-  color: $faint;
+.editor-head {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+  }
 }
 
-.pick-name {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 0;
-  font-size: 13px;
+.card.is-open {
+  border-color: $brand;
+  box-shadow: 0 0 0 1px $brand;
 }
 
-.adds {
-  margin-top: 13px;
+/* ---------- Thẻ trường ---------- */
+
+// Hai hàng thẻ: hàng trên là trường đang in ra (theo thứ tự), hàng dưới là
+// trường còn lại. Kéo giữa hai hàng là thêm hoặc bỏ, nên "chọn trường" và "xếp
+// thứ tự trường" cũng là một động tác.
+.fchips {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 38px;
+  padding: 6px;
+  margin: 4px 0 12px;
+  background-color: $field;
+  border: 1px dashed $rule;
+  border-radius: 10px;
+
+  &.cdk-drop-list-receiving,
+  &.cdk-drop-list-dragging {
+    border-color: $brand;
+  }
+
+  .fld-hint {
+    margin: 0 4px;
+  }
 }
 
-.add {
-  margin: 7px 6px 0 0;
-  padding: 5px 11px;
+.fchips--pool {
+  background-color: transparent;
+}
+
+.fchip {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 4px 6px 4px 4px;
   font: inherit;
   font-size: 12.5px;
   color: $ink-soft;
+  cursor: grab;
+  background-color: $paper;
+  border: 1px solid $rule;
+  border-radius: 999px;
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// Số thứ tự: thứ tự chính là thứ tự in ra CV nên phải thấy được. Trường đầu in
+// đậm, trường thứ hai có thể nhảy sang bên phải cùng dòng.
+.fchip-no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  font-size: 10.5px;
+  font-style: normal;
+  color: $muted;
+  background-color: $line-soft;
+  border-radius: 999px;
+}
+
+.fchip-x {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: $faint;
   cursor: pointer;
   background-color: transparent;
-  border: 1px dashed $rule;
+  border: 0;
   border-radius: 999px;
-  transition: color .16s, background-color .16s, border-color .16s;
+
+  &:hover {
+    color: $danger;
+    background-color: $danger-bg;
+  }
+}
+
+.fchip--add {
+  border-style: dashed;
+  background-color: transparent;
 
   &:hover {
     color: $brand-deep;
@@ -272,7 +559,7 @@ $zoom: .46;
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
-  padding-top: 6px;
+  padding-top: 2px;
 }
 
 /* ---------- Gõ HTML ---------- */
@@ -370,8 +657,8 @@ $zoom: .46;
 
 // Tờ giấy — vật thể duy nhất được đổ bóng.
 .paper-box {
-  width: $page-w * $zoom;
-  height: $page-h * $zoom;
+  width: calc(#{$page-w} * var(--zoom));
+  height: calc(#{$page-h} * var(--zoom));
   overflow: hidden;
   background-color: #fff;
   border: 1px solid $line;
@@ -384,14 +671,39 @@ $zoom: .46;
   width: $page-w;
   height: $page-h;
   border: 0;
-  transform: scale($zoom);
+  transform: scale(var(--zoom));
   transform-origin: top left;
+}
+
+/* ---------- Cửa sổ rộng hẹp khác nhau ---------- */
+
+// Màn rộng: nới cột làm việc quá mức 1120px chung và phóng tờ giấy to thêm.
+// Mức ấy là bề ngang một cột chữ còn dễ đọc; màn này là hai khung cạnh nhau
+// nên nó không áp dụng.
+@media (min-width: 1560px) {
+  .work-body.tpl-cols {
+    --zoom: .74;
+
+    max-width: 1240px;
+  }
+}
+
+// Cửa sổ thấp: khung xem trước dính (sticky) nên tờ giấy cao hơn cửa sổ là
+// phần dưới không cuộn tới được. Thu lại cho vừa.
+@media (max-height: 800px) {
+  .work-body.tpl-cols {
+    --zoom: .5;
+  }
 }
 
 /* ---------- Màn hẹp ---------- */
 
 @media (max-width: 1180px) {
-  .tpl-cols {
+  // Xếp chồng: tờ giấy xuống dưới biểu mẫu. Hết dính nên không còn bị chiều cao
+  // cửa sổ chặn, phóng to hết bề ngang cột cho dễ soát.
+  .work-body.tpl-cols {
+    --zoom: .78;
+
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -401,7 +713,18 @@ $zoom: .46;
 }
 
 @media (max-width: 760px) {
+  // Tờ giấy phải lọt trong bề ngang màn, nếu không cả trang cuộn ngang.
+  .work-body.tpl-cols {
+    --zoom: .44;
+  }
+
   .fld-two {
     grid-template-columns: 1fr;
+  }
+
+  // Dưới mức này hai cột của bản đồ hẹp hơn một thẻ mục, nên xếp chồng. Tờ CV
+  // in ra vẫn hai cột — chỗ này chỉ là màn hình.
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
