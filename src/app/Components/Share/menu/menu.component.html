@@ -66,7 +66,7 @@
     <div class="side-foot">
       <app-language-switcher></app-language-switcher>
 
-      <a *ngIf="!isLoggedIn()" href="/login" class="side-login">
+      <a *ngIf="!loggedIn" href="/login" class="side-login">
         <!-- Phải có icon: thu gọn cột là nhãn bị ẩn, không có icon thì nút
              thành một viên thuốc rỗng. -->
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -77,7 +77,7 @@
         <span class="action-label">{{ 'menu.login' | translate }}</span>
       </a>
 
-      <button *ngIf="isLoggedIn()" type="button" class="side-logout" [disabled]="loggingOut"
+      <button *ngIf="loggedIn" type="button" class="side-logout" [disabled]="loggingOut"
               (click)="onLogOut()">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
