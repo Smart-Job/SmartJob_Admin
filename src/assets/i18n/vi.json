@@ -210,6 +210,7 @@
     "ADDITIONAL_INFO": "Thông tin thêm"
   },
   "tplField": {
+    "avatarUrl": "Ảnh đại diện",
     "fullName": "Họ tên",
     "headline": "Chức danh",
     "email": "Email",

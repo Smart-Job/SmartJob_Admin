@@ -120,6 +120,16 @@ export const PROFILE_FIELDS: string[] = [
   'genderText', 'locationText', 'addressDetail', 'summary'
 ];
 
+/**
+ * Ảnh đại diện trong mục cá nhân.
+ *
+ * Tách khỏi PROFILE_FIELDS vì nó KHÔNG phải một dòng chữ: bộ sinh phải đổ nó
+ * thành thẻ <img>, không phải <li>. Dấu trong mẫu là `avatarUrl` chứ không
+ * phải `profile.avatarFileId` — ứng viên lưu mã tệp, còn địa chỉ ảnh do
+ * backend dựng và truyền thẳng cho bộ kết xuất.
+ */
+export const AVATAR_FIELD = 'avatarUrl';
+
 /** Nguồn cho data-repeat, kèm các trường dùng được bên trong nó. */
 export interface RepeatSource {
   expression: string;

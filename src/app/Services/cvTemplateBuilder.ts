@@ -16,7 +16,7 @@ import {
   normalizeLayout,
   sectionsOfZone
 } from '../Models/cvLayout';
-import {SECTION_CODES, SECTION_ITEM_PREFIX} from '../Models/resumeTemplate';
+import {AVATAR_FIELD, SECTION_CODES, SECTION_ITEM_PREFIX} from '../Models/resumeTemplate';
 
 const CONFIG_PREFIX = 'cv-builder:';
 
@@ -149,6 +149,8 @@ function styleBlock(layout: CvLayout, twoCols: boolean): string {
   return `  <style>
     .cv-page { padding: 46px 52px; font-family: ${family};
                font-size: ${base}px; line-height: 1.55; color: #1A1F16; }
+    .cv-page .avatar { float: right; width: 96px; height: 120px; margin: 0 0 10px 16px;
+                       object-fit: cover; border-radius: 4px; }
     .cv-page h1 { margin: 0 0 3px; font-size: ${base + 12}px; letter-spacing: -.02em; }
     .cv-page .headline { margin: 0 0 10px; font-size: ${base + 1}px; color: ${accent}; }
     .cv-page .contact { margin: 0; padding: 0; list-style: none;
@@ -182,6 +184,13 @@ function fieldLine(field: string, indent: string): string {
 function personalSection(section: CvLayoutSection, indent: string): string {
   const lines = [`${indent}<header data-section-code="PERSONAL">`];
 
+  // Ảnh là thẻ <img>, không phải một dòng chữ như các trường khác. Bộ kết xuất
+  // đặt src cho nó, và GỠ hẳn thẻ khi CV chưa có ảnh — nên mẫu không bao giờ
+  // in ra một ô ảnh vỡ.
+  if (section.fields.includes(AVATAR_FIELD)) {
+    lines.push(`${indent}  <img class="avatar" data-field="${AVATAR_FIELD}" alt=""/>`);
+  }
+
   if (section.fields.includes('fullName')) {
     lines.push(`${indent}  <h1 data-field="profile.fullName"></h1>`);
   }
@@ -190,7 +199,8 @@ function personalSection(section: CvLayoutSection, indent: string): string {
   }
 
   // Mọi trường còn lại thành một dòng liên hệ, ngăn nhau bằng dấu giữa.
-  const contact = section.fields.filter(field => field !== 'fullName' && field !== 'headline');
+  const contact = section.fields.filter(
+    field => field !== 'fullName' && field !== 'headline' && field !== AVATAR_FIELD);
   if (contact.length) {
     lines.push(`${indent}  <ul class="contact">`);
     contact.forEach(field => lines.push(`${indent}    <li data-field="profile.${field}"></li>`));

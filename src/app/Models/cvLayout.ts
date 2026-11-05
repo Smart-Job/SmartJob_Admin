@@ -11,6 +11,7 @@
 // sau đều phải có giá trị mặc định, và normalizeLayout là nơi bù chúng vào.
 
 import {
+  AVATAR_FIELD,
   PROFILE_FIELDS,
   SECTION_CODES,
   SECTION_ITEM_FIELDS,
@@ -126,7 +127,9 @@ const SIDE_STARTERS: string[] = [
  */
 export function fieldsOfSection(code: string): string[] {
   if (code === 'PERSONAL') {
-    return PROFILE_FIELDS.filter(field => field !== 'summary');
+    // Ảnh đứng đầu: trong mẫu nó nằm trên cùng, và danh sách trường nên đọc
+    // theo đúng thứ tự in ra.
+    return [AVATAR_FIELD, ...PROFILE_FIELDS.filter(field => field !== 'summary')];
   }
   if (code === 'SUMMARY') {
     return ['summary'];
