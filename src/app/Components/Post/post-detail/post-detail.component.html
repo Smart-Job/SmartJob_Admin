@@ -104,9 +104,6 @@
       </div>
     </div>
 
-    <app-post-risk [assessment]="post.riskAssessment" [stalled]="riskStalled"
-                   (reload)="refreshRisk()"></app-post-risk>
-
     <!-- ---------- Noi dung tin ---------- -->
 
     <h2 class="sub-head">{{ 'pm.contentTitle' | translate }}</h2>
@@ -178,6 +175,9 @@
     </div>
 
     <!-- ---------- Lich su kiem duyet ---------- -->
+
+    <app-post-risk class="risk-block" [assessment]="post.riskAssessment" [stalled]="riskStalled"
+                   (reload)="refreshRisk()"></app-post-risk>
 
     <h2 class="sub-head hist-head">{{ 'pm.historyTitle' | translate }}</h2>
 
