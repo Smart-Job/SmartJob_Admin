@@ -498,6 +498,41 @@
     "licenceTitle": "Giấy phép kinh doanh",
     "overviewFailed": "Không tải được số liệu hoạt động."
   },
+  "risk": {
+    "title": "AI rà soát",
+    "short": "Rủi ro",
+    "none": "Tin này chưa được AI phân tích. Tin cũ không được phân tích lại; AI chỉ chạy khi doanh nghiệp đăng hoặc sửa tin đang hoạt động.",
+    "reload": "Tải lại",
+    "scoreHint": "Điểm thể hiện mức độ cần bạn chú ý, không phải xác suất tin lừa đảo.",
+    "recommended": "AI gợi ý",
+    "noFindings": "AI không tìm thấy dấu hiệu cụ thể trong dữ liệu đã nhận. Điều này chưa kết luận tin an toàn.",
+    "humanDecision": "AI không tự duyệt, từ chối hay ẩn tin; quyết định là của bạn.",
+    "analyzedAt": "Phân tích lúc",
+    "compact": {
+      "PENDING": "Đang phân tích",
+      "COMPLETED": "Chưa có kết quả",
+      "UNAVAILABLE": "AI chưa có kết quả",
+      "FAILED": "AI phân tích thất bại"
+    },
+    "full": {
+      "PENDING": "Đang phân tích. Kết quả sẽ tự hiện khi xong.",
+      "COMPLETED": "Chưa có kết quả phân tích.",
+      "UNAVAILABLE": "Chưa có kết quả vì AI tạm thời chưa sẵn sàng. Bạn tải lại sau nhé.",
+      "FAILED": "Phân tích thất bại. Không có kết luận nào về tin này."
+    },
+    "level": {
+      "LOW": "Thấp",
+      "MEDIUM": "Trung bình",
+      "HIGH": "Cao",
+      "CRITICAL": "Rất cao"
+    },
+    "category": {
+      "VAGUE_INFORMATION": "Thông tin mơ hồ"
+    },
+    "action": {
+      "REVIEW_CONTENT": "Xem lại nội dung"
+    }
+  },
   "pm": {
     "section": "Tin tuyển dụng",
     "searchPlaceholder": "Tìm theo tiêu đề tin...",

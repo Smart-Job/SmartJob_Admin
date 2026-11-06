@@ -104,6 +104,9 @@
       </div>
     </div>
 
+    <app-post-risk [assessment]="post.riskAssessment" [stalled]="riskStalled"
+                   (reload)="refreshRisk()"></app-post-risk>
+
     <!-- ---------- Noi dung tin ---------- -->
 
     <h2 class="sub-head">{{ 'pm.contentTitle' | translate }}</h2>

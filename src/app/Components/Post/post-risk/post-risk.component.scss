@@ -1,0 +1,87 @@
+@use '../../../../styles/tokens' as *;
+
+// Không hộp, không nền: nền màu dành cho việc đang chờ, mà đây chỉ là gợi ý để đọc.
+.rk-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+.rk-score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+
+  b {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+  }
+
+  small {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: $muted;
+  }
+}
+
+.rk-hint {
+  max-width: 68ch;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+.rk-summary {
+  max-width: 68ch;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rk-findings {
+  padding: 0;
+  margin: 14px 0;
+  list-style: none;
+  border-top: 1px solid $rule;
+
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid $rule;
+  }
+
+  p {
+    max-width: 68ch;
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+}
+
+.rk-finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+// Trích nguyên văn từ tin, nên phải tách khỏi lời giải thích của AI.
+blockquote {
+  max-width: 68ch;
+  padding-left: 12px;
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  border-left: 2px solid $rule;
+}

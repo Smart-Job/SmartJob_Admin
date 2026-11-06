@@ -1,0 +1,68 @@
+<!-- Một dòng trong danh sách. Tin chưa được phân tích thì để trống, không gây nhiễu. -->
+<ng-container *ngIf="compact">
+  <span class="stat" *ngIf="result as data" [attr.data-s]="toneOf(data.riskLevel)">
+    <span class="dot"></span>
+    {{ 'risk.short' | translate }}
+    <span class="num" *ngIf="data.riskScore !== null && data.riskScore !== undefined">{{ data.riskScore }}/100</span>
+    <span *ngIf="data.riskLevel">{{ label('level', data.riskLevel) }}</span>
+  </span>
+  <span class="stat" *ngIf="assessment && !result"
+        [attr.data-s]="assessment.status === 'PENDING' ? 'wait' : 'off'">
+    <span class="dot"></span>
+    {{ 'risk.compact.' + assessment.status | translate }}
+  </span>
+</ng-container>
+
+<ng-container *ngIf="!compact">
+  <h2 class="sub-head">{{ 'risk.title' | translate }}</h2>
+
+  <p class="rk-note" *ngIf="!assessment">{{ 'risk.none' | translate }}</p>
+
+  <div class="rk-note" *ngIf="assessment && !result" [attr.role]="assessment.status === 'PENDING' ? 'status' : null">
+    <span>{{ 'risk.full.' + assessment.status | translate }}</span>
+    <button type="button" class="link-act" *ngIf="canReload" (click)="reload.emit()">
+      {{ 'risk.reload' | translate }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="result as data">
+    <div class="rk-score">
+      <b class="num" *ngIf="data.riskScore !== null && data.riskScore !== undefined">
+        {{ data.riskScore }}<small>/100</small>
+      </b>
+      <span class="stat" *ngIf="data.riskLevel" [attr.data-s]="toneOf(data.riskLevel)">
+        <span class="dot"></span>
+        {{ label('level', data.riskLevel) }}
+      </span>
+    </div>
+
+    <p class="rk-hint">{{ 'risk.scoreHint' | translate }}</p>
+    <p class="rk-summary" *ngIf="data.summary">{{ data.summary }}</p>
+    <p class="rk-hint" *ngIf="data.recommendedAction">
+      {{ 'risk.recommended' | translate }}: {{ label('action', data.recommendedAction) }}
+    </p>
+
+    <ul class="rk-findings" *ngIf="data.findings?.length">
+      <li *ngFor="let finding of data.findings">
+        <div class="rk-finding-head">
+          <b>{{ label('category', finding.category) }}</b>
+          <span class="stat" *ngIf="finding.severity" [attr.data-s]="toneOf(finding.severity)">
+            <span class="dot"></span>
+            {{ label('level', finding.severity) }}
+          </span>
+        </div>
+        <blockquote *ngIf="finding.evidence">{{ finding.evidence }}</blockquote>
+        <p *ngIf="finding.explanation">{{ finding.explanation }}</p>
+      </li>
+    </ul>
+
+    <p class="rk-note" *ngIf="!data.findings?.length">{{ 'risk.noFindings' | translate }}</p>
+
+    <p class="rk-hint">
+      {{ 'risk.humanDecision' | translate }}
+      <ng-container *ngIf="data.analyzedAt">
+        {{ 'risk.analyzedAt' | translate }} <span class="num">{{ data.analyzedAt | date:'dd/MM/yyyy HH:mm' }}</span>.
+      </ng-container>
+    </p>
+  </ng-container>
+</ng-container>

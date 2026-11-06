@@ -9,7 +9,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -17,6 +17,8 @@ import {
   POST_PAGE_SIZE,
   PostDetail,
   PostModerationHistory,
+  RISK_POLL_LIMIT,
+  RISK_POLL_MS,
   allowedActions,
   moderationTone
 } from '../../../Models/post';
@@ -26,17 +28,18 @@ import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {PostRiskComponent} from '../post-risk/post-risk.component';
 
 type Action = 'hide' | 'restore';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective, PostRiskComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
-export class PostDetailComponent implements OnInit {
+export class PostDetailComponent implements OnInit, OnDestroy {
   readonly tone = moderationTone;
 
   postId: number | null = null;
@@ -55,6 +58,11 @@ export class PostDetailComponent implements OnInit {
   sending: boolean = false;
 
   tokenService: TokenService = new TokenService();
+
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollsLeft: number = RISK_POLL_LIMIT;
+  /** Tải lại tin thì kết quả hỏi lại đang bay của lần trước không còn đúng. */
+  private riskToken: number = 0;
 
   constructor(private http: HttpClient,
               private router: Router,
@@ -75,6 +83,11 @@ export class PostDetailComponent implements OnInit {
     this.load();
   }
 
+  ngOnDestroy(): void {
+    this.riskToken += 1;
+    this.stopPoll();
+  }
+
   load(): void {
     const id = this.postId;
     if (id === null) {
@@ -83,6 +96,9 @@ export class PostDetailComponent implements OnInit {
     this.loading = true;
     this.loadError = '';
     this.closeAsk();
+    this.stopPoll();
+    this.riskToken += 1;
+    this.pollsLeft = RISK_POLL_LIMIT;
 
     this.postService.getById(id).subscribe({
       next: (response: ResponseBackend) => {
@@ -90,6 +106,7 @@ export class PostDetailComponent implements OnInit {
         if (response.success && response.data) {
           this.post = response.data as PostDetail;
           this.loadHistories();
+          this.schedulePoll();
         } else {
           this.loadError = response.message || this.translate.instant('pm.loadFailed');
         }
@@ -97,6 +114,74 @@ export class PostDetailComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading = false;
         this.loadError = this.readError(error, 'pm.loadFailed');
+      }
+    });
+  }
+
+  /* ---------- Chờ AI rà soát xong ---------- */
+
+  /** Đã hỏi đủ số lần mà AI vẫn chưa xong: để người dùng tự bấm tải lại. */
+  get riskStalled(): boolean {
+    return this.pollsLeft <= 0;
+  }
+
+  /** Bấm "Tải lại" trên khối AI: chỉ hỏi lại đánh giá, không dựng lại cả màn. */
+  refreshRisk(): void {
+    this.stopPoll();
+    this.pollsLeft = RISK_POLL_LIMIT;
+    this.fetchRisk();
+  }
+
+  private schedulePoll(): void {
+    this.stopPoll();
+    if (this.pollsLeft > 0 && this.post?.riskAssessment?.status === 'PENDING') {
+      this.pollTimer = setTimeout(() => this.poll(), RISK_POLL_MS);
+    }
+  }
+
+  private stopPoll(): void {
+    if (this.pollTimer !== null) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+
+  private poll(): void {
+    this.pollTimer = null;
+    // Tab đang ẩn thì đừng tốn request, cũng đừng tính vào số lần hỏi.
+    if (document.hidden) {
+      this.schedulePoll();
+      return;
+    }
+    this.pollsLeft -= 1;
+    this.fetchRisk();
+  }
+
+  /**
+   * Chỉ lấy khối đánh giá. Thay cả tin thì `version` đổi theo mà ô lý do đang mở
+   * vẫn gửi số cũ, và nội dung đổi ngay trước mắt người đang đọc để quyết định.
+   */
+  private fetchRisk(): void {
+    const id = this.postId;
+    if (id === null) {
+      return;
+    }
+    const token = this.riskToken;
+
+    this.postService.getById(id).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.riskToken) {
+          return;
+        }
+        if (response.success && response.data && this.post) {
+          this.post.riskAssessment = (response.data as PostDetail).riskAssessment;
+        }
+        this.schedulePoll();
+      },
+      error: () => {
+        if (token === this.riskToken) {
+          this.schedulePoll();
+        }
       }
     });
   }

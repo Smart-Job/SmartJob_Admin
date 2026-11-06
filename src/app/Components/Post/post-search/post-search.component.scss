@@ -87,3 +87,18 @@
     max-width: 480px;
   }
 }
+
+// Thêm dòng AI rà soát thì phần bên phải dài hơn hàng ở khổ hẹp, phải xuống dòng
+// chứ không ép chữ trong nhãn và nút bị gãy.
+@media (max-width: 640px) {
+  .work .row-side {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .tag,
+  .link-act {
+    white-space: nowrap;
+  }
+}

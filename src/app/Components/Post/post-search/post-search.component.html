@@ -123,6 +123,8 @@
           </div>
 
           <div class="row-side">
+            <app-post-risk [assessment]="item.riskAssessment" [compact]="true"></app-post-risk>
+
             <span class="stat" [attr.data-s]="tone(item.moderationStatus)">
               <span class="dot"></span>
               {{ 'pm.status.' + item.moderationStatus | translate }}

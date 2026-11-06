@@ -39,7 +39,43 @@ export interface PostModerationItem {
   lastReviewedAt: string | null;
   /** Tin bị giữ không cho hiển thị, kể cả khi nội dung đã duyệt. */
   publicationHeld: boolean;
+  /** Vắng mặt với tin chưa được đưa vào phân tích, như tin cũ. */
+  riskAssessment?: RiskAssessment | null;
 }
+
+/** Trạng thái AI rà soát tin. Backend tự chạy khi đăng hoặc sửa tin đang hoạt động. */
+export type RiskStatus = 'PENDING' | 'COMPLETED' | 'UNAVAILABLE' | 'FAILED';
+
+export interface RiskFinding {
+  category?: string | null;
+  severity?: string | null;
+  /** Trích nguyên văn từ tin. */
+  evidence?: string | null;
+  explanation?: string | null;
+}
+
+export interface RiskResult {
+  postId?: number;
+  riskLevel?: string | null;
+  /** 0-100: mức độ cần Admin chú ý, không phải xác suất tin lừa đảo. */
+  riskScore?: number | null;
+  summary?: string | null;
+  recommendedAction?: string | null;
+  findings?: RiskFinding[] | null;
+  humanDecisionRequired?: boolean;
+  analyzedAt?: string | null;
+  modelVersion?: string | null;
+}
+
+export interface RiskAssessment {
+  status: RiskStatus;
+  /** Chỉ có dữ liệu khi `status` là COMPLETED. */
+  result?: RiskResult | null;
+}
+
+/** Hỏi lại kết quả AI: 10 giây một lần, tối đa 10 phút. Server yếu nên không hỏi dày hơn. */
+export const RISK_POLL_MS = 10000;
+export const RISK_POLL_LIMIT = 60;
 
 export interface Lookup {
   id: number;

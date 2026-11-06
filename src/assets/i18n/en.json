@@ -498,6 +498,41 @@
     "licenceTitle": "Business licence",
     "overviewFailed": "Could not load the activity figures."
   },
+  "risk": {
+    "title": "AI review",
+    "short": "Risk",
+    "none": "AI has not analyzed this post. Older posts are not re-analyzed; AI only runs when a company publishes or edits an active post.",
+    "reload": "Reload",
+    "scoreHint": "The score shows how much attention this post needs. It is not the probability of fraud.",
+    "recommended": "AI suggests",
+    "noFindings": "AI found no specific signs in the data it received. This does not mean the post is safe.",
+    "humanDecision": "AI never approves, rejects or hides posts; the decision is yours.",
+    "analyzedAt": "Analyzed at",
+    "compact": {
+      "PENDING": "Analyzing",
+      "COMPLETED": "No result yet",
+      "UNAVAILABLE": "No AI result yet",
+      "FAILED": "AI analysis failed"
+    },
+    "full": {
+      "PENDING": "Analyzing. The result will appear automatically.",
+      "COMPLETED": "No analysis result yet.",
+      "UNAVAILABLE": "No result yet because AI is temporarily unavailable. Please reload later.",
+      "FAILED": "The analysis failed. No conclusion was reached about this post."
+    },
+    "level": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "category": {
+      "VAGUE_INFORMATION": "Vague information"
+    },
+    "action": {
+      "REVIEW_CONTENT": "Review content"
+    }
+  },
   "pm": {
     "section": "Job posts",
     "searchPlaceholder": "Search by post title...",

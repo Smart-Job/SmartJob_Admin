@@ -15,7 +15,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -25,6 +25,8 @@ import {
   POST_PAGE_SIZE,
   POST_STATUSES,
   PostDetail,
+  RISK_POLL_LIMIT,
+  RISK_POLL_MS,
   PostStatus,
   allowedActions,
   moderationTone
@@ -34,15 +36,16 @@ import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {PostRiskComponent} from '../post-risk/post-risk.component';
 
 @Component({
   selector: 'app-post-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, PostRiskComponent],
   templateUrl: './post-search.component.html',
   styleUrl: './post-search.component.scss'
 })
-export class PostSearchComponent implements OnInit {
+export class PostSearchComponent implements OnInit, OnDestroy {
   readonly postStatuses = POST_STATUSES;
   readonly moderationStatuses = MODERATION_STATUSES;
   readonly tone = moderationTone;
@@ -76,6 +79,11 @@ export class PostSearchComponent implements OnInit {
 
   tokenService: TokenService = new TokenService();
 
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollsLeft: number = RISK_POLL_LIMIT;
+  /** Đổi bộ lọc hay đổi trang thì kết quả đang bay của lần trước không còn đúng. */
+  private loadToken: number = 0;
+
   constructor(private http: HttpClient,
               private router: Router,
               private route: ActivatedRoute,
@@ -94,6 +102,11 @@ export class PostSearchComponent implements OnInit {
     this.load();
   }
 
+  ngOnDestroy(): void {
+    this.loadToken += 1;
+    this.stopPoll();
+  }
+
   /** Tham số trên địa chỉ do người dùng sửa được, nên số rác phải bỏ qua. */
   private readId(raw: string | null): number | null {
     const value = Number(raw);
@@ -104,18 +117,15 @@ export class PostSearchComponent implements OnInit {
     this.loading = true;
     this.loadError = '';
     this.closeAsk();
+    this.stopPoll();
+    this.pollsLeft = RISK_POLL_LIMIT;
+    const token = ++this.loadToken;
 
-    this.postService.search({
-      page: this.page,
-      size: this.size,
-      keyword: this.keyword.trim() || undefined,
-      status: this.status || undefined,
-      moderationStatus: this.moderationStatus || undefined,
-      companyId: this.companyId ?? undefined,
-      employerId: this.employerId ?? undefined,
-      publicationHeld: this.publicationHeld ?? undefined
-    }).subscribe({
+    this.postService.search(this.currentFilter()).subscribe({
       next: (response: ResponseBackend) => {
+        if (token !== this.loadToken) {
+          return;
+        }
         this.loading = false;
         if (response.success) {
           // Vỏ Spring Page (content/totalElements/number) — CHỈ endpoint này
@@ -125,13 +135,85 @@ export class PostSearchComponent implements OnInit {
           this.page = paged.page;
           this.totalPages = paged.totalPages;
           this.totalItems = paged.totalItems;
+          this.schedulePoll();
         } else {
           this.fail(response.message);
         }
       },
       error: (error: HttpErrorResponse) => {
+        if (token !== this.loadToken) {
+          return;
+        }
         this.loading = false;
         this.fail(error.error?.message, error);
+      }
+    });
+  }
+
+  private currentFilter() {
+    return {
+      page: this.page,
+      size: this.size,
+      keyword: this.keyword.trim() || undefined,
+      status: this.status || undefined,
+      moderationStatus: this.moderationStatus || undefined,
+      companyId: this.companyId ?? undefined,
+      employerId: this.employerId ?? undefined,
+      publicationHeld: this.publicationHeld ?? undefined
+    };
+  }
+
+  /* ---------- Chờ AI rà soát xong ---------- */
+
+  private schedulePoll(): void {
+    this.stopPoll();
+    if (this.pollsLeft > 0 && this.items.some(item => item.riskAssessment?.status === 'PENDING')) {
+      this.pollTimer = setTimeout(() => this.poll(), RISK_POLL_MS);
+    }
+  }
+
+  private stopPoll(): void {
+    if (this.pollTimer !== null) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+
+  /**
+   * Hỏi lại đúng API danh sách, nhưng chỉ lấy khối đánh giá. Thay cả hàng thì
+   * `version` đổi theo mà ô lý do đang mở vẫn gửi số cũ, và hàng có thể biến mất
+   * ngay trước mắt người đang đọc.
+   */
+  private poll(): void {
+    this.pollTimer = null;
+    // Tab đang ẩn thì đừng tốn request, cũng đừng tính vào số lần hỏi.
+    if (document.hidden) {
+      this.schedulePoll();
+      return;
+    }
+    this.pollsLeft -= 1;
+    const token = this.loadToken;
+
+    this.postService.search(this.currentFilter()).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        if (response.success) {
+          const rows = readSpringPage<PostDetail>(response.data).items;
+          for (const item of this.items) {
+            const fresh = rows.find(row => row.id === item.id);
+            if (fresh) {
+              item.riskAssessment = fresh.riskAssessment;
+            }
+          }
+        }
+        this.schedulePoll();
+      },
+      error: () => {
+        if (token === this.loadToken) {
+          this.schedulePoll();
+        }
       }
     });
   }
