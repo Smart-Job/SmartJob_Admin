@@ -527,11 +527,6 @@
     "openCompany": "Mở hồ sơ doanh nghiệp",
     "hide": "Ẩn tin",
     "restore": "Gỡ ẩn",
-    "noAction": {
-      "NOT_SUBMITTED": "Doanh nghiệp chưa gửi tin này đi xét, chưa có gì để quyết.",
-      "REJECTED": "Tin đã bị từ chối. Chờ doanh nghiệp sửa và gửi lại.",
-      "PENDING": "Tin đang chờ xét. Cổng này không duyệt hay từ chối nội dung tin, chỉ ẩn tin đã duyệt và gỡ tin đang ẩn."
-    },
     "ask": {
       "hide": "Ẩn tin “{{title}}”? Tin đang hiển thị sẽ bị rút xuống ngay.",
       "restore": "Gỡ quyết định ẩn tin “{{title}}”? Tin sẽ hiển thị lại."

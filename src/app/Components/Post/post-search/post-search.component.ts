@@ -160,7 +160,7 @@ export class PostSearchComponent implements OnInit {
 
   /** Việc làm được với một tin, theo trạng thái kiểm duyệt của nó. */
   actionsOf(post: PostDetail): ('hide' | 'restore')[] {
-    return allowedActions(post.moderationStatus);
+    return allowedActions(post);
   }
 
   ask(post: PostDetail, action: 'hide' | 'restore'): void {

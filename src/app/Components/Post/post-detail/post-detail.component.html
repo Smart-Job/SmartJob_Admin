@@ -73,10 +73,6 @@
       </ng-container>
     </div>
 
-    <p class="fld-hint" *ngIf="!actions.length">
-      {{ 'pm.noAction.' + post.moderationStatus | translate }}
-    </p>
-
     <p class="row-warn" *ngIf="movedOn">
       {{ 'pm.movedOn' | translate: {submitted: post.submittedRevision, current: post.contentRevision} }}
     </p>

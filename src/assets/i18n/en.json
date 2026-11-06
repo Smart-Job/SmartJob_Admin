@@ -527,11 +527,6 @@
     "openCompany": "Open company profile",
     "hide": "Hide post",
     "restore": "Unhide",
-    "noAction": {
-      "NOT_SUBMITTED": "The company has not submitted this post for review, so there is nothing to decide.",
-      "REJECTED": "This post was rejected. Waiting for the company to revise and resubmit.",
-      "PENDING": "This post is awaiting review. This portal does not approve or reject post content — it only hides approved posts and restores hidden ones."
-    },
     "ask": {
       "hide": "Hide \"{{title}}\"? A post that is live will be pulled down immediately.",
       "restore": "Release the hidden hold on \"{{title}}\"? The post becomes visible again."

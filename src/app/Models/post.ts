@@ -178,24 +178,14 @@ export function moderationTone(status: string): 'wait' | 'done' | 'deny' | 'off'
 }
 
 /**
- * Việc quản trị làm được với một tin, theo trạng thái kiểm duyệt hiện tại.
+ * Việc quản trị làm được với một tin: đang bị chặn hiển thị thì gỡ, không thì ẩn.
  *
- * - đã duyệt  -> ẩn (nếu phát hiện vi phạm sau khi đã cho hiển thị)
- * - đang ẩn   -> gỡ ẩn
- * - mọi trạng thái còn lại -> không làm gì
- *
- * ĐANG CHỜ KHÔNG CÒN HÀNH ĐỘNG NÀO. Trước đây nó mở duyệt và từ chối, nhưng
- * `POST /{id}/approve` và `POST /{id}/reject` đã bỏ khỏi phạm vi cổng này. Chừng
- * nào chưa có tin nào ở trạng thái đã duyệt hay đang ẩn thì KHÔNG tin nào có
- * hành động — đó là hệ quả đã biết, không phải lỗi.
+ * Xét theo `publicationHeld`, đúng điều kiện backend kiểm tra, không theo trạng
+ * thái kiểm duyệt: tin không cần duyệt trước khi đăng nên phần lớn tin đang hiển
+ * thị ở `NOT_SUBMITTED`. Gỡ tin `REJECTED` còn cần quyền `post_admin_review`,
+ * thiếu quyền thì backend trả 403 và màn hình báo lỗi.
  */
-export function allowedActions(status: string): ('hide' | 'restore')[] {
-  switch (status) {
-    case 'APPROVED':
-      return ['hide'];
-    case 'HIDDEN':
-      return ['restore'];
-    default:
-      return [];
-  }
+export function allowedActions(post: {moderationStatus: string; publicationHeld?: boolean}): ('hide' | 'restore')[] {
+  const held = post.publicationHeld ?? post.moderationStatus === 'HIDDEN';
+  return held ? ['restore'] : ['hide'];
 }

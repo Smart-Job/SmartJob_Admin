@@ -138,7 +138,7 @@ export class PostDetailComponent implements OnInit {
   /* ---------- Hành động ---------- */
 
   get actions(): Action[] {
-    return this.post ? allowedActions(this.post.moderationStatus) : [];
+    return this.post ? allowedActions(this.post) : [];
   }
 
   ask(action: Action): void {
