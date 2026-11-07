@@ -39,7 +39,6 @@ export class PostRiskComponent {
   toneOf(level: string | null | undefined): string {
     switch (level) {
       case 'HIGH':
-      case 'CRITICAL':
         return 'deny';
       case 'MEDIUM':
         return 'wait';

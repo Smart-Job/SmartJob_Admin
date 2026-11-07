@@ -523,14 +523,22 @@
     "level": {
       "LOW": "Low",
       "MEDIUM": "Medium",
-      "HIGH": "High",
-      "CRITICAL": "Critical"
+      "HIGH": "High"
     },
     "category": {
-      "VAGUE_INFORMATION": "Vague information"
+      "PAYMENT_REQUEST": "Fee or deposit request",
+      "SENSITIVE_DATA": "Sensitive documents or data request",
+      "OFF_PLATFORM_CONTACT": "Off-platform contact pressure",
+      "UNREALISTIC_OFFER": "Unrealistic pay or benefits",
+      "CONTENT_MISMATCH": "Conflicting information",
+      "DISCRIMINATION": "Signs of discrimination",
+      "VAGUE_INFORMATION": "Vague information",
+      "OTHER": "Other signs"
     },
     "action": {
-      "REVIEW_CONTENT": "Review content"
+      "NO_CLEAR_SIGNAL": "No clear signal",
+      "REVIEW_CONTENT": "Review content",
+      "VERIFY_COMPANY": "Verify the company"
     }
   },
   "pm": {

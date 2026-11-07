@@ -523,14 +523,22 @@
     "level": {
       "LOW": "Thấp",
       "MEDIUM": "Trung bình",
-      "HIGH": "Cao",
-      "CRITICAL": "Rất cao"
+      "HIGH": "Cao"
     },
     "category": {
-      "VAGUE_INFORMATION": "Thông tin mơ hồ"
+      "PAYMENT_REQUEST": "Yêu cầu đóng phí hoặc đặt cọc",
+      "SENSITIVE_DATA": "Đòi giấy tờ hoặc dữ liệu nhạy cảm",
+      "OFF_PLATFORM_CONTACT": "Ép liên hệ ngoài nền tảng",
+      "UNREALISTIC_OFFER": "Lương hoặc quyền lợi phi thực tế",
+      "CONTENT_MISMATCH": "Thông tin mâu thuẫn",
+      "DISCRIMINATION": "Dấu hiệu phân biệt đối xử",
+      "VAGUE_INFORMATION": "Thông tin mơ hồ",
+      "OTHER": "Dấu hiệu khác"
     },
     "action": {
-      "REVIEW_CONTENT": "Xem lại nội dung"
+      "NO_CLEAR_SIGNAL": "Chưa thấy dấu hiệu rõ ràng",
+      "REVIEW_CONTENT": "Xem lại nội dung",
+      "VERIFY_COMPANY": "Kiểm tra lại công ty"
     }
   },
   "pm": {
