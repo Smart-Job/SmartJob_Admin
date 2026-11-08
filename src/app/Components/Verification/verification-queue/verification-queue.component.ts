@@ -219,4 +219,10 @@ export class VerificationQueueComponent implements OnInit {
   get hasKeyword(): boolean {
     return this.keyword.trim() !== '';
   }
+
+  /** Bước tiếp của màn rỗng vì từ khoá: bỏ từ khoá, giữ trạng thái đang chọn. */
+  clearKeyword(): void {
+    this.keyword = '';
+    this.onSearch();
+  }
 }

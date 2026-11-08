@@ -37,6 +37,21 @@
     <div class="state" *ngIf="!loading && !loadError && !items.length">
       <p *ngIf="status === 'PENDING' && !hasKeyword">{{ 'vrf.emptyPending' | translate }}</p>
       <p *ngIf="status !== 'PENDING' || hasKeyword">{{ 'vrf.emptyOther' | translate }}</p>
+      <!-- Mỗi kiểu rỗng một bước tiếp: có từ khoá thì bỏ từ khoá; đang xem trạng
+           thái khác thì quay về việc đang chờ; hàng đợi sạch thì xem lại đã duyệt. -->
+      <div class="state-act">
+        <button type="button" class="link-act" *ngIf="hasKeyword" (click)="clearKeyword()">
+          {{ 'vrf.clearKeyword' | translate }}
+        </button>
+        <button type="button" class="link-act" *ngIf="!hasKeyword && status !== 'PENDING'"
+                (click)="setStatus('PENDING')">
+          {{ 'vrf.backToPending' | translate }}
+        </button>
+        <button type="button" class="link-act" *ngIf="!hasKeyword && status === 'PENDING'"
+                (click)="setStatus('APPROVED')">
+          {{ 'vrf.seeApproved' | translate }}
+        </button>
+      </div>
     </div>
 
     <ul class="rows" *ngIf="!loading && !loadError && items.length">

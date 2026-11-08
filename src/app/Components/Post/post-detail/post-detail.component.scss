@@ -84,6 +84,33 @@
   }
 }
 
+/* ---------- Trích dẫn của AI trong nội dung tin ---------- */
+
+// Cùng sắc với vệt bôi đen ($mark) vì nó cùng một ý: "đoạn này đang được chỉ
+// vào". Chữ giữ màu của trường chứa nó, để tiêu đề vẫn là tiêu đề.
+.ev {
+  padding: 0 1px;
+  color: inherit;
+  background-color: $mark;
+  border-radius: 2px;
+  // Không có bóng (Luật Chỉ Giấy Mới Có Bóng): làm nổi bằng vòng viền.
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  transition: background-color .16s, outline-color .16s;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.ev--on {
+  background-color: #F6C9C9;
+  outline-color: $brand;
+}
+
+// Vòng focus mặc định của .work đè lên vòng làm nổi; để một vòng là đủ.
+.ev:focus-visible {
+  outline-color: $brand;
+}
+
 /* ---------- Dòng thời gian ---------- */
 
 .hist-head {

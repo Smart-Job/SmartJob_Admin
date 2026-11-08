@@ -22,6 +22,15 @@ export class PostRiskComponent {
   /** Đã hỏi lại đủ số lần mà vẫn đang phân tích. */
   @Input() stalled: boolean = false;
   @Output() reload = new EventEmitter<void>();
+  /**
+   * Chỉ màn chi tiết truyền vào: id phần tử tô màu đầu tiên của từng dấu hiệu
+   * trong nội dung tin, null khi trích dẫn không nằm trong phần đang hiển thị
+   * (vd. trích từ lương hay tên công ty, vốn được định dạng lại khi hiện ra).
+   */
+  @Input() anchors: (string | null)[] | null = null;
+  /** Dấu hiệu đang được làm nổi trong nội dung tin. */
+  @Input() focused: number | null = null;
+  @Output() locate = new EventEmitter<number>();
 
   constructor(private translate: TranslateService) {
   }

@@ -29,7 +29,13 @@
     <!-- ---------- Goi dich vu ---------- -->
 
     <ng-container *ngIf="!loading && !loadError">
-      <p class="state" *ngIf="!plans.length">{{ 'pay.plansEmpty' | translate }}</p>
+      <!-- Chưa có gói thì doanh nghiệp không đăng ký được gì: bước tiếp là tạo gói. -->
+      <div class="state" *ngIf="!plans.length">
+        <p>{{ 'pay.plansEmpty' | translate }} {{ 'pay.plansEmptyHint' | translate }}</p>
+        <div class="state-act">
+          <a class="link-act" routerLink="/plans/create">{{ 'pay.planCreate' | translate }}</a>
+        </div>
+      </div>
 
       <ul class="rows" *ngIf="plans.length">
         <li class="row" *ngFor="let plan of plans">

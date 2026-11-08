@@ -43,7 +43,7 @@
     </p>
 
     <ul class="rk-findings" *ngIf="data.findings?.length">
-      <li *ngFor="let finding of data.findings">
+      <li *ngFor="let finding of data.findings; let i = index" [class.is-on]="focused === i">
         <div class="rk-finding-head">
           <b>{{ label('category', finding.category) }}</b>
           <span class="stat" *ngIf="finding.severity" [attr.data-s]="toneOf(finding.severity)">
@@ -53,6 +53,13 @@
         </div>
         <blockquote *ngIf="finding.evidence">{{ finding.evidence }}</blockquote>
         <p *ngIf="finding.explanation">{{ finding.explanation }}</p>
+        <!-- Chỉ ở màn chi tiết: dẫn tới chỗ trích dẫn đã tô trong nội dung tin. -->
+        <ng-container *ngIf="anchors && finding.evidence">
+          <button type="button" class="link-act rk-locate" *ngIf="anchors[i]" (click)="locate.emit(i)">
+            {{ 'risk.locate' | translate }}
+          </button>
+          <p class="rk-hint" *ngIf="!anchors[i]">{{ 'risk.notInContent' | translate }}</p>
+        </ng-container>
       </li>
     </ul>
 

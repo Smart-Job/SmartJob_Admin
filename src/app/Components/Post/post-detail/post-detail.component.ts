@@ -29,14 +29,17 @@ import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
+import {TextSegment, plainText, segmentText} from '../post-risk/risk-highlight';
 
 type Action = 'hide' | 'restore';
+
+/** Làm nổi chỗ trích dẫn trong bao lâu sau khi bấm dấu hiệu: đủ để mắt bắt kịp rồi tắt. */
+export const EVIDENCE_FLASH_MS = 2000;
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective, PostRiskComponent],
-  templateUrl: './post-detail.component.html',
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective, PostRiskComponent],  templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
 export class PostDetailComponent implements OnInit, OnDestroy {
@@ -58,6 +61,17 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   sending: boolean = false;
 
   tokenService: TokenService = new TokenService();
+
+  /**
+   * Các trường nội dung đã cắt thành đoạn theo trích dẫn của AI. Tính một lần
+   * mỗi khi tin hay kết quả AI đổi, không tính lại trong mỗi vòng change detection.
+   */
+  highlights: Record<string, TextSegment[]> = {};
+  /** Theo chỉ số dấu hiệu: id của chỗ tô đầu tiên, null khi không thấy trong tin. */
+  evidenceAnchors: (string | null)[] = [];
+  /** Dấu hiệu vừa bấm, đang được làm nổi trong nội dung tin. */
+  focusedFinding: number | null = null;
+  private flashTimer: ReturnType<typeof setTimeout> | null = null;
 
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
   private pollsLeft: number = RISK_POLL_LIMIT;
@@ -86,6 +100,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.riskToken += 1;
     this.stopPoll();
+    this.clearFlash();
   }
 
   load(): void {
@@ -105,6 +120,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         this.loading = false;
         if (response.success && response.data) {
           this.post = response.data as PostDetail;
+          this.buildHighlights();
           this.loadHistories();
           this.schedulePoll();
         } else {
@@ -175,6 +191,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         }
         if (response.success && response.data && this.post) {
           this.post.riskAssessment = (response.data as PostDetail).riskAssessment;
+          this.buildHighlights();
         }
         this.schedulePoll();
       },
@@ -184,6 +201,91 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         }
       }
     });
+  }
+
+  /* ---------- Tô trích dẫn của AI trong nội dung tin ---------- */
+
+  /** Mô tả ở dạng chữ trơn — đúng thứ backend gửi AI đọc, nên trích dẫn mới khớp. */
+  get descriptionText(): string {
+    return plainText(this.post?.description);
+  }
+
+  /**
+   * Cắt từng trường đang hiển thị theo trích dẫn, rồi ghi chỗ tô ĐẦU TIÊN của
+   * mỗi dấu hiệu theo đúng thứ tự trường trên màn — bấm dấu hiệu là tới chỗ mắt
+   * gặp nó trước nhất.
+   */
+  private buildHighlights(): void {
+    const post = this.post;
+    const assessment = post?.riskAssessment;
+    const findings = assessment?.status === 'COMPLETED' ? assessment.result?.findings ?? [] : [];
+    const quotes = findings.map(finding => finding.evidence);
+
+    const fields: [string, string | null | undefined][] = post ? [
+      ['title', post.title],
+      ['jobPosition', post.jobPosition?.name],
+      ['workType', post.workType],
+      ['jobType', post.jobType],
+      ['place', this.place],
+      ['description', this.descriptionText],
+      ...(post.skills ?? []).map((s, i): [string, string] => ['skill' + i, s.name]),
+      ...(post.benefits ?? []).map((b, i): [string, string] => ['benefit' + i, b.name])
+    ] : [];
+
+    const highlights: Record<string, TextSegment[]> = {};
+    const anchors: (string | null)[] = quotes.map(() => null);
+    for (const [key, text] of fields) {
+      const segments = segmentText(text, quotes);
+      highlights[key] = segments;
+      segments.forEach((segment, k) => {
+        for (const id of segment.starts) {
+          anchors[id] = anchors[id] ?? this.markId(key, k);
+        }
+      });
+    }
+    this.highlights = highlights;
+    this.evidenceAnchors = anchors;
+    // Kết quả AI đổi thì chỉ số dấu hiệu cũ không còn chỉ đúng chỗ nào nữa.
+    this.clearFlash();
+  }
+
+  markId(key: string, index: number): string {
+    return 'ev-' + key + '-' + index;
+  }
+
+  /** Đoạn này có thuộc dấu hiệu vừa bấm không. */
+  isFocused(segment: TextSegment): boolean {
+    return this.focusedFinding !== null && segment.ids.includes(this.focusedFinding);
+  }
+
+  /** Bấm "Xem trong tin": cuộn tới chỗ tô, làm nổi trong chốc lát, và dời focus tới đó. */
+  locateFinding(index: number): void {
+    const id = this.evidenceAnchors[index];
+    const element = id ? document.getElementById(id) : null;
+    if (!element) {
+      return;
+    }
+    // Người xin giảm chuyển động thì nhảy thẳng tới, không trượt.
+    const reduce = typeof matchMedia === 'function'
+      && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+    // Dời focus để người dùng bàn phím và trình đọc màn hình cũng tới đúng chỗ.
+    element.focus({preventScroll: true});
+
+    this.clearFlash();
+    this.focusedFinding = index;
+    this.flashTimer = setTimeout(() => {
+      this.flashTimer = null;
+      this.focusedFinding = null;
+    }, EVIDENCE_FLASH_MS);
+  }
+
+  private clearFlash(): void {
+    if (this.flashTimer !== null) {
+      clearTimeout(this.flashTimer);
+      this.flashTimer = null;
+    }
+    this.focusedFinding = null;
   }
 
   /** Lịch sử là phần phụ: hỏng thì vẫn đọc được tin, chỉ ghi chú là thiếu. */

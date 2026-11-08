@@ -80,19 +80,77 @@
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
 
-    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+    <!-- Hàng giả cùng khuôn với hàng thật để trang không nhảy khi dữ liệu về.
+         Trình đọc màn hình chỉ nghe một câu "Đang tải", không nghe sáu hàng rỗng. -->
+    <div class="skel" *ngIf="loading && !loadError">
+      <p class="sr-only" role="status">{{ 'common.loading' | translate }}</p>
+      <ul class="rows" aria-hidden="true">
+        <li class="row skel-row" *ngFor="let n of skeletonRows">
+          <div class="row-main">
+            <div class="skel-text">
+              <span class="skel-bar skel-bar--name"></span>
+              <span class="skel-bar skel-bar--meta"></span>
+            </div>
+            <div class="row-side">
+              <span class="skel-bar skel-bar--stat"></span>
+              <span class="skel-bar skel-bar--stat"></span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
 
     <div class="state" *ngIf="!loading && !loadError && !items.length">
       <p>{{ (hasFilter || hasScope ? 'pm.emptyOther' : 'pm.listEmpty') | translate }}</p>
-      <div class="state-act" *ngIf="hasFilter">
-        <button type="button" class="link-act" (click)="onClearFilters()">
+      <p *ngIf="!hasFilter && !hasScope">{{ 'pm.listEmptyHint' | translate }}</p>
+      <div class="state-act" *ngIf="hasFilter || hasScope">
+        <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
           {{ 'pm.clearFilters' | translate }}
+        </button>
+        <!-- Chỉ có phạm vi doanh nghiệp/tài khoản mà vẫn rỗng: đường ra là bỏ phạm vi. -->
+        <button type="button" class="link-act" *ngIf="!hasFilter && hasScope" (click)="clearScope()">
+          {{ 'pm.scopeClear' | translate }}
         </button>
       </div>
     </div>
 
-    <ul class="rows" *ngIf="!loading && !loadError && items.length">
-      <li class="row" [class.row--asking]="pendingId === item.id" *ngFor="let item of items">
+    <!-- Rủi ro trên TRANG NÀY. Chỉ đếm và lọc những dòng đã tải: backend chưa
+         lọc hay sắp xếp được theo mức rủi ro. -->
+    <div class="risk-glance" *ngIf="!loading && !loadError && items.length">
+      <p class="risk-count">
+        <span>{{ 'risk.page.label' | translate }}</span>
+        <ng-container *ngIf="pageRisk.high || pageRisk.medium; else noRisk">
+          <span class="stat" data-s="deny" *ngIf="pageRisk.high">
+            <span class="dot"></span>{{ 'risk.page.high' | translate: {count: pageRisk.high} }}
+          </span>
+          <span class="stat" data-s="wait" *ngIf="pageRisk.medium">
+            <span class="dot"></span>{{ 'risk.page.medium' | translate: {count: pageRisk.medium} }}
+          </span>
+        </ng-container>
+        <ng-template #noRisk><span>{{ 'risk.page.none' | translate }}</span></ng-template>
+        <span class="risk-pending" *ngIf="pageRisk.pending">
+          {{ 'risk.page.pending' | translate: {count: pageRisk.pending} }}
+        </span>
+      </p>
+
+      <button type="button" class="chip" *ngIf="pageRisk.high || pageRisk.medium || riskOnly"
+              [class.is-on]="riskOnly" [attr.aria-pressed]="riskOnly" (click)="toggleRiskOnly()">
+        {{ 'risk.page.only' | translate }}
+      </button>
+    </div>
+
+    <div class="state" *ngIf="!loading && !loadError && items.length && !visibleItems.length">
+      <p>{{ 'risk.page.onlyEmpty' | translate }}</p>
+      <div class="state-act">
+        <button type="button" class="link-act" (click)="toggleRiskOnly()">
+          {{ 'risk.page.showAll' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ul class="rows" *ngIf="!loading && !loadError && visibleItems.length">
+      <li class="row" [class.row--asking]="pendingId === item.id"
+          *ngFor="let item of visibleItems; trackBy: trackById">
         <a class="row-open" [routerLink]="['/posts', item.id]"
            [attr.aria-label]="item.title"></a>
 

@@ -6,7 +6,8 @@
     <p class="crumb">{{ 'pm.section' | translate }}</p>
 
     <div class="head-row">
-      <h1>{{ post?.title || ('pm.detailTitle' | translate) }}</h1>
+      <h1 *ngIf="!post?.title">{{ 'pm.detailTitle' | translate }}</h1>
+      <h1 *ngIf="post?.title"><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'title'}"></ng-container></h1>
       <button type="button" class="link-act" (click)="goQueue()">
         {{ 'pm.backToQueue' | translate }}
       </button>
@@ -111,7 +112,7 @@
     <dl class="facts">
       <div *ngIf="post.jobPosition">
         <dt>{{ 'pm.jobPosition' | translate }}</dt>
-        <dd>{{ post.jobPosition.name }}</dd>
+        <dd><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'jobPosition'}"></ng-container></dd>
       </div>
       <div *ngIf="pay">
         <dt>{{ 'pm.pay' | translate }}</dt>
@@ -127,15 +128,15 @@
       </div>
       <div *ngIf="post.workType">
         <dt>{{ 'pm.workType' | translate }}</dt>
-        <dd>{{ post.workType }}</dd>
+        <dd><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'workType'}"></ng-container></dd>
       </div>
       <div *ngIf="post.jobType">
         <dt>{{ 'pm.jobType' | translate }}</dt>
-        <dd>{{ post.jobType }}</dd>
+        <dd><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'jobType'}"></ng-container></dd>
       </div>
       <div *ngIf="place">
         <dt>{{ 'pm.place' | translate }}</dt>
-        <dd>{{ place }}</dd>
+        <dd><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'place'}"></ng-container></dd>
       </div>
       <div *ngIf="post.activeDate || post.expireDate">
         <dt>{{ 'pm.runs' | translate }}</dt>
@@ -159,25 +160,26 @@
       </span>
     </p>
 
-    <div class="prose" *ngIf="post.description">
+    <div class="prose" *ngIf="descriptionText">
       <h3 class="sub-head">{{ 'pm.description' | translate }}</h3>
-      <p>{{ post.description }}</p>
+      <p><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'description'}"></ng-container></p>
     </div>
 
     <div class="tag-group" *ngIf="post.skills?.length">
       <h3 class="sub-head">{{ 'pm.skills' | translate }}</h3>
-      <p><span class="tag" *ngFor="let s of post.skills">{{ s.name }}</span></p>
+      <p><span class="tag" *ngFor="let s of post.skills; let i = index"><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'skill' + i}"></ng-container></span></p>
     </div>
 
     <div class="tag-group" *ngIf="post.benefits?.length">
       <h3 class="sub-head">{{ 'pm.benefits' | translate }}</h3>
-      <p><span class="tag" *ngFor="let b of post.benefits">{{ b.name }}</span></p>
+      <p><span class="tag" *ngFor="let b of post.benefits; let i = index"><ng-container *ngTemplateOutlet="hl; context: {$implicit: 'benefit' + i}"></ng-container></span></p>
     </div>
 
     <!-- ---------- Lich su kiem duyet ---------- -->
 
     <app-post-risk class="risk-block" [assessment]="post.riskAssessment" [stalled]="riskStalled"
-                   (reload)="refreshRisk()"></app-post-risk>
+                   [anchors]="evidenceAnchors" [focused]="focusedFinding"
+                   (reload)="refreshRisk()" (locate)="locateFinding($event)"></app-post-risk>
 
     <h2 class="sub-head hist-head">{{ 'pm.historyTitle' | translate }}</h2>
 
@@ -215,3 +217,10 @@
   </div>
 
 </div>
+
+<!-- Một trường nội dung, cắt theo trích dẫn của AI. Vẽ bằng nội suy và <mark>,
+     KHÔNG bằng innerHTML: chữ là do doanh nghiệp gõ. Viết liền một dòng vì
+     khoảng trắng thừa sẽ hiện ra trong đoạn mô tả đang để pre-line. -->
+<ng-template #hl let-key>
+  <ng-container *ngFor="let s of highlights[key]; let k = index"><ng-container *ngIf="!s.ids.length">{{ s.text }}</ng-container><mark *ngIf="s.ids.length" class="ev" [class.ev--on]="isFocused(s)" [attr.id]="s.starts.length ? markId(key, k) : null" [attr.tabindex]="s.starts.length ? -1 : null">{{ s.text }}</mark></ng-container>
+</ng-template>

@@ -70,6 +70,17 @@ export class PostSearchComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   loadError: string = '';
 
+  /** Số hàng giả khi đang tải: gần bằng một màn, đủ để trang không nhảy khi dữ liệu về. */
+  readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+
+  /**
+   * Chỉ hiện tin AI chấm cao/trung bình — lọc NGAY TRÊN TRANG ĐANG XEM, không
+   * gửi lên server: `POST admin/posts/search` không có bộ lọc hay sắp xếp theo
+   * mức rủi ro. Nhãn trên màn phải nói rõ điều đó, không thì Admin tưởng đã
+   * thấy hết tin rủi ro của cả hệ thống.
+   */
+  riskOnly: boolean = false;
+
   /** Tin đang hỏi lại, cùng việc sắp làm với nó. */
   pendingId: number | null = null;
   pendingAction: 'hide' | 'restore' | null = null;
@@ -358,6 +369,55 @@ export class PostSearchComponent implements OnInit, OnDestroy {
 
   get hasScope(): boolean {
     return this.companyId !== null || this.employerId !== null;
+  }
+
+  /* ---------- Rủi ro trên trang đang xem ---------- */
+
+  /** Mức rủi ro chỉ có nghĩa khi AI đã phân tích xong. */
+  riskLevelOf(post: PostDetail): string | null {
+    const assessment = post.riskAssessment;
+    return assessment?.status === 'COMPLETED' ? assessment.result?.riskLevel ?? null : null;
+  }
+
+  isRisky(post: PostDetail): boolean {
+    const level = this.riskLevelOf(post);
+    return level === 'HIGH' || level === 'MEDIUM';
+  }
+
+  /** Đếm trên đúng những dòng đang tải về, không phải trên toàn bộ kết quả. */
+  get pageRisk(): {high: number; medium: number; pending: number} {
+    let high = 0;
+    let medium = 0;
+    let pending = 0;
+    for (const item of this.items) {
+      const level = this.riskLevelOf(item);
+      if (level === 'HIGH') {
+        high += 1;
+      } else if (level === 'MEDIUM') {
+        medium += 1;
+      } else if (item.riskAssessment?.status === 'PENDING') {
+        pending += 1;
+      }
+    }
+    return {high, medium, pending};
+  }
+
+  get visibleItems(): PostDetail[] {
+    return this.riskOnly ? this.items.filter(item => this.isRisky(item)) : this.items;
+  }
+
+  toggleRiskOnly(): void {
+    this.riskOnly = !this.riskOnly;
+    // Tin đang hỏi lại có thể vừa bị ẩn khỏi danh sách; để khung hỏi treo lơ lửng
+    // là gửi lý do cho một tin không còn nhìn thấy.
+    if (this.riskOnly && this.pendingId !== null
+      && !this.visibleItems.some(item => item.id === this.pendingId)) {
+      this.closeAsk();
+    }
+  }
+
+  trackById(_: number, post: PostDetail): number {
+    return post.id;
   }
 
   /* ---------- Hiển thị ---------- */

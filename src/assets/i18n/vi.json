@@ -315,7 +315,10 @@
     "notFound": "Không tìm thấy hồ sơ xác minh này.",
     "alreadyDecided": "Hồ sơ đã được xử lý bởi {{name}}, không đổi quyết định ở đây được. Muốn thu hồi xác minh thì vào hồ sơ doanh nghiệp.",
     "docTitle": "Giấy phép kinh doanh đã nộp",
-    "historyFailed": "Không tải được lịch sử xử lý."
+    "historyFailed": "Không tải được lịch sử xử lý.",
+    "clearKeyword": "Bỏ từ khoá",
+    "backToPending": "Về yêu cầu đang chờ",
+    "seeApproved": "Xem yêu cầu đã duyệt"
   },
   "usr": {
     "section": "Người dùng",
@@ -539,6 +542,18 @@
       "NO_CLEAR_SIGNAL": "Chưa thấy dấu hiệu rõ ràng",
       "REVIEW_CONTENT": "Xem lại nội dung",
       "VERIFY_COMPANY": "Kiểm tra lại công ty"
+    },
+    "locate": "Xem trong tin",
+    "notInContent": "Không thấy nguyên văn đoạn này trong phần nội dung đang hiển thị (có thể AI trích từ lương, tên công ty hay trường đã được định dạng lại).",
+    "page": {
+      "label": "Trang này:",
+      "high": "{{count}} rủi ro cao",
+      "medium": "{{count}} trung bình",
+      "none": "chưa có tin rủi ro cao hay trung bình",
+      "pending": "{{count}} tin đang phân tích",
+      "only": "Chỉ hiện tin rủi ro cao/trung bình (trong trang này)",
+      "onlyEmpty": "Trang này không có tin rủi ro cao hay trung bình. Bộ lọc chỉ xét trang đang xem, trang khác vẫn có thể có.",
+      "showAll": "Hiện cả trang"
     }
   },
   "pm": {
@@ -628,7 +643,8 @@
     "scopeClear": "Xem tất cả tin",
     "listTitle": "Tin tuyển dụng",
     "listSub": "Tra cứu mọi tin, lọc theo vòng đời tin và theo trạng thái kiểm duyệt. Ẩn hoặc gỡ ẩn tin ngay trong hàng. Thứ tự do backend trả về, không sắp xếp được.",
-    "listEmpty": "Chưa có tin tuyển dụng nào."
+    "listEmpty": "Chưa có tin tuyển dụng nào.",
+    "listEmptyHint": "Tin sẽ hiện ở đây khi doanh nghiệp đăng tin đầu tiên."
   },
   "doc": {
     "view": "Xem tại chỗ",
@@ -928,6 +944,7 @@
     "priceTooLow": "Gói trả phí phải từ {{min}}đ/tháng trở lên. Muốn miễn phí thì để 0.",
     "freeLocked": "Gói miễn phí luôn 0đ và luôn bật — backend không cho đổi.",
     "reasonTooShort": "Lý do phải có ít nhất {{min}} ký tự.",
-    "reasonLength": "{{n}}/{{min}} ký tự tối thiểu"
+    "reasonLength": "{{n}}/{{min}} ký tự tối thiểu",
+    "plansEmptyHint": "Doanh nghiệp chỉ đăng ký được khi có ít nhất một gói."
   }
 }

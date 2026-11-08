@@ -315,7 +315,10 @@
     "notFound": "This verification request was not found.",
     "alreadyDecided": "Already handled by {{name}}; the decision cannot be changed here. To revoke verification, go to the company profile.",
     "docTitle": "Submitted business licence",
-    "historyFailed": "Could not load the review history."
+    "historyFailed": "Could not load the review history.",
+    "clearKeyword": "Clear keyword",
+    "backToPending": "Back to pending requests",
+    "seeApproved": "See approved requests"
   },
   "usr": {
     "section": "Users",
@@ -539,6 +542,18 @@
       "NO_CLEAR_SIGNAL": "No clear signal",
       "REVIEW_CONTENT": "Review content",
       "VERIFY_COMPANY": "Verify the company"
+    },
+    "locate": "Show in post",
+    "notInContent": "This exact text is not in the content shown here (the AI may have quoted the salary, company name or a reformatted field).",
+    "page": {
+      "label": "This page:",
+      "high": "{{count}} high risk",
+      "medium": "{{count}} medium",
+      "none": "no high or medium risk posts",
+      "pending": "{{count}} being analysed",
+      "only": "Only high/medium risk posts (this page)",
+      "onlyEmpty": "No high or medium risk posts on this page. The filter only checks the page you are viewing; other pages may still have some.",
+      "showAll": "Show the whole page"
     }
   },
   "pm": {
@@ -628,7 +643,8 @@
     "scopeClear": "Show all posts",
     "listTitle": "Job posts",
     "listSub": "Search every post, filtered by post lifecycle and by moderation state. Hide or restore a post right in its row. The order comes from the backend and cannot be changed.",
-    "listEmpty": "No job posts yet."
+    "listEmpty": "No job posts yet.",
+    "listEmptyHint": "Posts appear here once a company publishes its first one."
   },
   "doc": {
     "view": "View here",
@@ -928,6 +944,7 @@
     "priceTooLow": "A paid plan must cost at least {{min}} VND/month. Use 0 for free.",
     "freeLocked": "The free plan is always 0 VND and always on — the backend does not allow changing it.",
     "reasonTooShort": "The reason must be at least {{min}} characters.",
-    "reasonLength": "{{n}}/{{min}} characters minimum"
+    "reasonLength": "{{n}}/{{min}} characters minimum",
+    "plansEmptyHint": "Companies can only subscribe once at least one plan exists."
   }
 }

@@ -58,6 +58,19 @@
     border-bottom: 1px solid $rule;
   }
 
+  // Dấu hiệu đang được chỉ trong tin: vạch trái đổi sắc để mắt nối hai nơi với
+  // nhau, không tô nền — nền màu dành cho việc đang chờ (Luật Nhuộm Nền).
+  li.is-on blockquote {
+    border-left-color: $brand;
+  }
+}
+
+.rk-locate {
+  margin-top: 8px;
+}
+
+.rk-findings {
+
   p {
     max-width: 68ch;
     margin-top: 6px;
