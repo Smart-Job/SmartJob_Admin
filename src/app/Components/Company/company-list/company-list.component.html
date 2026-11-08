@@ -41,9 +41,28 @@
         </select>
       </label>
 
+      <!-- Tỉnh/thành lấy từ `GET addresses/provinces`; tải hỏng thì giấu ô này
+           chứ không chặn cả màn. -->
+      <label class="filter-type" *ngIf="provinces.length">
+        <span class="fld-label">{{ 'co.province' | translate }}</span>
+        <select class="fld" [ngModel]="provinceCode" name="province"
+                (ngModelChange)="setProvince($event)">
+          <option [ngValue]="null">{{ 'co.provinceAll' | translate }}</option>
+          <option *ngFor="let p of provinces" [ngValue]="p.code">{{ p.name }}</option>
+        </select>
+      </label>
+
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'co.clearFilters' | translate }}
       </button>
+
+      <!-- Sắp xếp không phải bộ lọc nên đứng tách về cuối dải. -->
+      <label class="filter-type filter-sort">
+        <span class="fld-label">{{ 'co.sortLabel' | translate }}</span>
+        <select class="fld" [ngModel]="sortKey" name="sort" (ngModelChange)="setSort($event)">
+          <option *ngFor="let s of sorts" [value]="s.key">{{ 'co.sort.' + s.key | translate }}</option>
+        </select>
+      </label>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>

@@ -10,9 +10,11 @@ import {
   AdminUser,
   USER_KINDS,
   USER_PAGE_SIZE,
+  USER_SORTS,
   UserKind,
   accountTone
 } from '../../../Models/adminUser';
+import {dayEndIso, dayStartIso, isReversedRange} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {AdminUserService} from '../../../Services/adminUserService';
 import {MenuComponent} from '../../Share/menu/menu.component';
@@ -27,6 +29,7 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 export class UserListComponent implements OnInit {
   readonly kinds = USER_KINDS;
   readonly tone = accountTone;
+  readonly sorts = USER_SORTS;
 
   items: AdminUser[] = [];
 
@@ -36,6 +39,16 @@ export class UserListComponent implements OnInit {
   // làm dấu hiệu bỏ qua.
   active: boolean | null = null;
   emailVerified: boolean | null = null;
+
+  // Bốn ô ngày giữ nguyên 'yyyy-MM-dd' của ô nhập; chỉ đổi sang mốc ISO lúc
+  // gửi đi (Models/dateRange.ts), để ô hiện đúng ngày người dùng đã chọn.
+  createdFrom: string = '';
+  createdTo: string = '';
+  lastLoginFrom: string = '';
+  lastLoginTo: string = '';
+
+  /** Khoá trong USER_SORTS. Cách đầu tiên là mặc định của backend. */
+  sortKey: string = USER_SORTS[0].key;
 
   page: number = 0;
   size: number = USER_PAGE_SIZE;
@@ -56,14 +69,30 @@ export class UserListComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây và để dòng nhắc dưới ô ngày
+    // nói lý do, thay vì xoá danh sách bằng một lỗi chung chung.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
+
+    // Cách sắp xếp mặc định trùng mặc định của backend nên không gửi.
+    const sort = this.sortKey !== USER_SORTS[0].key
+      ? this.sorts.find(option => option.key === this.sortKey)
+      : undefined;
 
     this.adminUserService.search({
       keyword: this.keyword.trim(),
       role: this.kind,
       active: this.active,
       emailVerified: this.emailVerified,
+      createdFrom: dayStartIso(this.createdFrom),
+      createdTo: dayEndIso(this.createdTo),
+      lastLoginFrom: dayStartIso(this.lastLoginFrom),
+      lastLoginTo: dayEndIso(this.lastLoginTo),
+      sortBy: sort?.sortBy,
+      sortDirection: sort?.sortDirection,
       page: this.page,
       size: this.size
     }).subscribe({
@@ -131,11 +160,26 @@ export class UserListComponent implements OnInit {
     this.load();
   }
 
+  /** Đổi cách sắp xếp: thứ tự đổi thì trang đang đứng không còn nghĩa, về trang đầu. */
+  setSort(key: string): void {
+    if (this.sortKey === key) {
+      return;
+    }
+    this.sortKey = key;
+    this.onSearch();
+  }
+
+  // Sắp xếp KHÔNG tính là bộ lọc: nó không làm danh sách rỗng đi, và "Bỏ bộ
+  // lọc" mà đảo luôn thứ tự người ta vừa chọn thì là làm quá tay.
   onClearFilters(): void {
     this.keyword = '';
     this.kind = '';
     this.active = null;
     this.emailVerified = null;
+    this.createdFrom = '';
+    this.createdTo = '';
+    this.lastLoginFrom = '';
+    this.lastLoginTo = '';
     this.onSearch();
   }
 
@@ -143,7 +187,14 @@ export class UserListComponent implements OnInit {
     return this.keyword.trim() !== ''
       || this.kind !== ''
       || this.active !== null
-      || this.emailVerified !== null;
+      || this.emailVerified !== null
+      || this.createdFrom !== '' || this.createdTo !== ''
+      || this.lastLoginFrom !== '' || this.lastLoginTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo)
+      || isReversedRange(this.lastLoginFrom, this.lastLoginTo);
   }
 
   /* ---------- Hiển thị ---------- */

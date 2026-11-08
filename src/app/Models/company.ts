@@ -1,5 +1,7 @@
 // Doanh nghiệp ở góc nhìn quản trị.
 
+import {SortDirection} from './adminUser';
+
 /**
  * Trạng thái xác minh của CÔNG TY — bốn giá trị.
  *
@@ -163,8 +165,36 @@ export interface CompanySearch {
   keyword: string;
   verificationStatus: CompanyVerificationStatus | '';
   companyType: CompanyType | '';
+  /** Mã tỉnh/thành từ `GET addresses/provinces`. null là không lọc. */
+  provinceCode?: number | null;
+  sortBy?: CompanySortField;
+  sortDirection?: SortDirection;
   page: number;
   size: number;
+}
+
+/**
+ * Trường sắp xếp backend chấp nhận (`normalizeSortBy` của AdminCompanyController;
+ * trường lạ bị lặng lẽ đổi về createdAt). Bỏ `tradeName`, `taxCode`,
+ * `companyType`, `verificationStatus`: hai cái sau đã có bộ lọc, hai cái đầu
+ * không phải câu hỏi người tra cứu thật sự đặt ra.
+ */
+export type CompanySortField = 'createdAt' | 'lastModifiedAt' | 'name';
+
+/** Cặp trường + chiều ghép sẵn, như USER_SORTS. Cách đầu là mặc định của backend nên không gửi. */
+export const COMPANY_SORTS: {key: string; sortBy: CompanySortField; sortDirection: SortDirection}[] = [
+  {key: 'createdAt-desc', sortBy: 'createdAt', sortDirection: 'desc'},
+  {key: 'createdAt-asc', sortBy: 'createdAt', sortDirection: 'asc'},
+  {key: 'lastModifiedAt-desc', sortBy: 'lastModifiedAt', sortDirection: 'desc'},
+  {key: 'name-asc', sortBy: 'name', sortDirection: 'asc'}
+];
+
+/** Một tỉnh/thành của `GET addresses/provinces` — danh sách phẳng, không phân trang. */
+export interface Province {
+  code: number;
+  name: string;
+  nameEn: string | null;
+  divisionType: string | null;
 }
 
 /** Body của `PATCH admin/companies/{id}/verification-status`. Cả ba đều bắt buộc. */

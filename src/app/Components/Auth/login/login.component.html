@@ -49,10 +49,8 @@
       </div>
 
       <button type="submit" class="auth-button">{{ 'login.submit' | translate }}</button>
-      <p class="auth-footer">
-        {{ 'login.noAccount' | translate }}
-        <a href="/register">{{ 'login.goRegister' | translate }}</a>
-      </p>
+      <!-- Trang quản trị không cho tự đăng ký: tài khoản admin do người
+           quản trị cấp, nên không mời đăng ký ở đây. -->
     </form>
 
     <img class="auth-art" src="assets/mascot/robot-hello.svg"

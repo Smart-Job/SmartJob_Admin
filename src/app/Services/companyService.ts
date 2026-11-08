@@ -44,6 +44,17 @@ export class CompanyService {
     if (query.companyType) {
       params = params.set('companyType', query.companyType);
     }
+    // So với null chứ không lấy falsy: mã tỉnh là số, đừng để một mã 0 (nếu
+    // có) bị nuốt mất.
+    if (query.provinceCode !== null && query.provinceCode !== undefined) {
+      params = params.set('provinceCode', query.provinceCode);
+    }
+    if (query.sortBy) {
+      params = params.set('sortBy', query.sortBy);
+    }
+    if (query.sortDirection) {
+      params = params.set('sortDirection', query.sortDirection);
+    }
 
     return this.http.get<ResponseBackend>(this.apiUrl,
       {headers: buildHeaders(this.idToken), params});

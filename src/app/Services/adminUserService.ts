@@ -55,6 +55,16 @@ export class AdminUserService {
     if (query.emailVerified !== null) {
       params = params.set('emailVerified', query.emailVerified);
     }
+    // Khoảng ngày và sắp xếp: chỉ gửi khi có. Backend đọc các mốc ngày là
+    // Instant, nên chuỗi rỗng thành 400 chứ không phải "không lọc".
+    const optional: (keyof UserSearch)[] = ['createdFrom', 'createdTo', 'lastLoginFrom',
+      'lastLoginTo', 'sortBy', 'sortDirection'];
+    for (const key of optional) {
+      const value = query[key];
+      if (typeof value === 'string' && value !== '') {
+        params = params.set(key, value);
+      }
+    }
 
     return this.http.get<ResponseBackend>(this.apiUrl,
       {headers: buildHeaders(this.idToken), params});

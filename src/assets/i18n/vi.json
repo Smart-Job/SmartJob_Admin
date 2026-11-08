@@ -403,7 +403,21 @@
     "totalItems": "{{count}} người dùng",
     "notFound": "Không tìm thấy tài khoản này.",
     "loadFailed": "Không tải được người dùng",
-    "noPermission": "Tài khoản không có quyền quản lý người dùng."
+    "noPermission": "Tài khoản không có quyền quản lý người dùng.",
+    "sortLabel": "Sắp xếp",
+    "sort": {
+      "createdAt-desc": "Mới tạo trước",
+      "createdAt-asc": "Cũ nhất trước",
+      "lastLoginAt-desc": "Đăng nhập gần nhất",
+      "lastLoginAt-asc": "Lâu chưa đăng nhập",
+      "fullName-asc": "Tên A–Z",
+      "email-asc": "Email A–Z"
+    },
+    "filterCreated": "Ngày tạo",
+    "filterLastLogin": "Đăng nhập",
+    "rangeFrom": "từ ngày",
+    "rangeTo": "tới ngày",
+    "rangeReversed": "Ngày bắt đầu đang sau ngày kết thúc. Sửa lại khoảng ngày để tìm."
   },
   "co": {
     "section": "Doanh nghiệp",
@@ -499,7 +513,16 @@
       "WITHDRAWN": "Đã rút"
     },
     "licenceTitle": "Giấy phép kinh doanh",
-    "overviewFailed": "Không tải được số liệu hoạt động."
+    "overviewFailed": "Không tải được số liệu hoạt động.",
+    "province": "Tỉnh/thành",
+    "provinceAll": "Mọi tỉnh/thành",
+    "sortLabel": "Sắp xếp",
+    "sort": {
+      "createdAt-desc": "Mới tạo trước",
+      "createdAt-asc": "Cũ nhất trước",
+      "lastModifiedAt-desc": "Cập nhật gần nhất",
+      "name-asc": "Tên A–Z"
+    }
   },
   "risk": {
     "title": "AI rà soát",
@@ -945,6 +968,7 @@
     "freeLocked": "Gói miễn phí luôn 0đ và luôn bật — backend không cho đổi.",
     "reasonTooShort": "Lý do phải có ít nhất {{min}} ký tự.",
     "reasonLength": "{{n}}/{{min}} ký tự tối thiểu",
-    "plansEmptyHint": "Doanh nghiệp chỉ đăng ký được khi có ít nhất một gói."
+    "plansEmptyHint": "Doanh nghiệp chỉ đăng ký được khi có ít nhất một gói.",
+    "rangeReversed": "Ngày bắt đầu đang sau ngày kết thúc. Sửa lại khoảng ngày để tìm."
   }
 }

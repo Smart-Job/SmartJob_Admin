@@ -40,6 +40,35 @@
   color: $muted;
 }
 
+// Sắp xếp không phải bộ lọc nên đứng tách về cuối dải, khỏi lẫn với chip.
+.filter-sort {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-left: auto;
+
+  .fld-label {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .fld {
+    width: auto;
+    min-width: 190px;
+  }
+}
+
+.fld-date {
+  width: 150px;
+}
+
+// Dòng nhắc khoảng ngược (màu chữ từ .fld-bad) chiếm trọn một dòng của dải,
+// ngay dưới các ô ngày.
+.range-bad {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
 .sep {
   padding: 0 6px;
   color: $faint;

@@ -179,9 +179,43 @@ export interface UserSearch {
   role: UserKind | '';
   active: boolean | null;
   emailVerified: boolean | null;
+  /** Mốc ISO-8601 (xem Models/dateRange.ts). Bỏ trống thì không gửi. */
+  createdFrom?: string;
+  /** LOẠI TRỪ: backend so `createdAt < createdTo`. */
+  createdTo?: string;
+  lastLoginFrom?: string;
+  /** LOẠI TRỪ: backend so `lastLoginAt < lastLoginTo`. */
+  lastLoginTo?: string;
+  sortBy?: UserSortField;
+  sortDirection?: SortDirection;
   page: number;
   size: number;
 }
+
+export type SortDirection = 'asc' | 'desc';
+
+/**
+ * Trường sắp xếp backend chấp nhận (`normalizeSortBy` của
+ * AdminUserManagementController). Chỉ bày những trường có nghĩa với người
+ * tra cứu; `id`, `role`, `active`, `emailVerified` đã có bộ lọc riêng nên sắp
+ * theo chúng không giúp được gì thêm.
+ */
+export type UserSortField = 'createdAt' | 'lastLoginAt' | 'fullName' | 'email';
+
+/**
+ * Các cách sắp xếp bày trong ô chọn, mỗi cách là một cặp trường + chiều.
+ * Ghép sẵn thành cặp vì "lâu chưa đăng nhập" là một câu hỏi thật (tài khoản
+ * bỏ hoang), còn bắt chọn trường rồi chọn chiều ở hai ô là bắt người dùng tự
+ * ghép nghĩa. Cách đầu tiên trùng mặc định của backend nên không gửi.
+ */
+export const USER_SORTS: {key: string; sortBy: UserSortField; sortDirection: SortDirection}[] = [
+  {key: 'createdAt-desc', sortBy: 'createdAt', sortDirection: 'desc'},
+  {key: 'createdAt-asc', sortBy: 'createdAt', sortDirection: 'asc'},
+  {key: 'lastLoginAt-desc', sortBy: 'lastLoginAt', sortDirection: 'desc'},
+  {key: 'lastLoginAt-asc', sortBy: 'lastLoginAt', sortDirection: 'asc'},
+  {key: 'fullName-asc', sortBy: 'fullName', sortDirection: 'asc'},
+  {key: 'email-asc', sortBy: 'email', sortDirection: 'asc'}
+];
 
 export const USER_PAGE_SIZE = 20;
 export const USER_HISTORY_PAGE_SIZE = 10;

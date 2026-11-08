@@ -34,10 +34,18 @@
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'usr.clearFilters' | translate }}
       </button>
+
+      <!-- Sắp xếp là cặp trường + chiều ghép sẵn, xem USER_SORTS. -->
+      <label class="filter-sort">
+        <span class="fld-label">{{ 'usr.sortLabel' | translate }}</span>
+        <select class="fld" [ngModel]="sortKey" name="sort" (ngModelChange)="setSort($event)">
+          <option *ngFor="let s of sorts" [value]="s.key">{{ 'usr.sort.' + s.key | translate }}</option>
+        </select>
+      </label>
     </div>
 
-    <!-- Hai bo loc nay co trong spec va da kiem chung la loc that. KHONG co bo
-         loc theo `status`: backend lang le bo qua tham so do. -->
+    <!-- Mọi bộ lọc ở dải này đều đã soát trong mã backend (nhánh deploy) là lọc
+         thật. KHÔNG có bộ lọc theo `status`: backend lặng lẽ bỏ qua tham số đó. -->
     <div class="filters-more">
       <div class="filter-group">
         <span class="filter-label">{{ 'usr.filterState' | translate }}</span>
@@ -62,6 +70,34 @@
                   (click)="setEmailVerified(false)">{{ 'usr.unverified' | translate }}</button>
         </div>
       </div>
+
+      <!-- Hai khoảng ngày: đổi ô nào là tìm lại ngay, như các chip. Ngày "tới"
+           được tính trọn cả ngày (Models/dateRange.ts). -->
+      <div class="filter-group">
+        <span class="filter-label">{{ 'usr.filterCreated' | translate }}</span>
+        <input class="fld fld-date" type="date" name="createdFrom" [(ngModel)]="createdFrom"
+               [max]="createdTo || null" (change)="onSearch()"
+               [attr.aria-label]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeFrom' | translate)"/>
+        <span class="filter-label">&ndash;</span>
+        <input class="fld fld-date" type="date" name="createdTo" [(ngModel)]="createdTo"
+               [min]="createdFrom || null" (change)="onSearch()"
+               [attr.aria-label]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeTo' | translate)"/>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">{{ 'usr.filterLastLogin' | translate }}</span>
+        <input class="fld fld-date" type="date" name="lastLoginFrom" [(ngModel)]="lastLoginFrom"
+               [max]="lastLoginTo || null" (change)="onSearch()"
+               [attr.aria-label]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeFrom' | translate)"/>
+        <span class="filter-label">&ndash;</span>
+        <input class="fld fld-date" type="date" name="lastLoginTo" [(ngModel)]="lastLoginTo"
+               [min]="lastLoginFrom || null" (change)="onSearch()"
+               [attr.aria-label]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeTo' | translate)"/>
+      </div>
+
+      <p class="fld-bad range-bad" *ngIf="rangeReversed" role="alert">
+        {{ 'usr.rangeReversed' | translate }}
+      </p>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>

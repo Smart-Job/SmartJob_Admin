@@ -8,14 +8,17 @@ import {RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
   COMPANY_PAGE_SIZE,
+  COMPANY_SORTS,
   COMPANY_TYPES,
   COMPANY_VERIFICATION_STATUSES,
   CompanySummary,
   CompanyType,
   CompanyVerificationStatus,
+  Province,
   companyTone
 } from '../../../Models/company';
 import {ResponseBackend, readPagedItems} from '../../../Models/response';
+import {AddressService} from '../../../Services/addressService';
 import {CompanyService} from '../../../Services/companyService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
@@ -30,12 +33,19 @@ export class CompanyListComponent implements OnInit {
   readonly statuses = COMPANY_VERIFICATION_STATUSES;
   readonly types = COMPANY_TYPES;
   readonly tone = companyTone;
+  readonly sorts = COMPANY_SORTS;
 
   items: CompanySummary[] = [];
+  /** Để dựng ô chọn tỉnh/thành; hỏng thì giấu ô đó, không chặn màn. */
+  provinces: Province[] = [];
 
   keyword: string = '';
   status: CompanyVerificationStatus | '' = '';
   type: CompanyType | '' = '';
+  /** null là mọi tỉnh/thành. */
+  provinceCode: number | null = null;
+  /** Khoá trong COMPANY_SORTS. Cách đầu tiên là mặc định của backend. */
+  sortKey: string = COMPANY_SORTS[0].key;
 
   page: number = 0;
   size: number = COMPANY_PAGE_SIZE;
@@ -50,19 +60,41 @@ export class CompanyListComponent implements OnInit {
   }
 
   companyService: CompanyService = new CompanyService(this.http);
+  addressService: AddressService = new AddressService(this.http);
 
   ngOnInit(): void {
+    this.loadProvinces();
     this.load();
+  }
+
+  /** Phần phụ: chỉ để có danh sách tỉnh/thành lọc theo. */
+  private loadProvinces(): void {
+    this.addressService.provinces().subscribe({
+      next: (response: ResponseBackend) => {
+        this.provinces = response.success && Array.isArray(response.data) ? response.data : [];
+      },
+      error: () => {
+        this.provinces = [];
+      }
+    });
   }
 
   load(): void {
     this.loading = true;
     this.loadError = '';
 
+    // Cách sắp xếp mặc định trùng mặc định của backend nên không gửi.
+    const sort = this.sortKey !== COMPANY_SORTS[0].key
+      ? this.sorts.find(option => option.key === this.sortKey)
+      : undefined;
+
     this.companyService.search({
       keyword: this.keyword.trim(),
       verificationStatus: this.status,
       companyType: this.type,
+      provinceCode: this.provinceCode,
+      sortBy: sort?.sortBy,
+      sortDirection: sort?.sortDirection,
       page: this.page,
       size: this.size
     }).subscribe({
@@ -113,15 +145,35 @@ export class CompanyListComponent implements OnInit {
     this.onSearch();
   }
 
+  /**
+   * Ô chọn gắn [ngValue] nên thường nhận thẳng số hoặc null; vẫn ép kiểu lại
+   * cho chắc, vì backend đọc `provinceCode` là Long và một chuỗi lạ sẽ thành 400.
+   */
+  setProvince(value: number | string | null): void {
+    const code = value === null || value === '' ? null : Number(value);
+    this.provinceCode = code !== null && Number.isFinite(code) ? code : null;
+    this.onSearch();
+  }
+
+  setSort(key: string): void {
+    if (this.sortKey === key) {
+      return;
+    }
+    this.sortKey = key;
+    this.onSearch();
+  }
+
   onSearch(): void {
     this.page = 0;
     this.load();
   }
 
+  // Sắp xếp không tính là bộ lọc nên "Bỏ bộ lọc" giữ nguyên thứ tự đang chọn.
   onClearFilters(): void {
     this.keyword = '';
     this.status = '';
     this.type = '';
+    this.provinceCode = null;
     this.onSearch();
   }
 
@@ -135,7 +187,8 @@ export class CompanyListComponent implements OnInit {
   }
 
   get hasFilter(): boolean {
-    return this.keyword.trim() !== '' || this.status !== '' || this.type !== '';
+    return this.keyword.trim() !== '' || this.status !== '' || this.type !== ''
+      || this.provinceCode !== null;
   }
 
   /**

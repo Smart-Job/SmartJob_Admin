@@ -32,9 +32,21 @@
         </button>
       </div>
 
+      <!-- Cùng kiểu ô số doanh nghiệp với màn phút gọi và đăng ký gói. -->
+      <div class="filter-group">
+        <label class="filter-label" for="companyId">{{ 'pay.filterCompany' | translate }}</label>
+        <input class="fld fld-id" id="companyId" name="companyId" type="text" inputmode="numeric"
+               [(ngModel)]="companyIdText" (keyup.enter)="onSearch()"
+               [placeholder]="'pay.companyIdPlaceholder' | translate"/>
+      </div>
+
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'pay.clearFilters' | translate }}
       </button>
+
+      <p class="fld-bad range-bad" *ngIf="rangeReversed" role="alert">
+        {{ 'pay.rangeReversed' | translate }}
+      </p>
     </div>
 
     <div class="filters">

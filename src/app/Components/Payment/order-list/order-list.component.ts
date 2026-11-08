@@ -18,6 +18,7 @@ import {
   PaymentOrder,
   orderTone
 } from '../../../Models/payment';
+import {dayEndIso, dayStartIso, isReversedRange} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {readPayError} from '../../../Services/payApiError';
 import {PaymentService} from '../../../Services/paymentService';
@@ -43,6 +44,12 @@ export class OrderListComponent implements OnInit {
   code: string = '';
   from: string = '';
   to: string = '';
+  /**
+   * Ô số doanh nghiệp, gõ tay — cùng kiểu với màn phút gọi và màn đăng ký gói
+   * của khu này. Cổng chưa có ô chọn doanh nghiệp nào để dùng lại, và số hiệu
+   * thì đọc được ngay trên hàng ("Doanh nghiệp #12") khi tên còn trống.
+   */
+  companyIdText: string = '';
 
   page: number = 0;
   size: number = PAYMENT_PAGE_SIZE;
@@ -63,6 +70,10 @@ export class OrderListComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; dòng nhắc dưới ô ngày đã nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
 
@@ -73,9 +84,12 @@ export class OrderListComponent implements OnInit {
       gateway: this.gateway || undefined,
       reviewRequired: this.reviewRequired ?? undefined,
       code: this.code.trim() || undefined,
-      // Ô ngày trả 'yyyy-MM-dd'; backend khai date-time nên nối thêm giờ.
-      from: this.from ? this.from + 'T00:00:00Z' : undefined,
-      to: this.to ? this.to + 'T23:59:59Z' : undefined
+      // Ô ngày trả 'yyyy-MM-dd'. Đổi theo giờ địa phương, và `to` là 00:00 của
+      // ngày hôm sau vì backend so `createdAt < to` — trước đây nối cứng
+      // 'T23:59:59Z' nên lệch 7 tiếng và rơi mất giây cuối ngày.
+      from: dayStartIso(this.from),
+      to: dayEndIso(this.to),
+      companyId: this.companyId ?? undefined
     }).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
@@ -106,6 +120,17 @@ export class OrderListComponent implements OnInit {
   }
 
   /* ---------- Bộ lọc ---------- */
+
+  /** Ô số doanh nghiệp người dùng gõ tay, nên số rác phải bỏ qua. */
+  get companyId(): number | null {
+    const value = Number(this.companyIdText.trim());
+    return this.companyIdText.trim() !== '' && Number.isInteger(value) && value > 0
+      ? value : null;
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.from, this.to);
+  }
 
   setStatus(value: OrderStatus | ''): void {
     if (this.status === value) {
@@ -143,12 +168,14 @@ export class OrderListComponent implements OnInit {
     this.code = '';
     this.from = '';
     this.to = '';
+    this.companyIdText = '';
     this.onSearch();
   }
 
   get hasFilter(): boolean {
     return this.status !== '' || this.gateway !== '' || this.reviewRequired !== null
-      || this.code.trim() !== '' || this.from !== '' || this.to !== '';
+      || this.code.trim() !== '' || this.from !== '' || this.to !== ''
+      || this.companyIdText.trim() !== '';
   }
 
   /* ---------- Hiển thị ---------- */

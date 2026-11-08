@@ -403,7 +403,21 @@
     "totalItems": "{{count}} users",
     "notFound": "That account could not be found.",
     "loadFailed": "Could not load users",
-    "noPermission": "This account cannot manage users."
+    "noPermission": "This account cannot manage users.",
+    "sortLabel": "Sort",
+    "sort": {
+      "createdAt-desc": "Newest first",
+      "createdAt-asc": "Oldest first",
+      "lastLoginAt-desc": "Recently signed in",
+      "lastLoginAt-asc": "Longest since sign-in",
+      "fullName-asc": "Name A–Z",
+      "email-asc": "Email A–Z"
+    },
+    "filterCreated": "Created",
+    "filterLastLogin": "Last sign-in",
+    "rangeFrom": "from",
+    "rangeTo": "to",
+    "rangeReversed": "The start date is after the end date. Fix the range to search."
   },
   "co": {
     "section": "Companies",
@@ -499,7 +513,16 @@
       "WITHDRAWN": "Withdrawn"
     },
     "licenceTitle": "Business licence",
-    "overviewFailed": "Could not load the activity figures."
+    "overviewFailed": "Could not load the activity figures.",
+    "province": "Province",
+    "provinceAll": "All provinces",
+    "sortLabel": "Sort",
+    "sort": {
+      "createdAt-desc": "Newest first",
+      "createdAt-asc": "Oldest first",
+      "lastModifiedAt-desc": "Recently updated",
+      "name-asc": "Name A–Z"
+    }
   },
   "risk": {
     "title": "AI review",
@@ -945,6 +968,7 @@
     "freeLocked": "The free plan is always 0 VND and always on — the backend does not allow changing it.",
     "reasonTooShort": "The reason must be at least {{min}} characters.",
     "reasonLength": "{{n}}/{{min}} characters minimum",
-    "plansEmptyHint": "Companies can only subscribe once at least one plan exists."
+    "plansEmptyHint": "Companies can only subscribe once at least one plan exists.",
+    "rangeReversed": "The start date is after the end date. Fix the range to search."
   }
 }

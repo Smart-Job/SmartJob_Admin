@@ -39,8 +39,15 @@
   color: $muted;
 }
 
-.fld-date {
+.fld-date,
+.fld-id {
   width: 150px;
+}
+
+// Dòng nhắc khoảng ngày ngược (màu chữ từ .fld-bad) chiếm trọn một dòng của dải.
+.range-bad {
+  flex-basis: 100%;
+  margin-top: 0;
 }
 
 // Mã đơn đứng trước tên công ty: đây là thứ người ta tra theo.
