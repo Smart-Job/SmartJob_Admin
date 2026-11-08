@@ -28,6 +28,11 @@
           {{ 'vrf.status.' + s | translate }}
         </button>
       </div>
+
+      <!-- Ngày nộp hồ sơ (submittedAt) — trục mà hàng đợi đang xếp theo. -->
+      <app-date-range label="common.filterSubmitted"
+                      [(from)]="submittedFrom" [(to)]="submittedTo"
+                      (changed)="onSearch()"></app-date-range>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
@@ -35,19 +40,23 @@
     <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
 
     <div class="state" *ngIf="!loading && !loadError && !items.length">
-      <p *ngIf="status === 'PENDING' && !hasKeyword">{{ 'vrf.emptyPending' | translate }}</p>
-      <p *ngIf="status !== 'PENDING' || hasKeyword">{{ 'vrf.emptyOther' | translate }}</p>
-      <!-- Mỗi kiểu rỗng một bước tiếp: có từ khoá thì bỏ từ khoá; đang xem trạng
-           thái khác thì quay về việc đang chờ; hàng đợi sạch thì xem lại đã duyệt. -->
+      <p *ngIf="status === 'PENDING' && !hasKeyword && !hasRange">{{ 'vrf.emptyPending' | translate }}</p>
+      <p *ngIf="status !== 'PENDING' || hasKeyword || hasRange">{{ 'vrf.emptyOther' | translate }}</p>
+      <!-- Mỗi kiểu rỗng một bước tiếp: có từ khoá/khoảng ngày thì bỏ chúng; đang
+           xem trạng thái khác thì quay về việc đang chờ; hàng đợi sạch thì xem lại
+           đã duyệt. -->
       <div class="state-act">
         <button type="button" class="link-act" *ngIf="hasKeyword" (click)="clearKeyword()">
           {{ 'vrf.clearKeyword' | translate }}
         </button>
-        <button type="button" class="link-act" *ngIf="!hasKeyword && status !== 'PENDING'"
+        <button type="button" class="link-act" *ngIf="hasRange" (click)="clearRange()">
+          {{ 'vrf.clearRange' | translate }}
+        </button>
+        <button type="button" class="link-act" *ngIf="!hasKeyword && !hasRange && status !== 'PENDING'"
                 (click)="setStatus('PENDING')">
           {{ 'vrf.backToPending' | translate }}
         </button>
-        <button type="button" class="link-act" *ngIf="!hasKeyword && status === 'PENDING'"
+        <button type="button" class="link-act" *ngIf="!hasKeyword && !hasRange && status === 'PENDING'"
                 (click)="setStatus('APPROVED')">
           {{ 'vrf.seeApproved' | translate }}
         </button>

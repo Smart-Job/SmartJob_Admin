@@ -117,6 +117,9 @@ export interface CallBillingSearch {
   companyId?: number;
   /** Chỉ lấy buổi gọi quá hạn mức phút. */
   shortfallOnly?: boolean;
+  /** Khoảng ngày tạo bản ghi phút gọi: From bao gồm, To LOẠI TRỪ, ISO có múi giờ. */
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 /**

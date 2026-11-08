@@ -10,6 +10,7 @@ import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {
   CompanySubscription,
@@ -21,12 +22,13 @@ import {
 } from '../../../Models/subscription';
 import {readPayError} from '../../../Services/payApiError';
 import {SubscriptionService} from '../../../Services/subscriptionService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 @Component({
   selector: 'app-subscription-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, DateRangeComponent],
   templateUrl: './subscription-list.component.html',
   styleUrl: './subscription-list.component.scss'
 })
@@ -44,6 +46,10 @@ export class SubscriptionListComponent implements OnInit {
   planCode: string = '';
   expiringWithinDays: number | null = null;
   companyIdText: string = '';
+  // Khoảng ngày TẠO đăng ký (createdAt), giữ 'yyyy-MM-dd' của ô nhập; đổi sang
+  // mốc ISO (To LOẠI TRỪ) lúc gửi. Khác hẳn "sắp hết hạn", vốn nhìn vào endsAt.
+  createdFrom: string = '';
+  createdTo: string = '';
 
   page: number = 0;
   size: number = SUBSCRIPTION_PAGE_SIZE;
@@ -77,6 +83,10 @@ export class SubscriptionListComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
 
@@ -86,7 +96,9 @@ export class SubscriptionListComponent implements OnInit {
       status: this.status || undefined,
       planCode: this.planCode || undefined,
       expiringWithinDays: this.expiringWithinDays ?? undefined,
-      companyId: this.companyId ?? undefined
+      companyId: this.companyId ?? undefined,
+      createdFrom: rangeFromIso(this.createdFrom),
+      createdTo: rangeToExclusiveIso(this.createdTo)
     }).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
@@ -161,12 +173,19 @@ export class SubscriptionListComponent implements OnInit {
     this.planCode = '';
     this.expiringWithinDays = null;
     this.companyIdText = '';
+    this.createdFrom = '';
+    this.createdTo = '';
     this.onSearch();
   }
 
   get hasFilter(): boolean {
     return this.status !== '' || this.planCode !== ''
-      || this.expiringWithinDays !== null || this.companyIdText.trim() !== '';
+      || this.expiringWithinDays !== null || this.companyIdText.trim() !== ''
+      || this.createdFrom !== '' || this.createdTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo);
   }
 
   /* ---------- Hiển thị ---------- */

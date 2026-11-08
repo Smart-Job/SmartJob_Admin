@@ -43,6 +43,11 @@
         </button>
       </div>
 
+      <!-- Ngày tạo bản ghi phút gọi (createdAt). -->
+      <app-date-range label="common.filterCreated"
+                      [(from)]="createdFrom" [(to)]="createdTo"
+                      (changed)="onSearch()"></app-date-range>
+
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'pay.clearFilters' | translate }}
       </button>

@@ -167,6 +167,9 @@ export interface CompanySearch {
   companyType: CompanyType | '';
   /** Mã tỉnh/thành từ `GET addresses/provinces`. null là không lọc. */
   provinceCode?: number | null;
+  /** Khoảng ngày tạo doanh nghiệp: From bao gồm, To LOẠI TRỪ, ISO có múi giờ. Rỗng thì không gửi. */
+  createdFrom?: string;
+  createdTo?: string;
   sortBy?: CompanySortField;
   sortDirection?: SortDirection;
   page: number;

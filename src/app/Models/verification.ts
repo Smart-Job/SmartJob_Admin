@@ -49,6 +49,9 @@ export interface VerificationSearch {
   keyword: string;
   page: number;
   size: number;
+  /** Khoảng ngày NỘP hồ sơ (submittedAt): From bao gồm, To LOẠI TRỪ, ISO có múi giờ. */
+  submittedFrom?: string;
+  submittedTo?: string;
 }
 
 export const VERIFICATION_PAGE_SIZE = 20;

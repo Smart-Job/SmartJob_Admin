@@ -7,6 +7,7 @@ import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {
   VERIFICATION_PAGE_SIZE,
@@ -18,6 +19,7 @@ import {
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {VerificationService} from '../../../Services/verificationService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
@@ -28,7 +30,7 @@ type Pending = {id: number; kind: 'approve' | 'reject'};
   selector: 'app-verification-queue',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent,
-    DocViewComponent],
+    DocViewComponent, DateRangeComponent],
   templateUrl: './verification-queue.component.html',
   styleUrl: './verification-queue.component.scss'
 })
@@ -41,6 +43,11 @@ export class VerificationQueueComponent implements OnInit {
   // Backend mặc định PENDING, và đó cũng là việc cần làm nên để nguyên.
   status: VerificationStatus = 'PENDING';
   keyword: string = '';
+  // Khoảng ngày NỘP hồ sơ, giữ 'yyyy-MM-dd' của ô nhập; đổi sang mốc ISO (To
+  // LOẠI TRỪ) lúc gửi. Lọc theo ngày nộp chứ không theo ngày tạo công ty: hàng
+  // đợi xếp theo submittedAt, và câu hỏi của người duyệt là "hồ sơ nộp tuần này".
+  submittedFrom: string = '';
+  submittedTo: string = '';
 
   page: number = 0;
   size: number = VERIFICATION_PAGE_SIZE;
@@ -73,6 +80,10 @@ export class VerificationQueueComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
     this.closeAsk();
@@ -80,6 +91,8 @@ export class VerificationQueueComponent implements OnInit {
     this.verificationService.search({
       status: this.status,
       keyword: this.keyword.trim(),
+      submittedFrom: rangeFromIso(this.submittedFrom),
+      submittedTo: rangeToExclusiveIso(this.submittedTo),
       page: this.page,
       size: this.size
     }).subscribe({
@@ -218,6 +231,21 @@ export class VerificationQueueComponent implements OnInit {
 
   get hasKeyword(): boolean {
     return this.keyword.trim() !== '';
+  }
+
+  get hasRange(): boolean {
+    return this.submittedFrom !== '' || this.submittedTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.submittedFrom, this.submittedTo);
+  }
+
+  /** Bước tiếp của màn rỗng vì khoảng ngày: bỏ khoảng ngày, giữ trạng thái và từ khoá. */
+  clearRange(): void {
+    this.submittedFrom = '';
+    this.submittedTo = '';
+    this.onSearch();
   }
 
   /** Bước tiếp của màn rỗng vì từ khoá: bỏ từ khoá, giữ trạng thái đang chọn. */

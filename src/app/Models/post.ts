@@ -193,6 +193,9 @@ export interface PostFilter {
   /** Id TÀI KHOẢN người đăng, không phải id doanh nghiệp. */
   employerId?: number;
   publicationHeld?: boolean;
+  /** Khoảng ngày tạo tin: From bao gồm, To LOẠI TRỪ, ISO có múi giờ (Models/dateRange.ts). */
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 export const POST_PAGE_SIZE = 20;

@@ -1,0 +1,32 @@
+// Cùng số đo với .filter-group / .filter-label / .fld-date của màn người dùng,
+// để khoảng ngày ở mọi màn trông như một. Ô .fld và màu .fld-bad lấy từ
+// styles/_work.scss (màn cha luôn nằm dưới .work).
+
+@use '../../../../styles/tokens' as *;
+
+// Không tự tạo hộp: hai khối bên dưới là phần tử con trực tiếp của dải flex ở màn cha.
+:host {
+  display: contents;
+}
+
+.range {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.range-label {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.range-day {
+  width: 150px;
+}
+
+// Dòng nhắc khoảng ngược chiếm trọn một dòng của dải, ngay dưới các ô ngày.
+.range-bad {
+  flex-basis: 100%;
+  margin: 0;
+}

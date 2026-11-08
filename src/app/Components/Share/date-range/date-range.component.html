@@ -1,0 +1,18 @@
+<!-- Khuôn giống hệt khoảng ngày ở màn người dùng. Ngày "tới" được tính trọn cả
+     ngày khi màn cha đổi sang mốc gửi đi (Models/dateRange.ts). -->
+<div class="range">
+  <span class="range-label">{{ label | translate }}</span>
+  <input class="fld range-day" type="date" [ngModel]="from" (ngModelChange)="setFrom($event)"
+         [ngModelOptions]="{standalone: true}"
+         [max]="to || null" (change)="changed.emit()"
+         [attr.aria-label]="(label | translate) + ' — ' + ('common.rangeFrom' | translate)"/>
+  <span class="range-label">&ndash;</span>
+  <input class="fld range-day" type="date" [ngModel]="to" (ngModelChange)="setTo($event)"
+         [ngModelOptions]="{standalone: true}"
+         [min]="from || null" (change)="changed.emit()"
+         [attr.aria-label]="(label | translate) + ' — ' + ('common.rangeTo' | translate)"/>
+</div>
+
+<p class="fld-bad range-bad" *ngIf="reversed" role="alert">
+  {{ 'common.rangeReversed' | translate }}
+</p>

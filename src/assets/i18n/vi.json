@@ -8,7 +8,12 @@
     "loading": "Đang tải...",
     "systemError": "Lỗi hệ thống",
     "networkError": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
-    "close": "Đóng"
+    "close": "Đóng",
+    "filterCreated": "Ngày tạo",
+    "filterSubmitted": "Ngày nộp",
+    "rangeFrom": "từ ngày",
+    "rangeTo": "tới ngày",
+    "rangeReversed": "Ngày bắt đầu đang sau ngày kết thúc. Sửa lại khoảng ngày để tìm."
   },
   "menu": {
     "mainNav": "Điều hướng chính",
@@ -317,6 +322,7 @@
     "docTitle": "Giấy phép kinh doanh đã nộp",
     "historyFailed": "Không tải được lịch sử xử lý.",
     "clearKeyword": "Bỏ từ khoá",
+    "clearRange": "Bỏ khoảng ngày",
     "backToPending": "Về yêu cầu đang chờ",
     "seeApproved": "Xem yêu cầu đã duyệt"
   },

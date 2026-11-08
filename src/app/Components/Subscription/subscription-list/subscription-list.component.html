@@ -61,6 +61,11 @@
         </button>
       </div>
 
+      <!-- Ngày tạo đăng ký (createdAt) — khác "sắp hết hạn" ở dải trên, vốn nhìn endsAt. -->
+      <app-date-range label="common.filterCreated"
+                      [(from)]="createdFrom" [(to)]="createdTo"
+                      (changed)="onSearch()"></app-date-range>
+
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'pay.clearFilters' | translate }}
       </button>

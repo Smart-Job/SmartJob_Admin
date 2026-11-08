@@ -82,6 +82,9 @@ export interface ResumeTemplateSearch {
   active: boolean | null;
   page: number;
   size: number;
+  /** Khoảng ngày tạo mẫu: From bao gồm, To LOẠI TRỪ, ISO có múi giờ. undefined thì JSON bỏ hẳn trường. */
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 /** Trang bắt đầu từ 0; size backend nhận 1..100. */

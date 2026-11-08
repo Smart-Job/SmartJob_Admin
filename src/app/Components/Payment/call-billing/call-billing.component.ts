@@ -19,17 +19,19 @@ import {
   billingTone,
   canSettle
 } from '../../../Models/payment';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {readPayError} from '../../../Services/payApiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 @Component({
   selector: 'app-call-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeComponent],
   templateUrl: './call-billing.component.html',
   styleUrl: './call-billing.component.scss'
 })
@@ -43,6 +45,10 @@ export class CallBillingComponent implements OnInit {
   status: CallBillingStatus | '' = '';
   shortfallOnly: boolean | null = null;
   companyIdText: string = '';
+  // Khoảng ngày TẠO bản ghi phút gọi, giữ 'yyyy-MM-dd' của ô nhập; đổi sang mốc
+  // ISO (To LOẠI TRỪ) lúc gửi — để khoanh "các buổi hỏng tuần trước" mà quyết toán.
+  createdFrom: string = '';
+  createdTo: string = '';
 
   page: number = 0;
   size: number = PAYMENT_PAGE_SIZE;
@@ -71,6 +77,10 @@ export class CallBillingComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
     this.closeAsk();
@@ -80,7 +90,9 @@ export class CallBillingComponent implements OnInit {
       size: this.size,
       status: this.status || undefined,
       shortfallOnly: this.shortfallOnly ?? undefined,
-      companyId: this.companyId ?? undefined
+      companyId: this.companyId ?? undefined,
+      createdFrom: rangeFromIso(this.createdFrom),
+      createdTo: rangeToExclusiveIso(this.createdTo)
     }).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
@@ -185,12 +197,19 @@ export class CallBillingComponent implements OnInit {
     this.status = '';
     this.shortfallOnly = null;
     this.companyIdText = '';
+    this.createdFrom = '';
+    this.createdTo = '';
     this.onSearch();
   }
 
   get hasFilter(): boolean {
     return this.status !== '' || this.shortfallOnly !== null
-      || this.companyIdText.trim() !== '';
+      || this.companyIdText.trim() !== ''
+      || this.createdFrom !== '' || this.createdTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo);
   }
 
   /* ---------- Hiển thị ---------- */

@@ -34,6 +34,56 @@ export function dayEndIso(day: string | null | undefined): string | undefined {
   return date.toISOString();
 }
 
+/* ---------- Khoảng thời gian kiểu mới (BaseFilter của backend) ---------- */
+//
+// Đợt backend thêm bộ lọc thời gian cho các danh sách còn lại (tin, doanh
+// nghiệp, hồ sơ xác minh, đăng ký gói, phút gọi, mẫu CV) quy ước rõ: `*From`
+// BAO GỒM, `*To` LOẠI TRỪ, và gửi ISO-8601 kèm múi giờ địa phương, kiểu
+// '2026-11-01T00:00:00+07:00'. Về thời điểm thì giống hệt hai hàm trên (cùng
+// một Instant), chỉ khác cách viết: giữ giờ địa phương để log/URL đọc ra đúng
+// ngày người dùng đã chọn, thay vì '...T17:00:00.000Z' của hôm trước.
+//
+// Hai hàm cũ để nguyên cho người dùng/đơn thanh toán — các màn đó và spec của
+// chúng đang so khớp đúng dạng UTC.
+//
+// LƯU Ý khi đi vào query string (GET): dấu '+' của múi giờ phải đi dưới dạng
+// %2B, nếu không server đọc thành dấu cách và trả 400. HttpParams của Angular
+// 17 giữ nguyên %2B (bảng un-escape của nó không có '+'), nên đừng tự ghép
+// chuỗi query bằng tay hay đổi sang encoder "nới" hơn.
+
+function pad(value: number): string {
+  return String(Math.abs(value)).padStart(2, '0');
+}
+
+/** Date -> 'yyyy-MM-ddTHH:mm:ss+07:00' theo múi giờ của trình duyệt TẠI NGÀY ĐÓ (tính cả giờ mùa hè). */
+export function toOffsetIso(date: Date): string {
+  // getTimezoneOffset trả số phút UTC trừ giờ địa phương, nên dấu ngược lại.
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? '+' : '-';
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+    + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds())
+    + sign + pad(Math.trunc(offset / 60)) + ':' + pad(offset % 60);
+}
+
+/** Mốc `*From` (bao gồm): 00:00 giờ địa phương của ngày đó. Rỗng/hỏng -> undefined để bỏ khỏi request. */
+export function rangeFromIso(day: string | null | undefined): string | undefined {
+  const date = parseDay(day);
+  return date ? toOffsetIso(date) : undefined;
+}
+
+/**
+ * Mốc `*To` LOẠI TRỪ: 00:00 của ngày SAU ngày đã chọn. Backend so `< To`, nên
+ * gửi đúng ngày đã chọn là đánh rơi trọn ngày đó, còn 23:59:59 thì rơi giây cuối.
+ */
+export function rangeToExclusiveIso(day: string | null | undefined): string | undefined {
+  const date = parseDay(day);
+  if (!date) {
+    return undefined;
+  }
+  date.setDate(date.getDate() + 1);
+  return toOffsetIso(date);
+}
+
 /**
  * Khoảng ngược (từ sau tới). Backend trả 400 cho khoảng ngược, nên màn hình
  * chặn trước và nói rõ lý do thay vì để người dùng đọc một lỗi chung chung.

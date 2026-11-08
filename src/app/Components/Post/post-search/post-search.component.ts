@@ -31,17 +31,20 @@ import {
   allowedActions,
   moderationTone
 } from '../../../Models/post';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {ResponseBackend, readSpringPage} from '../../../Models/response';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
 
 @Component({
   selector: 'app-post-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, PostRiskComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, PostRiskComponent,
+    DateRangeComponent],
   templateUrl: './post-search.component.html',
   styleUrl: './post-search.component.scss'
 })
@@ -57,6 +60,10 @@ export class PostSearchComponent implements OnInit, OnDestroy {
   moderationStatus: ModerationStatus | '' = '';
   // null là "không lọc"; `false` là giá trị lọc thật nên không dùng được falsy.
   publicationHeld: boolean | null = null;
+  // Khoảng ngày TẠO tin, giữ 'yyyy-MM-dd' của ô nhập; đổi sang mốc ISO (To LOẠI
+  // TRỪ) lúc gửi. Backend lọc trước phân trang nên totalElements vẫn đúng.
+  createdFrom: string = '';
+  createdTo: string = '';
 
   /** Phạm vi lấy từ địa chỉ, không đổi được tại chỗ — chỉ bỏ ra được. */
   companyId: number | null = null;
@@ -125,6 +132,10 @@ export class PostSearchComponent implements OnInit, OnDestroy {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
     this.closeAsk();
@@ -170,7 +181,9 @@ export class PostSearchComponent implements OnInit, OnDestroy {
       moderationStatus: this.moderationStatus || undefined,
       companyId: this.companyId ?? undefined,
       employerId: this.employerId ?? undefined,
-      publicationHeld: this.publicationHeld ?? undefined
+      publicationHeld: this.publicationHeld ?? undefined,
+      createdFrom: rangeFromIso(this.createdFrom),
+      createdTo: rangeToExclusiveIso(this.createdTo)
     };
   }
 
@@ -352,6 +365,8 @@ export class PostSearchComponent implements OnInit, OnDestroy {
     this.status = '';
     this.moderationStatus = '';
     this.publicationHeld = null;
+    this.createdFrom = '';
+    this.createdTo = '';
     this.onSearch();
   }
 
@@ -364,11 +379,16 @@ export class PostSearchComponent implements OnInit, OnDestroy {
     return this.keyword.trim() !== ''
       || this.status !== ''
       || this.moderationStatus !== ''
-      || this.publicationHeld !== null;
+      || this.publicationHeld !== null
+      || this.createdFrom !== '' || this.createdTo !== '';
   }
 
   get hasScope(): boolean {
     return this.companyId !== null || this.employerId !== null;
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo);
   }
 
   /* ---------- Rủi ro trên trang đang xem ---------- */

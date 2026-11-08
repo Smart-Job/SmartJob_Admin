@@ -175,6 +175,9 @@ export interface SubscriptionSearch {
   status?: SubscriptionStatus;
   /** Lọc những đăng ký sắp hết hạn trong N ngày. */
   expiringWithinDays?: number;
+  /** Khoảng ngày tạo đăng ký: From bao gồm, To LOẠI TRỪ, ISO có múi giờ. */
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 /** Một dòng đăng ký gói. */

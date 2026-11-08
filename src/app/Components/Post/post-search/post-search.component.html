@@ -76,6 +76,11 @@
                   (click)="setHeld(false)">{{ 'pm.notHeld' | translate }}</button>
         </div>
       </div>
+
+      <!-- Ngày tạo tin (createdAt), không phải ngày đăng: API admin chỉ có khoảng này. -->
+      <app-date-range label="common.filterCreated"
+                      [(from)]="createdFrom" [(to)]="createdTo"
+                      (changed)="onSearch()"></app-date-range>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>

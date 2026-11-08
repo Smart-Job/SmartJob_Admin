@@ -49,6 +49,15 @@ export class CompanyService {
     if (query.provinceCode !== null && query.provinceCode !== undefined) {
       params = params.set('provinceCode', query.provinceCode);
     }
+    // Backend đọc hai mốc là Instant: chuỗi rỗng thành 400 chứ không phải
+    // "không lọc", nên chỉ gửi khi có. Dấu '+' của múi giờ được HttpParams mã
+    // hoá thành %2B, server không đọc nhầm thành dấu cách.
+    if (query.createdFrom) {
+      params = params.set('createdFrom', query.createdFrom);
+    }
+    if (query.createdTo) {
+      params = params.set('createdTo', query.createdTo);
+    }
     if (query.sortBy) {
       params = params.set('sortBy', query.sortBy);
     }

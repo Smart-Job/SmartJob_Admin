@@ -8,7 +8,12 @@
     "loading": "Loading...",
     "systemError": "System error",
     "networkError": "Cannot reach the server. Check your connection and try again.",
-    "close": "Close"
+    "close": "Close",
+    "filterCreated": "Created",
+    "filterSubmitted": "Submitted",
+    "rangeFrom": "from",
+    "rangeTo": "to",
+    "rangeReversed": "The start date is after the end date. Fix the range to search."
   },
   "menu": {
     "mainNav": "Main navigation",
@@ -317,6 +322,7 @@
     "docTitle": "Submitted business licence",
     "historyFailed": "Could not load the review history.",
     "clearKeyword": "Clear keyword",
+    "clearRange": "Clear date range",
     "backToPending": "Back to pending requests",
     "seeApproved": "See approved requests"
   },

@@ -38,6 +38,13 @@ export class VerificationService {
     if (query.keyword) {
       params = params.set('keyword', query.keyword);
     }
+    // Khoảng ngày nộp: backend đọc Instant nên chuỗi rỗng là 400 — chỉ gửi khi có.
+    if (query.submittedFrom) {
+      params = params.set('submittedFrom', query.submittedFrom);
+    }
+    if (query.submittedTo) {
+      params = params.set('submittedTo', query.submittedTo);
+    }
 
     return this.http.get<ResponseBackend>(this.apiUrl,
       {headers: buildHeaders(this.idToken), params});

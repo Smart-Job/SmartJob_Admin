@@ -7,6 +7,7 @@ import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {
   createSampleResume,
@@ -19,6 +20,7 @@ import {renderTemplate} from '../../../Services/cvTemplateRenderer';
 import {ResumeTemplateService} from '../../../Services/resumeTemplateService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 /** Giá trị của bộ lọc trạng thái. Chuỗi vì nó đi thẳng vào chip. */
@@ -31,7 +33,7 @@ type ShotState = 'loading' | 'ready' | 'none';
   selector: 'app-resume-template-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent,
-    AuthImageDirective],
+    AuthImageDirective, DateRangeComponent],
   templateUrl: './resume-template-list.component.html',
   styleUrl: './resume-template-list.component.scss'
 })
@@ -40,6 +42,10 @@ export class ResumeTemplateListComponent implements OnInit {
 
   keyword: string = '';
   activeFilter: ActiveFilter = '';
+  // Khoảng ngày TẠO mẫu, giữ 'yyyy-MM-dd' của ô nhập; đổi sang mốc ISO (To LOẠI
+  // TRỪ) lúc gửi. Để undefined khi trống: JSON.stringify bỏ hẳn trường đó.
+  createdFrom: string = '';
+  createdTo: string = '';
 
   page: number = 0;
   size: number = TEMPLATE_PAGE_SIZE;
@@ -88,6 +94,10 @@ export class ResumeTemplateListComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
 
@@ -95,6 +105,8 @@ export class ResumeTemplateListComponent implements OnInit {
       keyword: this.keyword.trim(),
       // null = lấy cả mẫu đang bật và đã tắt.
       active: this.activeFilter === '' ? null : this.activeFilter === 'true',
+      createdFrom: rangeFromIso(this.createdFrom),
+      createdTo: rangeToExclusiveIso(this.createdTo),
       page: this.page,
       size: this.size
     }).subscribe({
@@ -206,6 +218,8 @@ export class ResumeTemplateListComponent implements OnInit {
   onClearFilters(): void {
     this.keyword = '';
     this.activeFilter = '';
+    this.createdFrom = '';
+    this.createdTo = '';
     this.onSearch();
   }
 
@@ -276,7 +290,12 @@ export class ResumeTemplateListComponent implements OnInit {
   /* ---------- Trạng thái màn hình ---------- */
 
   get hasFilter(): boolean {
-    return this.keyword.trim() !== '' || this.activeFilter !== '';
+    return this.keyword.trim() !== '' || this.activeFilter !== ''
+      || this.createdFrom !== '' || this.createdTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo);
   }
 
   /**

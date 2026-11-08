@@ -17,15 +17,17 @@ import {
   Province,
   companyTone
 } from '../../../Models/company';
+import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {ResponseBackend, readPagedItems} from '../../../Models/response';
 import {AddressService} from '../../../Services/addressService';
 import {CompanyService} from '../../../Services/companyService';
+import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 @Component({
   selector: 'app-company-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, DateRangeComponent],
   templateUrl: './company-list.component.html',
   styleUrl: './company-list.component.scss'
 })
@@ -44,6 +46,10 @@ export class CompanyListComponent implements OnInit {
   type: CompanyType | '' = '';
   /** null là mọi tỉnh/thành. */
   provinceCode: number | null = null;
+  // Khoảng ngày tạo giữ nguyên 'yyyy-MM-dd' của ô nhập; chỉ đổi sang mốc ISO
+  // (To LOẠI TRỪ) lúc gửi đi, như màn người dùng.
+  createdFrom: string = '';
+  createdTo: string = '';
   /** Khoá trong COMPANY_SORTS. Cách đầu tiên là mặc định của backend. */
   sortKey: string = COMPANY_SORTS[0].key;
 
@@ -80,6 +86,10 @@ export class CompanyListComponent implements OnInit {
   }
 
   load(): void {
+    // Khoảng ngược thì backend trả 400; chặn ở đây, dòng nhắc dưới ô ngày nói lý do.
+    if (this.rangeReversed) {
+      return;
+    }
     this.loading = true;
     this.loadError = '';
 
@@ -93,6 +103,8 @@ export class CompanyListComponent implements OnInit {
       verificationStatus: this.status,
       companyType: this.type,
       provinceCode: this.provinceCode,
+      createdFrom: rangeFromIso(this.createdFrom),
+      createdTo: rangeToExclusiveIso(this.createdTo),
       sortBy: sort?.sortBy,
       sortDirection: sort?.sortDirection,
       page: this.page,
@@ -174,6 +186,8 @@ export class CompanyListComponent implements OnInit {
     this.status = '';
     this.type = '';
     this.provinceCode = null;
+    this.createdFrom = '';
+    this.createdTo = '';
     this.onSearch();
   }
 
@@ -188,7 +202,12 @@ export class CompanyListComponent implements OnInit {
 
   get hasFilter(): boolean {
     return this.keyword.trim() !== '' || this.status !== '' || this.type !== ''
-      || this.provinceCode !== null;
+      || this.provinceCode !== null
+      || this.createdFrom !== '' || this.createdTo !== '';
+  }
+
+  get rangeReversed(): boolean {
+    return isReversedRange(this.createdFrom, this.createdTo);
   }
 
   /**

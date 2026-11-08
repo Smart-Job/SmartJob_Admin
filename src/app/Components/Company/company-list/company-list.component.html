@@ -52,6 +52,11 @@
         </select>
       </label>
 
+      <!-- Ngày tạo doanh nghiệp: đổi ô nào là tìm lại ngay, như các chip. -->
+      <app-date-range label="common.filterCreated"
+                      [(from)]="createdFrom" [(to)]="createdTo"
+                      (changed)="onSearch()"></app-date-range>
+
       <button type="button" class="link-act" *ngIf="hasFilter" (click)="onClearFilters()">
         {{ 'co.clearFilters' | translate }}
       </button>
