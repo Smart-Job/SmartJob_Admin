@@ -1,0 +1,212 @@
+<!-- ---------- Tai khoan ---------- -->
+
+<section class="block" *ngIf="accounts">
+  <h2 class="sub-head">{{ 'dash.accountsTitle' | translate }}</h2>
+
+  <dl class="tiles">
+    <div>
+      <dt>{{ 'dash.total' | translate }}</dt>
+      <dd class="num">{{ num(accounts.summary.total) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.newInPeriod' | translate }}</dt>
+      <dd class="num">{{ num(accounts.summary.newInPeriod) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.locked' | translate }}</dt>
+      <dd class="num">{{ num(accounts.summary.locked) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.emailUnverified' | translate }}</dt>
+      <dd class="num">{{ num(accounts.summary.emailUnverified) }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="bar-head">{{ 'dash.byRole' | translate }}</h3>
+  <ul class="bars">
+    <li *ngFor="let r of rolesOf(accounts.summary.byRole)">
+      <span class="bar-key">{{ 'usr.kind.' + r.key | translate }}</span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, rolesOf(accounts.summary.byRole))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+</section>
+
+<!-- ---------- Doanh nghiep ---------- -->
+
+<section class="block" *ngIf="companies">
+  <h2 class="sub-head">{{ 'dash.companiesTitle' | translate }}</h2>
+
+  <dl class="tiles">
+    <div>
+      <dt>{{ 'dash.total' | translate }}</dt>
+      <dd class="num">{{ num(companies.summary.total) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.newInPeriod' | translate }}</dt>
+      <dd class="num">{{ num(companies.summary.newInPeriod) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.pendingVerification' | translate }}</dt>
+      <dd class="num">{{ num(companies.summary.pendingVerificationRequests) }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="bar-head">{{ 'dash.byVerification' | translate }}</h3>
+  <ul class="bars">
+    <li *ngFor="let r of coStatusOf(companies.summary.byVerificationStatus)">
+      <span class="bar-key">
+        <span class="stat" [attr.data-s]="tone(r.key)">
+          <span class="dot"></span>
+          {{ 'co.status.' + r.key | translate }}
+        </span>
+      </span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, coStatusOf(companies.summary.byVerificationStatus))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+
+  <ng-container *ngIf="companies.summary.oldestPendingRequests?.length">
+    <h3 class="bar-head">{{ 'dash.oldestPendingVerification' | translate }}</h3>
+    <ul class="rows">
+      <li class="row" *ngFor="let p of companies.summary.oldestPendingRequests">
+        <a class="row-open" [routerLink]="['/company-verification', p.requestId]"
+           [attr.aria-label]="p.companyName || ('co.noName' | translate)"></a>
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ p.companyName || ('co.noName' | translate) }}</p>
+            <p class="row-meta num">
+              {{ 'vrf.submittedAt' | translate }}
+              {{ p.submittedAt | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </ng-container>
+</section>
+
+<!-- ---------- Tin tuyen dung ---------- -->
+
+<section class="block" *ngIf="posts">
+  <h2 class="sub-head">{{ 'dash.postsTitle' | translate }}</h2>
+
+  <dl class="tiles">
+    <div>
+      <dt>{{ 'dash.total' | translate }}</dt>
+      <dd class="num">{{ num(posts.summary.total) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.newInPeriod' | translate }}</dt>
+      <dd class="num">{{ num(posts.summary.newInPeriod) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.visibleNow' | translate }}</dt>
+      <dd class="num">{{ num(posts.summary.visibleNow) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.pendingReview' | translate }}</dt>
+      <dd class="num">{{ num(posts.summary.pendingReview) }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="bar-head">{{ 'dash.byModeration' | translate }}</h3>
+  <ul class="bars">
+    <li *ngFor="let r of modStatusOf(posts.summary.byModerationStatus)">
+      <span class="bar-key">
+        <span class="stat" [attr.data-s]="tone(r.key)">
+          <span class="dot"></span>
+          {{ 'pm.status.' + r.key | translate }}
+        </span>
+      </span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, modStatusOf(posts.summary.byModerationStatus))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+
+  <h3 class="bar-head">{{ 'dash.byPostStatus' | translate }}</h3>
+  <ul class="bars">
+    <li *ngFor="let r of postStatusOf(posts.summary.byStatus)">
+      <span class="bar-key">{{ 'pm.postStatus.' + r.key | translate }}</span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, postStatusOf(posts.summary.byStatus))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+
+  <ng-container *ngIf="posts.summary.oldestPendingByCreatedAt?.length">
+    <h3 class="bar-head">{{ 'dash.oldestPendingPosts' | translate }}</h3>
+    <ul class="rows">
+      <li class="row" *ngFor="let p of posts.summary.oldestPendingByCreatedAt">
+        <a class="row-open" [routerLink]="['/posts', p.postId]"
+           [attr.aria-label]="p.title"></a>
+        <div class="row-main">
+          <div>
+            <p class="row-name">{{ p.title }}</p>
+            <p class="row-meta">
+              <span *ngIf="p.companyName">{{ p.companyName }}</span>
+              <span class="sep" *ngIf="p.companyName">&middot;</span>
+              <span class="num">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </ng-container>
+</section>
+
+<!-- ---------- Don ung tuyen ---------- -->
+
+<section class="block" *ngIf="applications">
+  <h2 class="sub-head">{{ 'dash.applicationsTitle' | translate }}</h2>
+
+  <dl class="tiles">
+    <div>
+      <dt>{{ 'dash.total' | translate }}</dt>
+      <dd class="num">{{ num(applications.summary.total) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'dash.newInPeriod' | translate }}</dt>
+      <dd class="num">{{ num(applications.summary.newInPeriod) }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="bar-head">{{ 'dash.currentByStatus' | translate }}</h3>
+  <p class="bar-note">{{ 'dash.currentByStatusNote' | translate }}</p>
+  <ul class="bars">
+    <li *ngFor="let r of appStatusOf(applications.summary.currentByStatus)">
+      <span class="bar-key">{{ 'co.applicationStatus.' + r.key | translate }}</span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, appStatusOf(applications.summary.currentByStatus))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+
+  <h3 class="bar-head">{{ 'dash.cohortByStatus' | translate }}</h3>
+  <p class="bar-note">{{ 'dash.cohortByStatusNote' | translate }}</p>
+
+  <!-- Ky ngan thi nhom nay thuong rong hoan toan; bay 7 thanh rong thi
+       doc rat te, noi thang bang chu de hon. -->
+  <p class="state" *ngIf="!applications.summary.newInPeriod">
+    {{ 'dash.cohortEmpty' | translate }}
+  </p>
+
+  <ul class="bars" *ngIf="applications.summary.newInPeriod">
+    <li *ngFor="let r of appStatusOf(applications.summary.cohortByStatus)">
+      <span class="bar-key">{{ 'co.applicationStatus.' + r.key | translate }}</span>
+      <span class="bar-track">
+        <span class="bar-fill" [style.width]="barWidth(r.count, appStatusOf(applications.summary.cohortByStatus))"></span>
+      </span>
+      <span class="bar-val num">{{ num(r.count) }}</span>
+    </li>
+  </ul>
+</section>
+

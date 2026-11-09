@@ -1,0 +1,50 @@
+<div class="dash-filter">
+  <div class="filter-row">
+    <div class="chips" role="group" [attr.aria-label]="'dash.rangeLabel' | translate">
+      <button type="button" class="chip" *ngFor="let d of presets"
+              [class.is-on]="filter.days === d" [attr.aria-pressed]="filter.days === d"
+              (click)="setDays(d)">
+        {{ 'dash.lastDays' | translate: {days: d} }}
+      </button>
+      <button type="button" class="chip" [class.is-on]="isCustom || customOpen"
+              [attr.aria-pressed]="isCustom" [attr.aria-expanded]="customOpen"
+              (click)="openCustom()">
+        {{ 'dash.range.custom' | translate }}
+      </button>
+    </div>
+
+    <div class="chips" role="group" [attr.aria-label]="'dash.groupByLabel' | translate">
+      <button type="button" class="chip" [class.is-on]="filter.groupBy === 'DAY'"
+              [attr.aria-pressed]="filter.groupBy === 'DAY'"
+              (click)="setGroupBy('DAY')">{{ 'dash.byDay' | translate }}</button>
+      <button type="button" class="chip" [class.is-on]="filter.groupBy === 'MONTH'"
+              [attr.aria-pressed]="filter.groupBy === 'MONTH'"
+              (click)="setGroupBy('MONTH')">{{ 'dash.byMonth' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- Khoang tu chon: chua bam Ap dung thi chua doi bo loc, de go do dang mot
+       o khong ban ra nam request vo nghia. -->
+  <form class="custom" *ngIf="customOpen" (ngSubmit)="apply()" novalidate>
+    <label class="filter-label" for="dash-from">{{ 'dash.range.from' | translate }}</label>
+    <input class="fld fld-date" id="dash-from" name="from" type="date" [max]="today"
+           [(ngModel)]="draftFrom" [attr.aria-invalid]="!!error"
+           [attr.aria-describedby]="error ? 'dash-range-bad' : 'dash-range-hint'"/>
+    <label class="filter-label" for="dash-to">{{ 'dash.range.to' | translate }}</label>
+    <input class="fld fld-date" id="dash-to" name="to" type="date" [max]="today"
+           [(ngModel)]="draftTo" [attr.aria-invalid]="!!error"
+           [attr.aria-describedby]="error ? 'dash-range-bad' : 'dash-range-hint'"/>
+    <button type="submit" class="link-act">{{ 'dash.range.apply' | translate }}</button>
+
+    <p class="fld-bad range-msg" id="dash-range-bad" *ngIf="error" role="alert">
+      {{ error | translate }}
+    </p>
+    <p class="fld-hint range-msg" id="dash-range-hint" *ngIf="!error">
+      {{ 'dash.range.hint' | translate }}
+    </p>
+  </form>
+
+  <p class="period num" *ngIf="effectiveFrom && effectiveTo">
+    {{ 'dash.periodNote' | translate: {from: (effectiveFrom | date:'dd/MM/yyyy'), to: (effectiveTo | date:'dd/MM/yyyy')} }}
+  </p>
+</div>

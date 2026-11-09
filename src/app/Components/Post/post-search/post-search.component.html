@@ -77,6 +77,20 @@
         </div>
       </div>
 
+      <!-- Loc o SERVER, tren toan he thong; khac nut "chi tin rui ro" ben duoi
+           chi loc trang dang xem. Song tren dia chi (?visibleHighRiskOnly=true). -->
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pm.filterHighRisk' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip chip-high-risk" [class.is-on]="visibleHighRiskOnly"
+                  [attr.aria-pressed]="visibleHighRiskOnly" (click)="toggleHighRisk()"
+                  [attr.aria-label]="(visibleHighRiskOnly ? 'pm.highRiskRemove' : 'pm.highRiskOnly') | translate">
+            {{ 'pm.highRiskOnly' | translate }}
+            <span aria-hidden="true" *ngIf="visibleHighRiskOnly">&times;</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Ngày tạo tin (createdAt), không phải ngày đăng: API admin chỉ có khoảng này. -->
       <app-date-range label="common.filterCreated"
                       [(from)]="createdFrom" [(to)]="createdTo"

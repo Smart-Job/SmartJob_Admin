@@ -6,6 +6,7 @@
 // tài khoản đang có, kể cả lệnh đọc.
 // ============================================================
 
+import {SeriesPoint} from './dashboard';
 import {PurchaseType} from './subscription';
 
 /* ---------- Đơn thanh toán ---------- */
@@ -51,6 +52,12 @@ export interface OrderSearch {
   companyId?: number;
   /** Chỉ lấy đơn đang cần người xem lại. */
   reviewRequired?: boolean;
+  /**
+   * Hàng việc tồn của trang tổng quan, tính TẠI LÚC GỌI: đơn REVIEW_REQUIRED,
+   * hoặc đơn SUCCESS mua gói mà chưa sinh `subscriptionId`. Rộng hơn
+   * `reviewRequired` nên là một cờ riêng, không thay cho nó.
+   */
+  needsAttention?: boolean;
 }
 
 /**
@@ -210,6 +217,31 @@ export interface PaymentStats {
   companiesByPlan: PlanCompanies[] | null;
   usageByFeature: FeatureUsage[] | null;
   current: PaymentNow | null;
+  /** Tổng tiền đơn SUCCESS theo `paidAt` trong khoảng, đơn vị đồng. */
+  revenueVnd?: number;
+  /** Số đơn cần người xem lại, tính tại lúc gọi — không theo khoảng. */
+  ordersNeedingAttentionNow?: number;
+  planPerformance?: PlanPerformance[] | null;
+  /**
+   * Chỉ có ở chế độ ngày lịch (`dateFrom/dateTo/groupBy`); chế độ mốc giờ cũ
+   * trả null. Cùng hình với `series` của dashboard nhưng `count` là ĐỒNG.
+   */
+  revenueSeries?: SeriesPoint[] | null;
+}
+
+/**
+ * Một dòng bảng hiệu quả gói. Gói trả phí đang bán có mặt kể cả khi chưa có
+ * đơn; gói ngừng bán chỉ có mặt khi còn giao dịch trong kỳ hoặc còn công ty dùng.
+ */
+export interface PlanPerformance {
+  planCode: string;
+  planName: string | null;
+  /** Đơn thành công trong kỳ. */
+  successfulOrders: number;
+  /** Tiền trong kỳ, đồng. */
+  revenueVnd: number;
+  /** Công ty còn hạn TẠI LÚC GỌI. Gói do Admin tặng cũng tính ở đây. */
+  activeCompaniesNow: number;
 }
 
 /**
@@ -288,4 +320,10 @@ export function canSettle(billing: {status: string}): boolean {
 /** Số tiền thành chữ. Backend trả số nguyên đồng, không có phần lẻ. */
 export function money(amount: number | null | undefined): string {
   return (amount ?? 0).toLocaleString('vi-VN');
+}
+
+/** Số tiền kèm ký hiệu đồng, theo cách viết vi-VN: "1.250.000 ₫". */
+export function vnd(amount: number | null | undefined): string {
+  return new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0})
+    .format(amount ?? 0);
 }

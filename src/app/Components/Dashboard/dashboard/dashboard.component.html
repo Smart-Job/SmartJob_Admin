@@ -10,276 +10,122 @@
 
   <div class="work-body">
 
-    <!-- ---------- Bo loc: MOT hang, tren tat ca, pham vi toan trang ---------- -->
+    <!-- Chia trang thành tab thay vì xếp chồng phải kéo dài. Năm request vẫn
+         nạp một lần cho cả trang, tab chỉ chia chỗ hiển thị. -->
+    <app-view-tabs idPrefix="dash" [tabs]="tabs" [active]="tab" (activeChange)="setTab($event)"
+                   [label]="'dash.tabs.label' | translate"></app-view-tabs>
 
-    <div class="filters">
-      <div class="chips">
-        <button type="button" class="chip" *ngFor="let d of presets"
-                [class.is-on]="days === d" (click)="setDays(d)">
-          {{ 'dash.lastDays' | translate: {days: d} }}
-        </button>
-      </div>
+    <!-- Việc chờ xử lý đếm tại lúc gọi, không theo kỳ: bộ lọc ngày vô nghĩa ở
+         tab đó nên ẩn đi, khỏi khiến người dùng tưởng số thay đổi theo ngày. -->
+    <app-dash-filter *ngIf="tab !== 'pending'" [filter]="filter" (filterChange)="onFilter($event)"
+                     [effectiveFrom]="period?.from ?? null"
+                     [effectiveTo]="period?.to ?? null"></app-dash-filter>
+    <p class="head-sub" *ngIf="tab === 'pending'">{{ 'dash.tabs.pendingNote' | translate }}</p>
 
-      <div class="chips">
-        <button type="button" class="chip" [class.is-on]="groupBy === 'DAY'"
-                (click)="setGroupBy('DAY')">{{ 'dash.byDay' | translate }}</button>
-        <button type="button" class="chip" [class.is-on]="groupBy === 'MONTH'"
-                (click)="setGroupBy('MONTH')">{{ 'dash.byMonth' | translate }}</button>
-      </div>
+    <!-- Chi khi ca nam nhom cung hong; con lai moi nhom tu noi trang thai cua no. -->
+    <p class="state state--bad" *ngIf="allFailed" role="alert">{{ 'dash.state.allFailed' | translate }}</p>
+
+    <div role="tabpanel" id="dash-panel-overview" aria-labelledby="dash-tab-overview" [hidden]="tab !== 'overview'">
+
+    <!-- ---------- Bon o tong quan. Bam o nao thi bieu do ve chuoi cua o do. ---------- -->
+
+    <div class="kpis" role="group" [attr.aria-label]="'dash.tile.group' | translate">
+      <button type="button" class="kpi" *ngFor="let m of metrics" [attr.data-metric]="m"
+              [class.is-on]="metric === m" [attr.aria-pressed]="metric === m"
+              [class.is-stale]="stateOf(m).status === 'loading' && valueOf(m) !== null"
+              (click)="selectMetric(m)">
+        <span class="kpi-label">{{ 'dash.tile.' + m | translate }}</span>
+
+        <ng-container [ngSwitch]="stateOf(m).status === 'loading' && valueOf(m) === null ? 'wait' : stateOf(m).status">
+          <ng-container *ngSwitchCase="'wait'">
+            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+            <span class="kpi-sub">{{ 'dash.state.loading' | translate }}</span>
+          </ng-container>
+          <ng-container *ngSwitchCase="'denied'">
+            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+            <span class="kpi-sub">{{ 'dash.state.denied' | translate }}</span>
+          </ng-container>
+          <ng-container *ngSwitchCase="'failed'">
+            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+            <span class="kpi-sub kpi-bad">{{ stateOf(m).message || ('dash.state.failed' | translate) }}</span>
+          </ng-container>
+          <ng-container *ngSwitchDefault>
+            <span class="kpi-val num">{{ valueOf(m) }}</span>
+
+            <ng-container [ngSwitch]="m">
+              <ng-container *ngSwitchCase="'accounts'">
+                <span class="kpi-sub">
+                  {{ 'dash.tile.accountsNew' | translate: {count: num(groups.accounts.data?.summary?.newInPeriod)} }}
+                </span>
+                <span class="kpi-sub kpi-roles" *ngIf="newByRole.length">
+                  <span *ngFor="let r of newByRole; let last = last">
+                    {{ 'usr.kind.' + r.key | translate }} <span class="num">{{ r.count }}</span><span *ngIf="!last"> &middot; </span>
+                  </span>
+                </span>
+              </ng-container>
+              <span class="kpi-sub" *ngSwitchCase="'posts'">{{ 'dash.tile.postsNote' | translate }}</span>
+              <span class="kpi-sub" *ngSwitchCase="'applications'">{{ 'dash.tile.applicationsNote' | translate }}</span>
+              <ng-container *ngSwitchCase="'revenue'">
+                <!-- Nhan mo phong lay nguyen van tu backend: tien sandbox khong phai doanh thu that. -->
+                <span class="kpi-sub kpi-label-tag" *ngIf="groups.payments.data?.label">{{ groups.payments.data?.label }}</span>
+                <span class="kpi-sub">{{ 'dash.tile.revenueNote' | translate }}</span>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </button>
     </div>
 
-    <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
+    <!-- ---------- Mot bieu do duy nhat, theo o dang chon ---------- -->
 
-    <p class="state" *ngIf="loading && !loadError">{{ 'common.loading' | translate }}</p>
+    <div class="chart-area">
+      <ng-container *ngIf="chartState.data; else chartWait">
+        <app-trend-chart [points]="series" [groupBy]="filter.groupBy"
+                         [stale]="chartState.status === 'loading'"
+                         [money]="metric === 'revenue'"
+                         [caption]="'dash.chart.' + metric | translate"></app-trend-chart>
+      </ng-container>
 
-    <ng-container *ngIf="!loading">
-
-      <!-- ---------- So dan dau trang. Chi MOT con so duoc phong to. ---------- -->
-
-      <!-- Chi dem ho so cho xac minh: tin cho kiem duyet khong con la viec lam
-           duoc o cong nay (xem getter `waiting`). -->
-      <section class="lead" *ngIf="companies">
-        <p class="lead-label">{{ 'dash.waitingLabel' | translate }}</p>
-        <p class="lead-num">{{ waiting }}</p>
-
-        <p class="lead-parts">
-          <a class="link-act" routerLink="/company-verification">
-            {{ 'dash.waitingCompanies' | translate: {count: pendingCompanies} }}
-          </a>
-        </p>
-      </section>
-
-      <!-- ---------- Tai khoan ---------- -->
-
-      <section class="block" *ngIf="accounts">
-        <h2 class="sub-head">{{ 'dash.accountsTitle' | translate }}</h2>
-
-        <dl class="tiles">
-          <div>
-            <dt>{{ 'dash.total' | translate }}</dt>
-            <dd class="num">{{ accounts.summary.total }}</dd>
+      <ng-template #chartWait>
+        <p class="chart-cap">{{ 'dash.chart.' + metric | translate }}</p>
+        <p class="state" *ngIf="chartState.status === 'loading'" role="status">{{ 'dash.state.loading' | translate }}</p>
+        <p class="state" *ngIf="chartState.status === 'denied'">{{ 'dash.state.denied' | translate }}</p>
+        <div class="state state--bad" *ngIf="chartState.status === 'failed'">
+          <p>{{ chartState.message || ('dash.state.failed' | translate) }}</p>
+          <div class="state-act">
+            <button type="button" class="link-act" (click)="retry(chartGroupKey)">{{ 'dash.state.retry' | translate }}</button>
           </div>
-          <div>
-            <dt>{{ 'dash.newInPeriod' | translate }}</dt>
-            <dd class="num">{{ accounts.summary.newInPeriod }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.locked' | translate }}</dt>
-            <dd class="num">{{ accounts.summary.locked }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.emailUnverified' | translate }}</dt>
-            <dd class="num">{{ accounts.summary.emailUnverified }}</dd>
-          </div>
-        </dl>
+        </div>
+      </ng-template>
+    </div>
 
-        <app-trend-chart [points]="accounts.series" [groupBy]="groupBy" [stale]="reloading"
-                         [caption]="'dash.accountsTrend' | translate"></app-trend-chart>
+    </div>
 
-        <h3 class="bar-head">{{ 'dash.byRole' | translate }}</h3>
-        <ul class="bars">
-          <li *ngFor="let r of rolesOf(accounts.summary.byRole)">
-            <span class="bar-key">{{ 'usr.kind.' + r.key | translate }}</span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, rolesOf(accounts.summary.byRole))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
-      </section>
+    <!-- ---------- Viec dang cho xu ly: dem tai luc goi, khong theo ky ---------- -->
 
-      <!-- ---------- Doanh nghiep ---------- -->
+    <div role="tabpanel" id="dash-panel-pending" aria-labelledby="dash-tab-pending" [hidden]="tab !== 'pending'">
+      <app-pending-work [companies]="groups.companies" [posts]="groups.posts" [payments]="groups.payments"
+                        (retry)="retry($event)"></app-pending-work>
+    </div>
 
-      <section class="block" *ngIf="companies">
-        <h2 class="sub-head">{{ 'dash.companiesTitle' | translate }}</h2>
+    <!-- ---------- Hieu qua theo goi ---------- -->
 
-        <dl class="tiles">
-          <div>
-            <dt>{{ 'dash.total' | translate }}</dt>
-            <dd class="num">{{ companies.summary.total }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.newInPeriod' | translate }}</dt>
-            <dd class="num">{{ companies.summary.newInPeriod }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.pendingVerification' | translate }}</dt>
-            <dd class="num">{{ companies.summary.pendingVerificationRequests }}</dd>
-          </div>
-        </dl>
+    <div role="tabpanel" id="dash-panel-plans" aria-labelledby="dash-tab-plans" [hidden]="tab !== 'plans'">
+      <app-plan-table [state]="groups.payments" (retry)="retry('payments')"></app-plan-table>
+    </div>
 
-        <app-trend-chart [points]="companies.series" [groupBy]="groupBy" [stale]="reloading"
-                         [caption]="'dash.companiesTrend' | translate"></app-trend-chart>
+    <!-- ---------- Chi tiet theo trang thai ---------- -->
 
-        <h3 class="bar-head">{{ 'dash.byVerification' | translate }}</h3>
-        <ul class="bars">
-          <li *ngFor="let r of coStatusOf(companies.summary.byVerificationStatus)">
-            <span class="bar-key">
-              <span class="stat" [attr.data-s]="tone(r.key)">
-                <span class="dot"></span>
-                {{ 'co.status.' + r.key | translate }}
-              </span>
-            </span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, coStatusOf(companies.summary.byVerificationStatus))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
+    <div role="tabpanel" id="dash-panel-details" aria-labelledby="dash-tab-details" [hidden]="tab !== 'details'">
+      <app-dash-breakdown [accounts]="groups.accounts.data" [companies]="groups.companies.data"
+                          [posts]="groups.posts.data" [applications]="groups.applications.data"></app-dash-breakdown>
+    </div>
 
-        <ng-container *ngIf="companies.summary.oldestPendingRequests?.length">
-          <h3 class="bar-head">{{ 'dash.oldestPendingVerification' | translate }}</h3>
-          <ul class="rows">
-            <li class="row" *ngFor="let p of companies.summary.oldestPendingRequests">
-              <a class="row-open" [routerLink]="['/company-verification', p.requestId]"
-                 [attr.aria-label]="p.companyName || ('co.noName' | translate)"></a>
-              <div class="row-main">
-                <div>
-                  <p class="row-name">{{ p.companyName || ('co.noName' | translate) }}</p>
-                  <p class="row-meta num">
-                    {{ 'vrf.submittedAt' | translate }}
-                    {{ p.submittedAt | date:'dd/MM/yyyy HH:mm' }}
-                  </p>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </ng-container>
-      </section>
-
-      <!-- ---------- Tin tuyen dung ---------- -->
-
-      <section class="block" *ngIf="posts">
-        <h2 class="sub-head">{{ 'dash.postsTitle' | translate }}</h2>
-
-        <dl class="tiles">
-          <div>
-            <dt>{{ 'dash.total' | translate }}</dt>
-            <dd class="num">{{ posts.summary.total }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.newInPeriod' | translate }}</dt>
-            <dd class="num">{{ posts.summary.newInPeriod }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.visibleNow' | translate }}</dt>
-            <dd class="num">{{ posts.summary.visibleNow }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.pendingReview' | translate }}</dt>
-            <dd class="num">{{ posts.summary.pendingReview }}</dd>
-          </div>
-        </dl>
-
-        <app-trend-chart [points]="posts.series" [groupBy]="groupBy" [stale]="reloading"
-                         [caption]="'dash.postsTrend' | translate"></app-trend-chart>
-
-        <h3 class="bar-head">{{ 'dash.byModeration' | translate }}</h3>
-        <ul class="bars">
-          <li *ngFor="let r of modStatusOf(posts.summary.byModerationStatus)">
-            <span class="bar-key">
-              <span class="stat" [attr.data-s]="tone(r.key)">
-                <span class="dot"></span>
-                {{ 'pm.status.' + r.key | translate }}
-              </span>
-            </span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, modStatusOf(posts.summary.byModerationStatus))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
-
-        <h3 class="bar-head">{{ 'dash.byPostStatus' | translate }}</h3>
-        <ul class="bars">
-          <li *ngFor="let r of postStatusOf(posts.summary.byStatus)">
-            <span class="bar-key">{{ 'pm.postStatus.' + r.key | translate }}</span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, postStatusOf(posts.summary.byStatus))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
-
-        <ng-container *ngIf="posts.summary.oldestPendingByCreatedAt?.length">
-          <h3 class="bar-head">{{ 'dash.oldestPendingPosts' | translate }}</h3>
-          <ul class="rows">
-            <li class="row" *ngFor="let p of posts.summary.oldestPendingByCreatedAt">
-              <a class="row-open" [routerLink]="['/posts', p.postId]"
-                 [attr.aria-label]="p.title"></a>
-              <div class="row-main">
-                <div>
-                  <p class="row-name">{{ p.title }}</p>
-                  <p class="row-meta">
-                    <span *ngIf="p.companyName">{{ p.companyName }}</span>
-                    <span class="sep" *ngIf="p.companyName">&middot;</span>
-                    <span class="num">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                  </p>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </ng-container>
-      </section>
-
-      <!-- ---------- Don ung tuyen ---------- -->
-
-      <section class="block" *ngIf="applications">
-        <h2 class="sub-head">{{ 'dash.applicationsTitle' | translate }}</h2>
-
-        <dl class="tiles">
-          <div>
-            <dt>{{ 'dash.total' | translate }}</dt>
-            <dd class="num">{{ applications.summary.total }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'dash.newInPeriod' | translate }}</dt>
-            <dd class="num">{{ applications.summary.newInPeriod }}</dd>
-          </div>
-        </dl>
-
-        <app-trend-chart [points]="applications.series" [groupBy]="groupBy" [stale]="reloading"
-                         [caption]="'dash.applicationsTrend' | translate"></app-trend-chart>
-
-        <h3 class="bar-head">{{ 'dash.currentByStatus' | translate }}</h3>
-        <p class="bar-note">{{ 'dash.currentByStatusNote' | translate }}</p>
-        <ul class="bars">
-          <li *ngFor="let r of appStatusOf(applications.summary.currentByStatus)">
-            <span class="bar-key">{{ 'co.applicationStatus.' + r.key | translate }}</span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, appStatusOf(applications.summary.currentByStatus))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
-
-        <h3 class="bar-head">{{ 'dash.cohortByStatus' | translate }}</h3>
-        <p class="bar-note">{{ 'dash.cohortByStatusNote' | translate }}</p>
-
-        <!-- Ky ngan thi nhom nay thuong rong hoan toan; bay 7 thanh rong thi
-             doc rat te, noi thang bang chu de hon. -->
-        <p class="state" *ngIf="!applications.summary.newInPeriod">
-          {{ 'dash.cohortEmpty' | translate }}
-        </p>
-
-        <ul class="bars" *ngIf="applications.summary.newInPeriod">
-          <li *ngFor="let r of appStatusOf(applications.summary.cohortByStatus)">
-            <span class="bar-key">{{ 'co.applicationStatus.' + r.key | translate }}</span>
-            <span class="bar-track">
-              <span class="bar-fill" [style.width]="barWidth(r.count, appStatusOf(applications.summary.cohortByStatus))"></span>
-            </span>
-            <span class="bar-val num">{{ r.count }}</span>
-          </li>
-        </ul>
-      </section>
-
-      <p class="stamp" *ngIf="generatedAt">
-        {{ 'dash.generatedAt' | translate }}
-        <span class="num">{{ generatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
-        <ng-container *ngIf="zone"> &middot; {{ zone }}</ng-container>
-      </p>
-
-    </ng-container>
+    <p class="stamp" *ngIf="generatedAt">
+      {{ 'dash.generatedAt' | translate }}
+      <span class="num">{{ generatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      <ng-container *ngIf="period?.zoneId"> &middot; {{ period?.zoneId }}</ng-container>
+    </p>
 
   </div>
 

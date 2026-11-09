@@ -1,256 +1,347 @@
 // Trang tổng quan: /dashboard
 //
-// Bốn endpoint, một bộ lọc chung ở trên cùng. Mọi số trên trang đều cùng một
-// khoảng thời gian, nên các con số luôn nói cùng một chuyện.
+// Bố cục theo tài liệu ghép trang: bộ lọc → bốn ô tổng quan + MỘT biểu đồ →
+// việc đang chờ xử lý → bảng hiệu quả gói → chi tiết theo trạng thái.
+//
+// Năm request chạy song song — bốn `admin/dashboard/*` và `admin/payments/stats`
+// ở chế độ ngày lịch. Mỗi request đòi một quyền khác nhau, nên mỗi nhóm giữ
+// trạng thái riêng (GroupState): 403 của thanh toán chỉ làm trống ô doanh thu,
+// hàng đơn cần xử lý và bảng gói — các khối còn lại vẫn hiện đủ. Số 0 là kết
+// quả thống kê thành công, không phải "trống".
+//
+// Bộ lọc nằm trên địa chỉ (?range=7 | ?from=&to=, ?groupBy=MONTH) để tải lại
+// trang hay gửi link vẫn mở đúng khoảng. Lần tải mặc định để địa chỉ trống và
+// chỉ gửi `groupBy=DAY`: backend tự chọn 30 ngày gần nhất theo giờ Việt Nam.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {ActivatedRoute, Params, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {Observable, Subscription} from 'rxjs';
 import {
   AccountsStats,
   ApplicationsStats,
   CompaniesStats,
+  DEFAULT_FILTER,
+  DashFilter,
   DashboardQuery,
+  GroupState,
+  Metric,
   PostsStats,
   RANGE_PRESETS,
   RangeDays,
-  Tally,
-  rangeOf,
-  tallyRows
+  SeriesPoint,
+  isCalendarDay,
+  loadingGroup,
+  queryOf,
+  rangeError
 } from '../../../Models/dashboard';
+import {PaymentStats, vnd} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
 import {DashboardService} from '../../../Services/dashboardService';
+import {PaymentService} from '../../../Services/paymentService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {ViewTab, ViewTabsComponent} from '../../Share/view-tabs/view-tabs.component';
 import {TrendChartComponent} from '../../Share/trend-chart/trend-chart.component';
+import {DashBreakdownComponent} from '../dash-breakdown/dash-breakdown.component';
+import {DashFilterComponent} from '../dash-filter/dash-filter.component';
+import {PendingWorkComponent} from '../pending-work/pending-work.component';
+import {PlanTableComponent} from '../plan-table/plan-table.component';
 
-/** Thứ tự cố định để cột không nhảy chỗ giữa hai lần tải. */
-const ROLE_ORDER = ['ADMIN', 'EMPLOYER', 'JOB_SEEKER'];
-const CO_STATUS_ORDER = ['PENDING', 'VERIFIED', 'REJECTED', 'NOT_SUBMITTED'];
-const POST_STATUS_ORDER = ['DRAFT', 'ACTIVE', 'CLOSED', 'EXPIRED'];
-const MOD_STATUS_ORDER = ['PENDING', 'APPROVED', 'REJECTED', 'HIDDEN', 'NOT_SUBMITTED'];
-const APP_STATUS_ORDER = ['APPLIED', 'REVIEWING', 'INTERVIEW', 'OFFER', 'HIRED',
-  'REJECTED', 'WITHDRAWN'];
+export interface DashGroups {
+  accounts: GroupState<AccountsStats>;
+  companies: GroupState<CompaniesStats>;
+  posts: GroupState<PostsStats>;
+  applications: GroupState<ApplicationsStats>;
+  payments: GroupState<PaymentStats>;
+}
+
+export type GroupKey = keyof DashGroups;
+
+const GROUP_KEYS: GroupKey[] = ['accounts', 'companies', 'posts', 'applications', 'payments'];
+
+/** Ô nào lấy số từ request nào. */
+const METRIC_GROUP: Record<Metric, GroupKey> = {
+  accounts: 'accounts', posts: 'posts', applications: 'applications', revenue: 'payments'
+};
+
+/** Thứ tự vai trò ở dòng phụ của ô tài khoản: khách hàng trước, quản trị sau cùng. */
+const NEW_ROLE_ORDER = ['JOB_SEEKER', 'EMPLOYER', 'ADMIN'];
+
+/**
+ * Các tab của trang, theo thứ tự hiện. Tab đầu là mặc định, không ghi lên địa chỉ.
+ * Năm request vẫn nạp một lần cho cả trang; tab chỉ chia chỗ hiển thị.
+ */
+export const DASH_TABS = ['overview', 'pending', 'plans', 'details'] as const;
+export type DashTab = typeof DASH_TABS[number];
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterLink, MenuComponent, TrendChartComponent],
+  imports: [CommonModule, TranslateModule, MenuComponent, TrendChartComponent,
+    DashFilterComponent, PendingWorkComponent, PlanTableComponent, DashBreakdownComponent,
+    ViewTabsComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent implements OnInit {
-  readonly presets = RANGE_PRESETS;
+export class DashboardComponent implements OnInit, OnDestroy {
+  readonly metrics: Metric[] = ['accounts', 'posts', 'applications', 'revenue'];
 
-  accounts: AccountsStats | null = null;
-  companies: CompaniesStats | null = null;
-  posts: PostsStats | null = null;
-  applications: ApplicationsStats | null = null;
+  filter: DashFilter = {...DEFAULT_FILTER};
+  groups: DashGroups = {
+    accounts: loadingGroup(), companies: loadingGroup(), posts: loadingGroup(),
+    applications: loadingGroup(), payments: loadingGroup()
+  };
+  /** Ô đang chọn = chuỗi đang vẽ trên biểu đồ duy nhất của trang. */
+  metric: Metric = 'accounts';
+  /** Tab đang mở, đọc từ `?tab=` để gửi link hay tải lại trang vẫn đúng chỗ. */
+  tab: DashTab = 'overview';
 
-  days: RangeDays = 30;
-  groupBy: 'DAY' | 'MONTH' = 'DAY';
-
-  /** Lần tải đầu: chưa có gì để giữ trên màn. */
-  loading: boolean = false;
-  /** Tải lại: giữ bản vẽ cũ và làm mờ, khỏi giật bố cục. */
-  reloading: boolean = false;
-  loadError: string = '';
+  /**
+   * Mỗi nhóm một bộ đếm: đổi bộ lọc nhanh thì kết quả về muộn của lần trước
+   * bị bỏ, kể cả khi nó đã về tới trước lúc kịp huỷ request.
+   */
+  private tokens: Record<GroupKey, number> = {accounts: 0, companies: 0, posts: 0, applications: 0, payments: 0};
+  private subs: Partial<Record<GroupKey, Subscription>> = {};
+  /** Query của lần tải đang hiển thị — "Thử lại" một nhóm dùng lại đúng nó. */
+  private query: DashboardQuery = {groupBy: 'DAY'};
 
   constructor(private http: HttpClient,
+              private router: Router,
+              private route: ActivatedRoute,
               private translate: TranslateService) {
   }
 
   dashboardService: DashboardService = new DashboardService(this.http);
+  paymentService: PaymentService = new PaymentService(this.http);
 
   ngOnInit(): void {
+    this.filter = this.readFilter(this.route.snapshot.queryParams);
+    const wanted = String(this.route.snapshot.queryParams['tab'] ?? '');
+    // Giá trị lạ trên địa chỉ thì về tab đầu, không để trang trống.
+    this.tab = (DASH_TABS as readonly string[]).includes(wanted) ? wanted as DashTab : 'overview';
     this.load();
   }
 
-  private query(): DashboardQuery {
-    const {from, to} = rangeOf(this.days);
-    return {from, to, groupBy: this.groupBy};
+  /* ---------- Tab ---------- */
+
+  get tabs(): ViewTab[] {
+    return DASH_TABS.map(key => ({
+      key,
+      label: this.translate.instant('dash.tabs.' + key),
+      badge: key === 'pending' ? this.pendingTotal : null
+    }));
   }
+
+  /**
+   * Tổng việc đang chờ, hiện thành số trên tab để không phải mở tab mới biết
+   * có việc. Chỉ cộng các nhóm đã về; nhóm lỗi hay không có quyền thì bỏ qua.
+   */
+  get pendingTotal(): number {
+    return (this.groups.companies.data?.summary?.pendingVerificationRequests ?? 0)
+      + (this.groups.posts.data?.summary?.visibleHighRiskNow ?? 0)
+      + (this.groups.payments.data?.ordersNeedingAttentionNow ?? 0);
+  }
+
+  setTab(key: string): void {
+    this.tab = key as DashTab;
+    this.writeFilter(this.filter);
+  }
+
+  ngOnDestroy(): void {
+    for (const key of GROUP_KEYS) {
+      this.subs[key]?.unsubscribe();
+      this.tokens[key] += 1;
+    }
+  }
+
+  /* ---------- Bộ lọc <-> địa chỉ ---------- */
+
+  /**
+   * Đọc bộ lọc từ địa chỉ. Địa chỉ người dùng sửa được, nên giá trị hỏng (sai
+   * định dạng, vượt hôm nay, quá 366 ngày) thì lùi về mặc định thay vì để năm
+   * request cùng nhận 400.
+   */
+  private readFilter(params: Params): DashFilter {
+    const groupBy = params['groupBy'] === 'MONTH' ? 'MONTH' : 'DAY';
+    const from = params['from'];
+    const to = params['to'];
+    if (isCalendarDay(from) && isCalendarDay(to) && !rangeError(from, to)) {
+      return {days: null, from, to, groupBy};
+    }
+    const days = Number(params['range']) as RangeDays;
+    if (RANGE_PRESETS.includes(days)) {
+      return {days, from: '', to: '', groupBy};
+    }
+    return {...DEFAULT_FILTER, groupBy};
+  }
+
+  /** Mặc định thì để địa chỉ trống, cho link gọn và khớp "chỉ gửi groupBy". */
+  private writeFilter(filter: DashFilter): void {
+    const queryParams: Params = {};
+    if (filter.days === null) {
+      queryParams['from'] = filter.from;
+      queryParams['to'] = filter.to;
+    } else if (filter.days !== DEFAULT_FILTER.days) {
+      queryParams['range'] = String(filter.days);
+    }
+    if (filter.groupBy !== 'DAY') {
+      queryParams['groupBy'] = filter.groupBy;
+    }
+    // Địa chỉ dựng lại từ đầu mỗi lần, nên phải mang theo tab đang mở.
+    if (this.tab !== DASH_TABS[0]) {
+      queryParams['tab'] = this.tab;
+    }
+    // replaceUrl: đổi bộ lọc không phải một trang mới, nút Back nên rời trang.
+    this.router.navigate([], {relativeTo: this.route, queryParams, replaceUrl: true});
+  }
+
+  onFilter(filter: DashFilter): void {
+    this.filter = filter;
+    this.writeFilter(filter);
+    this.load();
+  }
+
+  /* ---------- Tải năm nhóm ---------- */
 
   load(): void {
-    const first = !this.accounts && !this.companies && !this.posts && !this.applications;
-    this.loading = first;
-    this.reloading = !first;
-    this.loadError = '';
+    this.query = queryOf(this.filter);
+    for (const key of GROUP_KEYS) {
+      this.loadGroup(key);
+    }
+  }
 
-    const q = this.query();
-    let left = 4;
-    const done = () => {
-      if (--left === 0) {
-        this.loading = false;
-        this.reloading = false;
-      }
-    };
+  retry(key: GroupKey): void {
+    this.loadGroup(key);
+  }
 
-    // Bốn lệnh gọi song song: chúng độc lập, và một cái hỏng thì ba cái kia
-    // vẫn hiện được. Lỗi chỉ ghi một dòng chung ở đầu trang.
-    this.dashboardService.accounts(q).subscribe({
-      next: r => {
-        this.accounts = this.read<AccountsStats>(r);
-        done();
+  private request(key: GroupKey): Observable<ResponseBackend> {
+    if (key === 'payments') {
+      // Chế độ ngày lịch (dateFrom/dateTo/groupBy), KHÔNG phải stats(from,to)
+      // mốc giờ của màn doanh thu — backend cấm trộn hai kiểu.
+      return this.paymentService.dashboardStats(this.query);
+    }
+    return this.dashboardService[key](this.query);
+  }
+
+  private loadGroup(key: GroupKey): void {
+    this.subs[key]?.unsubscribe();
+    const token = ++this.tokens[key];
+    this.setGroup(key, loadingGroup(this.groups[key] as GroupState<unknown>));
+
+    this.subs[key] = this.request(key).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.tokens[key]) {
+          return;
+        }
+        this.setGroup(key, response.success && response.data
+          ? {status: 'ready', data: response.data, message: ''}
+          : {status: 'failed', data: null, message: response.message || this.translate.instant('dash.state.failed')});
       },
-      error: (e: HttpErrorResponse) => {
-        this.fail(e);
-        done();
-      }
-    });
-
-    this.dashboardService.companies(q).subscribe({
-      next: r => {
-        this.companies = this.read<CompaniesStats>(r);
-        done();
-      },
-      error: (e: HttpErrorResponse) => {
-        this.fail(e);
-        done();
-      }
-    });
-
-    this.dashboardService.posts(q).subscribe({
-      next: r => {
-        this.posts = this.read<PostsStats>(r);
-        done();
-      },
-      error: (e: HttpErrorResponse) => {
-        this.fail(e);
-        done();
-      }
-    });
-
-    this.dashboardService.applications(q).subscribe({
-      next: r => {
-        this.applications = this.read<ApplicationsStats>(r);
-        done();
-      },
-      error: (e: HttpErrorResponse) => {
-        this.fail(e);
-        done();
+      error: (error: HttpErrorResponse) => {
+        if (token !== this.tokens[key]) {
+          return;
+        }
+        // Bỏ số cũ khi lỗi: số của khoảng trước đứng cạnh nhãn khoảng mới là nói sai.
+        this.setGroup(key, error.status === 403
+          ? {status: 'denied', data: null, message: ''}
+          : {status: 'failed', data: null, message: this.errorText(error)});
       }
     });
   }
 
-  private read<T>(response: ResponseBackend): T | null {
-    return response.success && response.data ? (response.data as T) : null;
+  private setGroup(key: GroupKey, state: GroupState<unknown>): void {
+    // Thay cả object để input của component con nhận thay đổi.
+    this.groups = {...this.groups, [key]: state};
   }
 
-  private fail(error: HttpErrorResponse): void {
-    // Giữ lỗi đầu tiên: bốn lệnh hỏng cùng một nguyên nhân thì nói một lần đủ.
-    if (this.loadError) {
-      return;
+  private errorText(error: HttpErrorResponse): string {
+    if (error.status === 0) {
+      return this.translate.instant('common.networkError');
     }
-    if (error.status === 403) {
-      this.loadError = this.translate.instant('dash.noPermission');
-    } else if (error.status === 0) {
-      this.loadError = this.translate.instant('common.networkError');
-    } else {
-      this.loadError = error.error?.message ?? this.translate.instant('dash.loadFailed');
+    return error.error?.message || this.translate.instant('dash.state.failed');
+  }
+
+  /** Cả năm nhóm đều không có số: một dòng chung ở đầu trang. */
+  get allFailed(): boolean {
+    return GROUP_KEYS.every(key => this.groups[key].status === 'failed' || this.groups[key].status === 'denied')
+      && GROUP_KEYS.some(key => this.groups[key].status === 'failed');
+  }
+
+  /* ---------- Bốn ô và biểu đồ ---------- */
+
+  stateOf(metric: Metric): GroupState<unknown> {
+    return this.groups[METRIC_GROUP[metric]];
+  }
+
+  selectMetric(metric: Metric): void {
+    this.metric = metric;
+  }
+
+  /** Con số lớn của ô. null khi nhóm chưa có dữ liệu. */
+  valueOf(metric: Metric): string | null {
+    const g = this.groups;
+    switch (metric) {
+      case 'accounts':
+        // Tổng có cả tài khoản ADMIN — nhãn ô nói rõ điều đó.
+        return this.num(g.accounts.data?.summary?.total);
+      case 'posts':
+        return this.num(g.posts.data?.summary?.newInPeriod);
+      case 'applications':
+        return this.num(g.applications.data?.summary?.newInPeriod);
+      case 'revenue':
+        return g.payments.data ? vnd(g.payments.data.revenueVnd) : null;
     }
   }
 
-  /* ---------- Bộ lọc ---------- */
+  /** Dòng phụ của ô tài khoản: đăng ký mới trong kỳ, chia theo vai trò. */
+  get newByRole(): {key: string; count: string}[] {
+    const map = this.groups.accounts.data?.summary?.newByRole ?? {};
+    return NEW_ROLE_ORDER.filter(role => role in map)
+      .map(role => ({key: role, count: (map[role] ?? 0).toLocaleString('vi-VN')}));
+  }
 
-  setDays(value: RangeDays): void {
-    if (this.days === value) {
-      return;
+  /** Chuỗi của ô đang chọn. Tài khoản là ĐĂNG KÝ MỚI, doanh thu là ĐỒNG. */
+  get series(): SeriesPoint[] {
+    const g = this.groups;
+    switch (this.metric) {
+      case 'accounts':
+        return g.accounts.data?.series ?? [];
+      case 'posts':
+        return g.posts.data?.series ?? [];
+      case 'applications':
+        return g.applications.data?.series ?? [];
+      case 'revenue':
+        return g.payments.data?.revenueSeries ?? [];
     }
-    this.days = value;
-    // Mốc 90 ngày thì gom theo tháng dễ đọc hơn 90 cột sát nhau.
-    this.groupBy = value >= 90 ? 'MONTH' : 'DAY';
-    this.load();
   }
 
-  setGroupBy(value: 'DAY' | 'MONTH'): void {
-    if (this.groupBy === value) {
-      return;
-    }
-    this.groupBy = value;
-    this.load();
+  get chartState(): GroupState<unknown> {
+    return this.stateOf(this.metric);
   }
 
-  /* ---------- Số dẫn đầu trang ---------- */
-
-  /**
-   * Việc đang chờ quản trị xử lý — con số duy nhất được phóng to trên trang.
-   *
-   * CHỈ đếm hồ sơ chờ xác minh. Trước đây cộng thêm số tin chờ kiểm duyệt,
-   * nhưng duyệt và từ chối nội dung tin đã bỏ khỏi phạm vi cổng này: tin chờ
-   * không còn là việc làm được ở đây, nên gộp vào đây là hứa hẹn sai. Số tin
-   * chờ vẫn hiện nguyên trong khối Tin tuyển dụng bên dưới, dưới dạng số liệu
-   * chứ không phải việc tồn.
-   */
-  get waiting(): number {
-    return this.companies?.summary?.pendingVerificationRequests ?? 0;
+  get chartGroupKey(): GroupKey {
+    return METRIC_GROUP[this.metric];
   }
 
-  get pendingCompanies(): number {
-    return this.companies?.summary?.pendingVerificationRequests ?? 0;
+  num(value: number | null | undefined): string | null {
+    return value === null || value === undefined ? null : value.toLocaleString('vi-VN');
   }
 
-  /* ---------- Bóc map trạng thái thành hàng ---------- */
+  /* ---------- Dấu thời gian ---------- */
 
-  rolesOf(tally: Tally | undefined): {key: string; count: number}[] {
-    return tallyRows(tally, ROLE_ORDER);
-  }
-
-  coStatusOf(tally: Tally | undefined): {key: string; count: number}[] {
-    return tallyRows(tally, CO_STATUS_ORDER);
-  }
-
-  postStatusOf(tally: Tally | undefined): {key: string; count: number}[] {
-    return tallyRows(tally, POST_STATUS_ORDER);
-  }
-
-  modStatusOf(tally: Tally | undefined): {key: string; count: number}[] {
-    return tallyRows(tally, MOD_STATUS_ORDER);
-  }
-
-  appStatusOf(tally: Tally | undefined): {key: string; count: number}[] {
-    return tallyRows(tally, APP_STATUS_ORDER);
-  }
-
-  /**
-   * Bề rộng thanh, theo phần trăm của giá trị lớn nhất trong cùng nhóm.
-   *
-   * Thanh chỉ mang ĐỘ LỚN nên cả nhóm dùng một màu; danh tính do nhãn bên trái
-   * và chấm trạng thái gánh. Tô thanh theo trạng thái là double-encode, và bốn
-   * màu trạng thái lại không phân biệt được dưới mù màu.
-   */
-  barWidth(count: number, rows: {count: number}[]): string {
-    const max = Math.max(1, ...rows.map(r => r.count));
-    // Giá trị 0 vẫn để lại một vạch mảnh, để hàng không trông như bị thiếu.
-    return (count === 0 ? 0 : Math.max(2, (count / max) * 100)) + '%';
-  }
-
-  /** Mã màu chấm cho trạng thái công ty và trạng thái kiểm duyệt. */
-  tone(key: string): 'wait' | 'done' | 'deny' | 'off' {
-    switch (key) {
-      case 'PENDING':
-        return 'wait';
-      case 'VERIFIED':
-      case 'APPROVED':
-      case 'ACTIVE':
-      case 'HIRED':
-        return 'done';
-      case 'REJECTED':
-      case 'HIDDEN':
-        return 'deny';
-      default:
-        return 'off';
-    }
+  /** Khoảng backend thực sự đã dùng: lần tải mặc định FE không tự biết ngày. */
+  get period(): {from: string; to: string; zoneId: string} | null {
+    const g = this.groups;
+    return g.accounts.data?.period ?? g.posts.data?.period ?? g.applications.data?.period
+      ?? g.companies.data?.period ?? null;
   }
 
   /** Thời điểm backend chốt số, lấy từ bất cứ khối nào đã về. */
   get generatedAt(): string | null {
-    return this.accounts?.generatedAt ?? this.companies?.generatedAt
-      ?? this.posts?.generatedAt ?? this.applications?.generatedAt ?? null;
-  }
-
-  get zone(): string | null {
-    return this.accounts?.period?.zoneId ?? this.companies?.period?.zoneId ?? null;
+    const g = this.groups;
+    return g.accounts.data?.generatedAt ?? g.companies.data?.generatedAt
+      ?? g.posts.data?.generatedAt ?? g.applications.data?.generatedAt ?? null;
   }
 }

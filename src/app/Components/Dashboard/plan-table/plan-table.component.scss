@@ -1,0 +1,96 @@
+// Bảng gói. Không khung, không nền: đường kẻ chia hàng, như mọi danh sách khác
+// của cổng (DESIGN.md › Luật Không Hộp).
+
+@use '../../../../styles/tokens' as *;
+
+.plans {
+  margin-top: 34px;
+}
+
+.plans-note {
+  max-width: 68ch;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid $rule;
+  }
+
+  thead th {
+    padding-top: 4px;
+    padding-bottom: 6px;
+  }
+
+  tbody th {
+    font-weight: 600;
+    color: $ink;
+  }
+
+  .is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Tiêu đề cột là nút: cả chữ là vùng bấm, nhưng nhìn như nhãn cột.
+.sort {
+  padding: 2px 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $muted;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: color .16s;
+
+  &:hover {
+    color: $brand-deep;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}
+
+[aria-sort='ascending'] .sort,
+[aria-sort='descending'] .sort {
+  color: $ink;
+}
+
+.sort-mark {
+  display: inline-block;
+  min-width: 1ch;
+}
+
+.plan-code {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: $faint;
+}
+
+.is-stale {
+  opacity: .55;
+  transition: opacity .16s;
+}
+
+// Màn hẹp: bảng bốn cột vẫn vừa nếu bớt đệm; không cuộn ngang lồng.
+@media (max-width: 560px) {
+  .plan-table th,
+  .plan-table td {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+}

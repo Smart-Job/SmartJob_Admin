@@ -1,0 +1,39 @@
+// Việc đang chờ xử lý. Hàng là .rows/.row dùng chung (styles/_work.scss);
+// ở đây chỉ thêm con số bên phải và trạng thái mờ khi đang tải lại.
+
+@use '../../../../styles/tokens' as *;
+
+.pending {
+  margin-top: 34px;
+}
+
+.pending-note {
+  max-width: 68ch;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+// Số tồn đọc theo cột dọc giữa ba hàng nên giữ chữ số đều bề.
+.big {
+  min-width: 3ch;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: $ink;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: $faint;
+}
+
+.bad-line {
+  color: $danger;
+}
+
+.is-stale {
+  opacity: .55;
+  transition: opacity .16s;
+}

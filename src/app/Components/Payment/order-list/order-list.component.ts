@@ -2,12 +2,17 @@
 //
 // Bộ lọc `reviewRequired` là việc cần làm, khác các bộ lọc còn lại chỉ để tra
 // cứu: nó lọc ra những đơn backend tự đánh dấu là cần người xem lại.
+//
+// `?needsAttention=true` là đường vào từ ô "đơn cần xử lý" của trang tổng
+// quan. Hàng đó RỘNG hơn `reviewRequired`: gồm cả đơn đã SUCCESS mua gói mà
+// chưa sinh đăng ký — nên là một bộ lọc riêng, sống trên địa chỉ.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {Subscription} from 'rxjs';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
   GATEWAYS,
@@ -31,7 +36,7 @@ import {MenuComponent} from '../../Share/menu/menu.component';
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.scss'
 })
-export class OrderListComponent implements OnInit {
+export class OrderListComponent implements OnInit, OnDestroy {
   readonly statuses = ORDER_STATUSES;
   readonly gateways = GATEWAYS;
   readonly tone = orderTone;
@@ -41,6 +46,8 @@ export class OrderListComponent implements OnInit {
   status: OrderStatus | '' = '';
   gateway: Gateway | '' = '';
   reviewRequired: boolean | null = null;
+  /** Hàng việc tồn của trang tổng quan. Đọc từ địa chỉ, bật/tắt cũng qua địa chỉ. */
+  needsAttention: boolean = false;
   code: string = '';
   from: string = '';
   to: string = '';
@@ -59,14 +66,31 @@ export class OrderListComponent implements OnInit {
   loading: boolean = false;
   loadError: string = '';
 
+  /** Kết quả về muộn của lần tải trước (đổi bộ lọc nhanh) thì bỏ. */
+  private loadToken: number = 0;
+  private querySub: Subscription | null = null;
+
   constructor(private http: HttpClient,
+              private router: Router,
+              private route: ActivatedRoute,
               private translate: TranslateService) {
   }
 
   paymentService: PaymentService = new PaymentService(this.http);
 
   ngOnInit(): void {
-    this.load();
+    // Theo dõi chứ không đọc ảnh chụp: đổi tham số trên cùng đường dẫn thì
+    // Angular dùng lại component. Lượt phát đầu chạy ngay = lần tải đầu.
+    this.querySub = this.route.queryParamMap.subscribe(query => {
+      this.needsAttention = query.get('needsAttention') === 'true';
+      this.page = 0;
+      this.load();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.querySub?.unsubscribe();
+    this.loadToken += 1;
   }
 
   load(): void {
@@ -76,8 +100,11 @@ export class OrderListComponent implements OnInit {
     }
     this.loading = true;
     this.loadError = '';
+    const token = ++this.loadToken;
 
     this.paymentService.searchOrders({
+      // Chỉ gửi khi bật: `false` không có nghĩa gì hơn "không lọc".
+      needsAttention: this.needsAttention || undefined,
       page: this.page,
       size: this.size,
       status: this.status || undefined,
@@ -92,6 +119,9 @@ export class OrderListComponent implements OnInit {
       companyId: this.companyId ?? undefined
     }).subscribe({
       next: (response: ResponseBackend) => {
+        if (token !== this.loadToken) {
+          return;
+        }
         this.loading = false;
         if (!response.success) {
           this.fail(response.message);
@@ -104,6 +134,9 @@ export class OrderListComponent implements OnInit {
         this.page = paged.page ?? 0;
       },
       error: (error: HttpErrorResponse) => {
+        if (token !== this.loadToken) {
+          return;
+        }
         this.loading = false;
         this.fail(undefined, error);
       }
@@ -169,11 +202,25 @@ export class OrderListComponent implements OnInit {
     this.from = '';
     this.to = '';
     this.companyIdText = '';
+    if (this.needsAttention) {
+      // Đổi địa chỉ là đủ: lượt phát của queryParamMap sẽ tải lại.
+      this.setNeedsAttention(false);
+      return;
+    }
     this.onSearch();
   }
 
+  /** Bật/tắt hàng việc tồn qua địa chỉ, để link dán đi đâu cũng mở đúng danh sách. */
+  setNeedsAttention(value: boolean): void {
+    this.router.navigate([], {
+      relativeTo: this.route, queryParams: {needsAttention: value ? 'true' : null},
+      queryParamsHandling: 'merge', replaceUrl: true
+    });
+  }
+
   get hasFilter(): boolean {
-    return this.status !== '' || this.gateway !== '' || this.reviewRequired !== null
+    return this.needsAttention
+      || this.status !== '' || this.gateway !== '' || this.reviewRequired !== null
       || this.code.trim() !== '' || this.from !== '' || this.to !== ''
       || this.companyIdText.trim() !== '';
   }

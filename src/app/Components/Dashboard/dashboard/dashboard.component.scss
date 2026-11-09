@@ -1,155 +1,111 @@
 // Trang tổng quan. Đường kẻ gánh việc chia tách, không thẻ trắng bo góc —
-// khung trang, hàng, chip, chấm trạng thái nằm ở styles/_work.scss.
+// khung trang, hàng, chip, chấm trạng thái nằm ở styles/_work.scss. Bộ lọc,
+// việc chờ, bảng gói và chi tiết có stylesheet riêng trong component con.
 
 @use '../../../../styles/tokens' as *;
 
-.filters {
+/* ---------- Bốn ô tổng quan ---------- */
+
+// Bốn ô là BỐN NÚT chọn chuỗi cho biểu đồ, không phải bốn thẻ: không nền,
+// không viền bao — chỉ một vạch trên đầu, ô đang chọn thì vạch đỏ đậm lên.
+.kpis {
+  display: grid;
+  gap: 0 24px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 22px;
+}
+
+.kpi {
   display: flex;
-  gap: 14px 28px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding-bottom: 22px;
-  border-bottom: 1px solid $rule;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  padding: 12px 0 14px;
+  font: inherit;
+  color: $ink;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-top: 2px solid $rule;
+  transition: border-color .16s, opacity .16s;
+
+  &:hover {
+    border-top-color: $faint;
+  }
+
+  &.is-on {
+    border-top-color: $brand-dark;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+
+  &.is-stale {
+    opacity: .55;
+  }
 }
 
-.sep {
-  padding: 0 6px;
-  color: $faint;
-}
-
-/* ---------- Số dẫn đầu trang ---------- */
-
-// Đúng MỘT con số được phóng to trên cả trang. Cùng một bộ chữ như mọi chỗ,
-// không đổi sang font trưng bày.
-.lead {
-  padding: 26px 0 24px;
-  border-bottom: 1px solid $rule;
-}
-
-.lead-label {
-  font-size: 13px;
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
   color: $muted;
 }
 
-// Số lớn thì dùng chữ số tỉ lệ tự nhiên: tabular-nums làm "121" trông rời rạc
-// ở cỡ này. Chỉ cột số mới cần chữ số đều bề.
-.lead-num {
-  margin-top: 2px;
-  font-size: 54px;
+.is-on .kpi-label {
+  color: $brand-deep;
+}
+
+// Số lớn dùng chữ số tỉ lệ tự nhiên: tabular-nums làm số trông rời rạc ở cỡ này.
+.kpi-val {
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.05;
-  color: $ink;
+  line-height: 1.15;
   font-variant-numeric: normal;
 }
 
-.lead-parts {
-  display: flex;
-  gap: 2px;
-  align-items: baseline;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-/* ---------- Mỗi khối số liệu ---------- */
-
-.block {
-  padding-top: 16px;
-  margin-top: 30px;
-  border-top: 1px solid $rule;
-
-  &:first-of-type {
-    border-top: 0;
-  }
-}
-
-// Hàng số tổng. Danh sách định nghĩa vì đây là cặp nhãn–giá trị.
-.tiles {
-  display: grid;
-  gap: 0 32px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin-top: 10px;
-
-  > div {
-    padding: 12px 0;
-    border-bottom: 1px solid $line-soft;
-  }
-
-  dt {
-    font-size: 12.5px;
-    color: $muted;
-  }
-
-  dd {
-    margin-top: 3px;
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.15;
-    color: $ink;
-    font-variant-numeric: normal;
-  }
-}
-
-/* ---------- Thanh so sánh độ lớn ---------- */
-
-.bar-head {
-  margin-top: 24px;
-  font-size: 13px;
-  font-weight: 600;
-  color: $ink;
-}
-
-.bar-note {
-  max-width: 68ch;
-  margin-top: 3px;
+.kpi-sub {
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: $muted;
 }
 
-.bars {
-  list-style: none;
-  margin-top: 10px;
-
-  li {
-    display: grid;
-    gap: 0 14px;
-    grid-template-columns: minmax(130px, 170px) 1fr auto;
-    align-items: center;
-    padding: 7px 0;
-  }
-}
-
-.bar-key {
-  font-size: 12.5px;
+.kpi-roles .num {
+  font-variant-numeric: tabular-nums;
   color: $ink-soft;
 }
 
-// Rãnh là một bậc nhạt của chính màu thanh, để trạng thái đọc được trên cả
-// chiều dài — không phải màu xám lạ.
-.bar-track {
-  position: relative;
-  height: 9px;
+// Nhãn dữ liệu (DESIGN.md › Chips): tiền sandbox phải tự nói nó là mô phỏng.
+.kpi-label-tag {
+  padding: 2px 9px;
+  margin: 2px 0;
+  color: $brand-deep;
   background: $brand-tint;
+  border-radius: 999px;
 }
 
-// Cả nhóm MỘT màu: thanh chỉ mang độ lớn. Danh tính do nhãn bên trái và chấm
-// trạng thái gánh. Tô theo trạng thái là mã hoá trùng, mà bốn màu trạng thái
-// lại không phân biệt được dưới mù màu.
-.bar-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  min-width: 2px;
-  background: $brand;
-  // Đầu thanh bo nhẹ, chân thanh vuông ở gốc trục.
-  border-radius: 0 2px 2px 0;
+.kpi-bad {
+  color: $danger;
 }
 
-.bar-val {
-  min-width: 2.5ch;
-  font-size: 12.5px;
+.none {
+  color: $faint;
+}
+
+/* ---------- Biểu đồ ---------- */
+
+.chart-area {
+  padding-bottom: 8px;
+  margin-top: 6px;
+  border-bottom: 1px solid $rule;
+}
+
+.chart-cap {
+  font-size: 13px;
   font-weight: 600;
   color: $ink;
-  text-align: right;
 }
 
 /* ---------- Dấu thời điểm chốt số ---------- */

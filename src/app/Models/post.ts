@@ -196,6 +196,12 @@ export interface PostFilter {
   /** Khoảng ngày tạo tin: From bao gồm, To LOẠI TRỪ, ISO có múi giờ (Models/dateRange.ts). */
   createdFrom?: string;
   createdTo?: string;
+  /**
+   * Chỉ tin ĐANG CÔNG KHAI có đánh giá AI COMPLETED mức HIGH — lọc ở SERVER,
+   * trên toàn hệ thống. Khác nút "chỉ tin rủi ro" của màn danh sách, nút đó chỉ
+   * lọc trên trang đang xem. Chỉ gửi khi `true`.
+   */
+  visibleHighRiskOnly?: boolean;
 }
 
 export const POST_PAGE_SIZE = 20;

@@ -1,11 +1,14 @@
 // Hàng đợi xác minh doanh nghiệp: lọc theo trạng thái, duyệt hoặc từ chối
 // ngay trong hàng, có một bước hỏi lại trước khi gửi.
+//
+// `?status=PENDING|APPROVED|REJECTED` trên địa chỉ chọn sẵn trạng thái — đường
+// vào từ ô "hồ sơ chờ xác minh" của trang tổng quan.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {isReversedRange, rangeFromIso, rangeToExclusiveIso} from '../../../Models/dateRange';
 import {PagedItems, ResponseBackend} from '../../../Models/response';
@@ -69,6 +72,7 @@ export class VerificationQueueComponent implements OnInit {
   tokenService: TokenService = new TokenService();
 
   constructor(private http: HttpClient,
+              private route: ActivatedRoute,
               private translate: TranslateService,
               private toast: ToastService) {
   }
@@ -76,6 +80,13 @@ export class VerificationQueueComponent implements OnInit {
   verificationService: VerificationService = new VerificationService(this.http);
 
   ngOnInit(): void {
+    // Đọc ảnh chụp một lần, cùng cách màn tin đọc `?companyId=`: màn này không
+    // ghi trạng thái ngược lên địa chỉ nên không có gì đổi dưới chân nó. Giá
+    // trị lạ (người dùng sửa tay) thì bỏ, giữ mặc định PENDING.
+    const status = this.route.snapshot.queryParamMap.get('status') as VerificationStatus | null;
+    if (status && this.statuses.includes(status)) {
+      this.status = status;
+    }
     this.load();
   }
 

@@ -1,6 +1,7 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
+import {DashboardQuery} from '../Models/dashboard';
 import {CallBillingSearch, OrderSearch} from '../Models/payment';
 import {ResponseBackend} from '../Models/response';
 import {buildHeaders} from './apiHeader';
@@ -113,6 +114,32 @@ export class PaymentService {
     }
     if (to) {
       params = params.set('to', to);
+    }
+
+    return this.http.get<ResponseBackend>(this.apiUrl,
+      {headers: buildHeaders(this.idToken), params});
+  }
+
+  /**
+   * Cùng endpoint `stats` nhưng ở CHẾ ĐỘ NGÀY LỊCH cho trang tổng quan:
+   * `dateFrom/dateTo` (`yyyy-MM-dd`, tính cả hai đầu, giờ Việt Nam) và
+   * `groupBy`. Chế độ này mới trả `revenueSeries` lấp đủ số 0.
+   *
+   * Tách hàm riêng thay vì thêm tham số vào `stats()`: backend trả 400 nếu nhận
+   * cùng lúc mốc giờ `from/to` kiểu cũ với tham số ngày lịch, nên hai chế độ
+   * không bao giờ được đi chung một request. `groupBy` luôn gửi — nó là thứ bật
+   * chế độ ngày lịch khi không có ngày (lần tải mặc định).
+   */
+  dashboardStats(query: DashboardQuery): Observable<ResponseBackend> {
+    this.apiUrl = this.base() + '/stats';
+    this.idToken = this.tokenService.getToken();
+
+    let params = new HttpParams().set('groupBy', query.groupBy);
+    if (query.from) {
+      params = params.set('dateFrom', query.from);
+    }
+    if (query.to) {
+      params = params.set('dateTo', query.to);
     }
 
     return this.http.get<ResponseBackend>(this.apiUrl,

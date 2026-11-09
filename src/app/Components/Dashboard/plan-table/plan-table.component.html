@@ -1,0 +1,45 @@
+<section class="plans" aria-labelledby="plans-title">
+  <h2 class="sub-head" id="plans-title">{{ 'dash.plans.title' | translate }}</h2>
+  <p class="plans-note">{{ 'dash.plans.note' | translate }}</p>
+
+  <p class="state" *ngIf="state.status === 'loading' && !state.data" role="status">
+    {{ 'dash.state.loading' | translate }}
+  </p>
+  <p class="state" *ngIf="state.status === 'denied'">{{ 'dash.state.denied' | translate }}</p>
+  <div class="state state--bad" *ngIf="state.status === 'failed'">
+    <p>{{ state.message || ('dash.state.failed' | translate) }}</p>
+    <div class="state-act">
+      <button type="button" class="link-act" (click)="retry.emit()">{{ 'dash.state.retry' | translate }}</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="state.data">
+    <p class="state" *ngIf="!rows.length">{{ 'dash.plans.empty' | translate }}</p>
+
+    <table class="plan-table" aria-labelledby="plans-title" *ngIf="rows.length" [class.is-stale]="state.status === 'loading'">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let c of columns" [class.is-num]="c.numeric" [attr.aria-sort]="ariaSort(c.key)">
+            <button type="button" class="sort" (click)="sortBy(c.key)" [attr.data-col]="c.key">
+              {{ c.label | translate }}
+              <span class="sort-mark" aria-hidden="true">
+                {{ ariaSort(c.key) === 'ascending' ? '↑' : ariaSort(c.key) === 'descending' ? '↓' : '' }}
+              </span>
+            </button>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of rows">
+          <th scope="row">
+            <span class="plan-name">{{ p.planName || p.planCode }}</span>
+            <span class="plan-code" *ngIf="p.planName">{{ p.planCode }}</span>
+          </th>
+          <td class="is-num num">{{ num(p.successfulOrders) }}</td>
+          <td class="is-num num">{{ vnd(p.revenueVnd) }}</td>
+          <td class="is-num num">{{ num(p.activeCompaniesNow) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+</section>

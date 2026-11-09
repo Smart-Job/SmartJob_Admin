@@ -39,6 +39,26 @@ export class TrendChartComponent implements OnChanges {
   @Input() groupBy: 'DAY' | 'MONTH' = 'DAY';
   /** Mờ đi trong lúc tải lại, giữ nguyên khung thay vì nhảy sang khung chờ. */
   @Input() stale: boolean = false;
+  /**
+   * Chuỗi doanh thu: `count` là ĐỒNG chứ không phải số lượng. Trục, nhãn số,
+   * chú giải và bảng số phải ghi tiền, không thì "1500000" đọc như 1,5 triệu đơn.
+   */
+  @Input() money: boolean = false;
+
+  /** Giá trị đầy đủ, viết theo vi-VN: "1.250.000 ₫" hoặc "1.250". */
+  fmt(value: number): string {
+    return this.money
+      ? new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(value)
+      : value.toLocaleString('vi-VN');
+  }
+
+  /** Nhãn trục dọc: tiền thì viết gọn ("1,5 Tr ₫") vì cột trục hẹp. */
+  axisFmt(value: number): string {
+    if (!this.money) {
+      return value.toLocaleString('vi-VN');
+    }
+    return new Intl.NumberFormat('vi-VN', {notation: 'compact', maximumFractionDigits: 1}).format(value) + ' ₫';
+  }
 
   /** Hệ toạ độ trong của SVG. Chiều cao thật do CSS quyết. */
   readonly w = 100;

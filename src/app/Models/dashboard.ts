@@ -81,6 +81,15 @@ export interface PostsSummary {
   byModerationStatus: Tally;
   pendingReview: number;
   oldestPendingByCreatedAt: PendingPostRow[];
+  /** Tin đang bị giữ không cho công khai (HIDDEN + REJECTED). */
+  publicationHeld: number;
+  legacyRejectionHeld: number;
+  /**
+   * Tin ĐANG CÔNG KHAI có kết quả AI COMPLETED và riskLevel HIGH, đếm tại lúc
+   * gọi — không theo kỳ. Danh sách tương ứng: `POST admin/posts/search` với
+   * `visibleHighRiskOnly: true`.
+   */
+  visibleHighRiskNow: number;
 }
 
 export interface ApplicationsSummary {
@@ -106,31 +115,143 @@ export type CompaniesStats = DashboardBase<CompaniesSummary>;
 export type PostsStats = DashboardBase<PostsSummary>;
 export type ApplicationsStats = DashboardBase<ApplicationsSummary>;
 
-/** Query dùng chung cho cả bốn endpoint. */
+export type GroupBy = 'DAY' | 'MONTH';
+
+/**
+ * Query dùng chung cho cả năm request của trang tổng quan.
+ *
+ * `from`/`to` là NGÀY LỊCH `yyyy-MM-dd`, tính đủ cả hai đầu. Bỏ trống cả hai
+ * thì backend tự lấy 30 ngày gần nhất theo giờ Việt Nam — đó là lần tải mặc
+ * định, chỉ gửi `groupBy`. Bốn API dashboard đặt tên `from/to`; API thanh toán
+ * đặt tên `dateFrom/dateTo` (đổi tên ở PaymentService, không ở đây).
+ */
 export interface DashboardQuery {
-  /** `yyyy-MM-dd`. Sai định dạng thì backend trả 400 `Invalid format`. */
-  from: string;
-  to: string;
-  groupBy: 'DAY' | 'MONTH';
+  /** Sai định dạng hoặc chuỗi rỗng thì backend trả 400 `Invalid format`. */
+  from?: string;
+  to?: string;
+  groupBy: GroupBy;
 }
 
-/** Các mốc thời gian bày ra cho người dùng chọn. */
+/** Các mốc thời gian bày ra cho người dùng chọn. 30 là mốc backend tự chọn. */
 export const RANGE_PRESETS = [7, 30, 90] as const;
 export type RangeDays = typeof RANGE_PRESETS[number];
+export const DEFAULT_DAYS: RangeDays = 30;
+/** Trần của backend: `DAYS.between(from, to) >= 366` là 400, tức tối đa 366 ngày tính cả hai đầu. */
+export const MAX_RANGE_DAYS = 366;
 
-/** Ngày hôm nay và N ngày trước, định dạng `yyyy-MM-dd` theo giờ địa phương. */
-export function rangeOf(days: number): {from: string; to: string} {
-  const fmt = (d: Date) => [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, '0'),
-    String(d.getDate()).padStart(2, '0')
-  ].join('-');
+/** Múi giờ backend dùng để cắt ngày. */
+export const DASH_ZONE = 'Asia/Ho_Chi_Minh';
 
-  const to = new Date();
-  const from = new Date();
-  from.setDate(from.getDate() - (days - 1));
-  return {from: fmt(from), to: fmt(to)};
+/**
+ * Hôm nay theo giờ Việt Nam, `yyyy-MM-dd`.
+ *
+ * Không lấy theo giờ máy: backend chặn "tới" vượt hôm nay THEO GIỜ VIỆT NAM, nên
+ * máy đặt múi khác mà dùng giờ máy thì có lúc chọn được ngày backend trả 400.
+ * Định dạng en-CA cho đúng dạng `yyyy-MM-dd`.
+ */
+export function todayVn(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: DASH_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(now);
 }
+
+/** Cộng/trừ ngày trên chuỗi lịch, tính bằng UTC để không vướng giờ mùa hè. */
+export function shiftDay(day: string, delta: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
+}
+
+/** Số ngày từ `from` tới `to`, TÍNH CẢ HAI ĐẦU. */
+export function inclusiveDays(from: string, to: string): number {
+  const utc = (day: string) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((utc(to) - utc(from)) / 86400000) + 1;
+}
+
+/** Mốc preset -> khoảng ngày lịch, kết thúc ở hôm nay giờ Việt Nam. */
+export function rangeOf(days: number, today: string = todayVn()): {from: string; to: string} {
+  return {from: shiftDay(today, -(days - 1)), to: today};
+}
+
+/** Chuỗi đúng dạng `yyyy-MM-dd` VÀ là một ngày có thật (loại 2026-02-30). */
+export function isCalendarDay(value: string | null | undefined): value is string {
+  return !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && shiftDay(value, 0) === value;
+}
+
+/**
+ * Kiểm khoảng ngày tự chọn TRƯỚC khi gửi, theo đúng luật của backend
+ * (DashboardPeriod.resolve) — để người dùng thấy lý do ngay thay vì một 400.
+ * Trả khoá i18n của lỗi, hoặc null nếu hợp lệ.
+ */
+export function rangeError(from: string, to: string, today: string = todayVn()): string | null {
+  if (!from || !to) {
+    return 'dash.range.required';
+  }
+  if (!isCalendarDay(from) || !isCalendarDay(to)) {
+    return 'dash.range.invalid';
+  }
+  if (from > to) {
+    return 'dash.range.reversed';
+  }
+  if (to > today) {
+    return 'dash.range.future';
+  }
+  if (inclusiveDays(from, to) > MAX_RANGE_DAYS) {
+    return 'dash.range.tooLong';
+  }
+  return null;
+}
+
+/**
+ * Bộ lọc của trang. `days` có giá trị là đang dùng mốc có sẵn; null là khoảng
+ * tự chọn trong `from`/`to`.
+ */
+export interface DashFilter {
+  days: RangeDays | null;
+  from: string;
+  to: string;
+  groupBy: GroupBy;
+}
+
+export const DEFAULT_FILTER: DashFilter = {days: DEFAULT_DAYS, from: '', to: '', groupBy: 'DAY'};
+
+/**
+ * Bộ lọc -> query. Mốc 30 ngày là đúng mốc backend tự chọn nên KHÔNG gửi ngày:
+ * để backend cắt theo giờ Việt Nam của chính nó, khỏi lệch khi đồng hồ máy sai.
+ */
+export function queryOf(filter: DashFilter, today: string = todayVn()): DashboardQuery {
+  if (filter.days === DEFAULT_DAYS) {
+    return {groupBy: filter.groupBy};
+  }
+  const range = filter.days !== null ? rangeOf(filter.days, today) : {from: filter.from, to: filter.to};
+  return {...range, groupBy: filter.groupBy};
+}
+
+/* ---------- Trạng thái riêng của từng nhóm ---------- */
+
+/**
+ * Năm request chạy song song và hỏng độc lập: Admin có thể có quyền xem tài
+ * khoản mà không có quyền xem thanh toán. Mỗi nhóm giữ trạng thái riêng để một
+ * nhóm 403 chỉ làm trống đúng ô/khối của nó.
+ */
+export type GroupStatus = 'loading' | 'ready' | 'denied' | 'failed';
+
+export interface GroupState<T> {
+  status: GroupStatus;
+  data: T | null;
+  /** Lời lỗi đã dịch, chỉ có khi `failed`. */
+  message: string;
+}
+
+/** Giữ số cũ trong lúc tải lại để khung không nhảy; màn làm mờ chúng đi. */
+export function loadingGroup<T>(previous?: GroupState<T>): GroupState<T> {
+  return {status: 'loading', data: previous?.data ?? null, message: ''};
+}
+
+/** Bốn ô tổng quan, cũng là bốn chuỗi biểu đồ chọn được. */
+export type Metric = 'accounts' | 'posts' | 'applications' | 'revenue';
 
 /**
  * Đổi map mã -> số thành danh sách có thứ tự ổn định.

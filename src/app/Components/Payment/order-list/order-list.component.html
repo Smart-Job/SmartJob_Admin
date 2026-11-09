@@ -82,6 +82,20 @@
                   (click)="setReview(true)">{{ 'pay.needsReview' | translate }}</button>
         </div>
       </div>
+
+      <!-- Hang viec ton cua trang tong quan, song tren dia chi (?needsAttention=true).
+           Rong hon "can xem lai": gom ca don SUCCESS mua goi ma chua sinh dang ky. -->
+      <div class="filter-group">
+        <span class="filter-label">{{ 'pay.filterAttention' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip chip-attention" [class.is-on]="needsAttention"
+                  [attr.aria-pressed]="needsAttention" (click)="setNeedsAttention(!needsAttention)"
+                  [attr.aria-label]="(needsAttention ? 'pay.needsAttentionRemove' : 'pay.needsAttention') | translate">
+            {{ 'pay.needsAttention' | translate }}
+            <span aria-hidden="true" *ngIf="needsAttention">&times;</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>

@@ -12,8 +12,11 @@
 //
 // `?companyId=` và `?employerId=` trên địa chỉ là đường vào từ hồ sơ doanh
 // nghiệp và hồ sơ tài khoản: bấm con số là tới đúng danh sách tin của họ.
+// `?visibleHighRiskOnly=true` là đường vào từ ô "tin rủi ro cao đang công khai"
+// của trang tổng quan; nút bật/tắt bộ lọc đó ghi lại chính tham số này.
 
 import {CommonModule} from '@angular/common';
+import {Subscription} from 'rxjs';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
@@ -68,6 +71,12 @@ export class PostSearchComponent implements OnInit, OnDestroy {
   /** Phạm vi lấy từ địa chỉ, không đổi được tại chỗ — chỉ bỏ ra được. */
   companyId: number | null = null;
   employerId: number | null = null;
+  /**
+   * Lọc ở SERVER: chỉ tin đang công khai mà AI chấm HIGH, trên toàn hệ thống.
+   * Sống trên địa chỉ (không chỉ trong biến) để link từ trang tổng quan mở
+   * đúng danh sách và địa chỉ đang xem còn chia sẻ được.
+   */
+  visibleHighRiskOnly: boolean = false;
 
   page: number = 0;
   size: number = POST_PAGE_SIZE;
@@ -111,16 +120,25 @@ export class PostSearchComponent implements OnInit, OnDestroy {
 
   postService: PostService = new PostService(this.http);
 
+  private querySub: Subscription | null = null;
+
   ngOnInit(): void {
-    // Đọc một lần từ ảnh chụp: vào lại màn này với tham số khác là một lần
-    // điều hướng mới nên component được dựng lại.
-    const query = this.route.snapshot.queryParamMap;
-    this.companyId = this.readId(query.get('companyId'));
-    this.employerId = this.readId(query.get('employerId'));
-    this.load();
+    // Theo dõi chứ không đọc ảnh chụp một lần: điều hướng chỉ đổi tham số trên
+    // cùng đường dẫn thì Angular DÙNG LẠI component, nên ảnh chụp sẽ cũ — bấm
+    // "bỏ phạm vi" hay tắt bộ lọc rủi ro (cả hai đều đổi địa chỉ) sẽ không có
+    // tác dụng. Lần phát đầu chạy ngay, thay cho lần tải đầu.
+    this.querySub = this.route.queryParamMap.subscribe(query => {
+      this.companyId = this.readId(query.get('companyId'));
+      this.employerId = this.readId(query.get('employerId'));
+      this.visibleHighRiskOnly = query.get('visibleHighRiskOnly') === 'true';
+      // Đổi phạm vi là một danh sách khác: về trang đầu.
+      this.page = 0;
+      this.load();
+    });
   }
 
   ngOnDestroy(): void {
+    this.querySub?.unsubscribe();
     this.loadToken += 1;
     this.stopPoll();
   }
@@ -183,7 +201,9 @@ export class PostSearchComponent implements OnInit, OnDestroy {
       employerId: this.employerId ?? undefined,
       publicationHeld: this.publicationHeld ?? undefined,
       createdFrom: rangeFromIso(this.createdFrom),
-      createdTo: rangeToExclusiveIso(this.createdTo)
+      createdTo: rangeToExclusiveIso(this.createdTo),
+      // Chỉ gửi khi bật: `false` không có nghĩa "tin an toàn", nên đừng gửi nó.
+      visibleHighRiskOnly: this.visibleHighRiskOnly || undefined
     };
   }
 
@@ -367,12 +387,33 @@ export class PostSearchComponent implements OnInit, OnDestroy {
     this.publicationHeld = null;
     this.createdFrom = '';
     this.createdTo = '';
+    if (this.visibleHighRiskOnly) {
+      // Bộ lọc này sống trên địa chỉ: đổi địa chỉ là đủ, lượt phát của
+      // queryParamMap sẽ tải lại — gọi thêm onSearch() là tải hai lần.
+      this.setQuery({visibleHighRiskOnly: null});
+      return;
+    }
     this.onSearch();
   }
 
-  /** Bỏ phạm vi doanh nghiệp / tài khoản: đổi địa chỉ để địa chỉ còn chia sẻ được. */
+  /** Bật/tắt bộ lọc tin rủi ro cao đang công khai, qua địa chỉ. */
+  toggleHighRisk(): void {
+    this.setQuery({visibleHighRiskOnly: this.visibleHighRiskOnly ? null : 'true'});
+  }
+
+  /**
+   * Bỏ phạm vi doanh nghiệp / tài khoản: đổi địa chỉ để địa chỉ còn chia sẻ
+   * được. Chỉ gỡ hai tham số đó, giữ nguyên bộ lọc rủi ro nếu đang bật.
+   */
   clearScope(): void {
-    this.router.navigate(['/posts']);
+    this.setQuery({companyId: null, employerId: null});
+  }
+
+  /** Gộp vào tham số hiện có; `replaceUrl` để nút Back không phải lùi qua từng lần bật tắt. */
+  private setQuery(params: Record<string, string | null>): void {
+    this.router.navigate([], {
+      relativeTo: this.route, queryParams: params, queryParamsHandling: 'merge', replaceUrl: true
+    });
   }
 
   get hasFilter(): boolean {
@@ -380,6 +421,7 @@ export class PostSearchComponent implements OnInit, OnDestroy {
       || this.status !== ''
       || this.moderationStatus !== ''
       || this.publicationHeld !== null
+      || this.visibleHighRiskOnly
       || this.createdFrom !== '' || this.createdTo !== '';
   }
 

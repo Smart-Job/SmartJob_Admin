@@ -1,0 +1,41 @@
+<section class="pending" aria-labelledby="pending-title">
+  <h2 class="sub-head" id="pending-title">{{ 'dash.pending.title' | translate }}</h2>
+  <p class="pending-note">{{ 'dash.pending.note' | translate }}</p>
+
+  <ul class="rows">
+    <li class="row" *ngFor="let item of items" [attr.data-key]="item.key"
+        [class.is-stale]="item.state.status === 'loading' && item.count !== null">
+
+      <!-- The phu kin chi khi co so: hang thieu quyen hay loi thi khong dan
+           sang mot danh sach chac chan cung se loi. 0 van la so that, van mo duoc. -->
+      <a class="row-open" *ngIf="item.count !== null"
+         [routerLink]="item.link" [queryParams]="item.queryParams"
+         [attr.aria-label]="(item.title | translate) + ': ' + num(item.count)"></a>
+
+      <div class="row-main">
+        <div>
+          <p class="row-name">{{ item.title | translate }}</p>
+          <p class="row-meta" *ngIf="item.count !== null && item.note">{{ item.note }}</p>
+
+          <p class="row-meta" *ngIf="item.state.status === 'loading' && item.count === null" role="status">
+            {{ 'dash.state.loading' | translate }}
+          </p>
+          <p class="row-meta" *ngIf="item.state.status === 'denied'">
+            {{ 'dash.state.denied' | translate }}
+          </p>
+          <p class="row-meta bad-line" *ngIf="item.state.status === 'failed'">
+            {{ item.state.message || ('dash.state.failed' | translate) }}
+            <button type="button" class="link-act row-act" (click)="retry.emit(item.key)">
+              {{ 'dash.state.retry' | translate }}
+            </button>
+          </p>
+        </div>
+
+        <div class="row-side">
+          <span class="big num" *ngIf="item.count !== null">{{ num(item.count) }}</span>
+          <span class="big none" *ngIf="item.count === null" aria-hidden="true">&mdash;</span>
+        </div>
+      </div>
+    </li>
+  </ul>
+</section>

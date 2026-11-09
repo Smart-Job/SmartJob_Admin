@@ -673,7 +673,10 @@
     "listTitle": "Job posts",
     "listSub": "Search every post, filtered by post lifecycle and by moderation state. Hide or restore a post right in its row. The order comes from the backend and cannot be changed.",
     "listEmpty": "No job posts yet.",
-    "listEmptyHint": "Posts appear here once a company publishes its first one."
+    "listEmptyHint": "Posts appear here once a company publishes its first one.",
+    "filterHighRisk": "AI risk (whole system)",
+    "highRiskOnly": "High risk, public",
+    "highRiskRemove": "Remove public high-risk filter"
   },
   "doc": {
     "view": "View here",
@@ -689,22 +692,24 @@
     "notFound": "The document is no longer on the system."
   },
   "dash": {
+    "tabs": {
+      "label": "Dashboard sections",
+      "overview": "Overview",
+      "pending": "Pending work",
+      "plans": "Plan performance",
+      "details": "Status details",
+      "pendingNote": "Counted at load time, independent of the date range."
+    },
     "section": "Overview",
     "title": "System overview",
-    "subtitle": "What is waiting for you, plus figures for the range you pick.",
+    "subtitle": "Four numbers for the period you pick, work waiting on you, and performance by plan.",
     "lastDays": "Last {{days}} days",
     "byDay": "By day",
     "byMonth": "By month",
-    "waitingLabel": "Waiting for you",
-    "waitingCompanies": "{{count}} verification request(s) pending",
     "accountsTitle": "Accounts",
-    "accountsTrend": "New accounts over time",
     "companiesTitle": "Companies",
-    "companiesTrend": "New companies over time",
     "postsTitle": "Job posts",
-    "postsTrend": "New posts over time",
     "applicationsTitle": "Applications",
-    "applicationsTrend": "New applications over time",
     "total": "Total",
     "newInPeriod": "New in period",
     "locked": "Locked",
@@ -729,9 +734,71 @@
     "bucket": "Bucket",
     "count": "Count",
     "generatedAt": "Figures as of",
-    "loadFailed": "Could not load the overview figures",
-    "noPermission": "This account cannot view the overview figures.",
-    "cohortEmpty": "No applications were created in this period."
+    "cohortEmpty": "No applications were created in this period.",
+    "rangeLabel": "Period",
+    "groupByLabel": "Group by",
+    "periodNote": "Showing {{from}} – {{to}}, both days included, Vietnam time.",
+    "amount": "Amount",
+    "range": {
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "hint": "Both days included, at most 366 days, ending no later than today.",
+      "required": "Pick both a start and an end date.",
+      "invalid": "The date is not in a valid format.",
+      "reversed": "The start date must be on or before the end date.",
+      "future": "The end date cannot be after today (Vietnam time).",
+      "tooLong": "The longest range is 366 days, both ends included."
+    },
+    "tile": {
+      "group": "Choose the figure to chart",
+      "accounts": "Total accounts (admins included)",
+      "accountsNew": "+{{count}} new sign-ups in period",
+      "posts": "Posts created in period",
+      "postsNote": "Drafts included",
+      "applications": "Applications in period",
+      "applicationsNote": "One per application, by creation date",
+      "revenue": "Revenue in period",
+      "revenueNote": "Successful orders, by payment date"
+    },
+    "chart": {
+      "accounts": "New sign-ups over time",
+      "posts": "New posts over time",
+      "applications": "Applications over time",
+      "revenue": "Revenue over time (VND)"
+    },
+    "state": {
+      "loading": "Loading…",
+      "denied": "This account is not allowed to view this section.",
+      "failed": "Could not load this section.",
+      "retry": "Try again",
+      "allFailed": "Could not load any figures. Check your connection and try again."
+    },
+    "pending": {
+      "title": "Waiting on you",
+      "note": "Counted when the page loads, not limited to the period above. Lists open without the date filter.",
+      "verification": "Verification requests pending",
+      "oldest": "Oldest: {{name}}, {{age}}",
+      "highRisk": "Public high-risk posts",
+      "highRiskNote": "Rated high risk by AI and still visible",
+      "orders": "Payment orders needing attention",
+      "ordersNote": "Need review, or paid without an activated plan"
+    },
+    "age": {
+      "underHour": "waiting under 1 hour",
+      "hours": "waiting {{count}} h",
+      "days": "waiting {{count}} days"
+    },
+    "plans": {
+      "title": "Performance by plan",
+      "note": "Successful orders and revenue are for the period; active companies are counted now, gifted plans included. Click a column header to sort.",
+      "plan": "Plan",
+      "orders": "Successful orders",
+      "revenue": "Revenue",
+      "active": "Active companies",
+      "empty": "No paid plans to report for this period."
+    }
   },
   "pay": {
     "section": "Sales",
@@ -975,6 +1042,9 @@
     "reasonTooShort": "The reason must be at least {{min}} characters.",
     "reasonLength": "{{n}}/{{min}} characters minimum",
     "plansEmptyHint": "Companies can only subscribe once at least one plan exists.",
-    "rangeReversed": "The start date is after the end date. Fix the range to search."
+    "rangeReversed": "The start date is after the end date. Fix the range to search.",
+    "filterAttention": "Backlog",
+    "needsAttention": "Needs attention",
+    "needsAttentionRemove": "Remove needs-attention filter"
   }
 }

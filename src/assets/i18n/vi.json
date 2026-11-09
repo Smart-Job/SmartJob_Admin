@@ -673,7 +673,10 @@
     "listTitle": "Tin tuyển dụng",
     "listSub": "Tra cứu mọi tin, lọc theo vòng đời tin và theo trạng thái kiểm duyệt. Ẩn hoặc gỡ ẩn tin ngay trong hàng. Thứ tự do backend trả về, không sắp xếp được.",
     "listEmpty": "Chưa có tin tuyển dụng nào.",
-    "listEmptyHint": "Tin sẽ hiện ở đây khi doanh nghiệp đăng tin đầu tiên."
+    "listEmptyHint": "Tin sẽ hiện ở đây khi doanh nghiệp đăng tin đầu tiên.",
+    "filterHighRisk": "Rủi ro AI (toàn hệ thống)",
+    "highRiskOnly": "Rủi ro cao, đang công khai",
+    "highRiskRemove": "Bỏ lọc tin rủi ro cao đang công khai"
   },
   "doc": {
     "view": "Xem tại chỗ",
@@ -689,22 +692,24 @@
     "notFound": "Giấy tờ không còn trên hệ thống."
   },
   "dash": {
+    "tabs": {
+      "label": "Các phần của trang tổng quan",
+      "overview": "Tổng quan",
+      "pending": "Việc chờ xử lý",
+      "plans": "Hiệu quả gói",
+      "details": "Chi tiết trạng thái",
+      "pendingNote": "Số đếm tại thời điểm tải trang, không phụ thuộc khoảng ngày."
+    },
     "section": "Tổng quan",
     "title": "Tổng quan hệ thống",
-    "subtitle": "Việc đang chờ xử lý, và số liệu theo khoảng thời gian bạn chọn.",
+    "subtitle": "Bốn con số của khoảng thời gian bạn chọn, việc đang chờ xử lý, và hiệu quả theo gói.",
     "lastDays": "{{days}} ngày gần nhất",
     "byDay": "Theo ngày",
     "byMonth": "Theo tháng",
-    "waitingLabel": "Việc đang chờ bạn xử lý",
-    "waitingCompanies": "{{count}} hồ sơ chờ xác minh",
     "accountsTitle": "Tài khoản",
-    "accountsTrend": "Tài khoản mới theo thời gian",
     "companiesTitle": "Doanh nghiệp",
-    "companiesTrend": "Doanh nghiệp mới theo thời gian",
     "postsTitle": "Tin tuyển dụng",
-    "postsTrend": "Tin mới theo thời gian",
     "applicationsTitle": "Đơn ứng tuyển",
-    "applicationsTrend": "Đơn mới theo thời gian",
     "total": "Tổng",
     "newInPeriod": "Mới trong kỳ",
     "locked": "Đang khoá",
@@ -729,9 +734,71 @@
     "bucket": "Mốc",
     "count": "Số lượng",
     "generatedAt": "Số liệu chốt lúc",
-    "loadFailed": "Không tải được số liệu tổng quan",
-    "noPermission": "Tài khoản không có quyền xem số liệu tổng quan.",
-    "cohortEmpty": "Không có đơn nào được tạo trong kỳ này."
+    "cohortEmpty": "Không có đơn nào được tạo trong kỳ này.",
+    "rangeLabel": "Khoảng thời gian",
+    "groupByLabel": "Gộp theo",
+    "periodNote": "Đang xem {{from}} – {{to}}, tính cả hai ngày theo giờ Việt Nam.",
+    "amount": "Số tiền",
+    "range": {
+      "custom": "Tự chọn",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "apply": "Áp dụng",
+      "hint": "Tính cả hai ngày, tối đa 366 ngày, ngày kết thúc không sau hôm nay.",
+      "required": "Chọn đủ ngày bắt đầu và ngày kết thúc.",
+      "invalid": "Ngày chưa đúng định dạng.",
+      "reversed": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.",
+      "future": "Ngày kết thúc không được sau hôm nay (giờ Việt Nam).",
+      "tooLong": "Khoảng dài nhất là 366 ngày, tính cả hai đầu."
+    },
+    "tile": {
+      "group": "Chọn số liệu để vẽ biểu đồ",
+      "accounts": "Tổng tài khoản (gồm cả quản trị viên)",
+      "accountsNew": "+{{count}} đăng ký mới trong kỳ",
+      "posts": "Tin tạo trong kỳ",
+      "postsNote": "Gồm cả bản nháp",
+      "applications": "Lượt ứng tuyển trong kỳ",
+      "applicationsNote": "Mỗi đơn một lượt, theo ngày tạo",
+      "revenue": "Doanh thu trong kỳ",
+      "revenueNote": "Đơn thành công, theo ngày thanh toán"
+    },
+    "chart": {
+      "accounts": "Đăng ký mới theo thời gian",
+      "posts": "Tin tạo mới theo thời gian",
+      "applications": "Lượt ứng tuyển theo thời gian",
+      "revenue": "Doanh thu theo thời gian (đồng)"
+    },
+    "state": {
+      "loading": "Đang tải…",
+      "denied": "Tài khoản không có quyền xem mục này.",
+      "failed": "Không tải được mục này.",
+      "retry": "Thử lại",
+      "allFailed": "Không tải được số liệu nào. Kiểm tra kết nối rồi thử lại."
+    },
+    "pending": {
+      "title": "Việc đang chờ xử lý",
+      "note": "Đếm tại lúc tải trang, không theo khoảng thời gian ở trên. Mở danh sách sẽ không mang theo bộ lọc ngày.",
+      "verification": "Hồ sơ chờ xác minh",
+      "oldest": "Chờ lâu nhất: {{name}}, {{age}}",
+      "highRisk": "Tin rủi ro cao đang công khai",
+      "highRiskNote": "AI đánh giá mức cao mà tin vẫn đang hiển thị",
+      "orders": "Đơn thanh toán cần xử lý",
+      "ordersNote": "Cần xem lại, hoặc đã thanh toán mà chưa kích hoạt gói"
+    },
+    "age": {
+      "underHour": "chờ chưa tới 1 giờ",
+      "hours": "chờ {{count}} giờ",
+      "days": "chờ {{count}} ngày"
+    },
+    "plans": {
+      "title": "Hiệu quả theo gói",
+      "note": "Đơn thành công và doanh thu tính trong kỳ; công ty đang dùng tính tại lúc gọi, gồm cả gói được tặng. Bấm tiêu đề cột để sắp xếp.",
+      "plan": "Gói",
+      "orders": "Đơn thành công",
+      "revenue": "Doanh thu",
+      "active": "Công ty đang dùng",
+      "empty": "Chưa có gói trả phí nào để thống kê trong kỳ này."
+    }
   },
   "pay": {
     "section": "Bán gói",
@@ -975,6 +1042,9 @@
     "reasonTooShort": "Lý do phải có ít nhất {{min}} ký tự.",
     "reasonLength": "{{n}}/{{min}} ký tự tối thiểu",
     "plansEmptyHint": "Doanh nghiệp chỉ đăng ký được khi có ít nhất một gói.",
-    "rangeReversed": "Ngày bắt đầu đang sau ngày kết thúc. Sửa lại khoảng ngày để tìm."
+    "rangeReversed": "Ngày bắt đầu đang sau ngày kết thúc. Sửa lại khoảng ngày để tìm.",
+    "filterAttention": "Việc tồn",
+    "needsAttention": "Cần xử lý",
+    "needsAttentionRemove": "Bỏ lọc đơn cần xử lý"
   }
 }
