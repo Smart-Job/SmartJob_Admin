@@ -72,13 +72,9 @@
 
       <div class="ask-fld">
         <label class="fld-label" for="nextStatus">{{ 'co.newStatus' | translate }}</label>
-        <select class="fld" id="nextStatus" name="nextStatus" [(ngModel)]="nextStatus"
-                (ngModelChange)="statusError = ''">
-          <option value="">{{ 'co.pickStatus' | translate }}</option>
-          <option *ngFor="let s of statuses" [value]="s">
-            {{ 'co.status.' + s | translate }}
-          </option>
-        </select>
+        <app-combobox class="fld-combo" inputId="nextStatus" name="nextStatus"
+                      [options]="statusOptions" [(ngModel)]="nextStatus"
+                      [invalid]="!!statusError" (changed)="statusError = ''"></app-combobox>
         <p class="fld-bad" *ngIf="statusError">{{ statusError }}</p>
       </div>
 
@@ -175,7 +171,7 @@
       </div>
       <div>
         <dt>{{ 'co.createdAt' | translate }}</dt>
-        <dd class="num">{{ company.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ company.createdAt | displayDate:'datetime' }}</dd>
       </div>
     </dl>
 
@@ -227,7 +223,7 @@
 
     <ol class="hist" *ngIf="histories.length">
       <li class="hist-item" *ngFor="let h of histories">
-        <p class="hist-when num">{{ h.reviewedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="hist-when num">{{ h.reviewedAt | displayDate:'datetime' }}</p>
 
         <p class="hist-what">
           <span class="stat" [attr.data-s]="tone(h.newCompanyStatus || h.action)">

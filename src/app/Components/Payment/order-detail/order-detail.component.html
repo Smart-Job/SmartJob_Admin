@@ -15,7 +15,7 @@
     <p class="head-sub" *ngIf="order">
       {{ companyName }}
       <span class="sep">&middot;</span>
-      <span class="num">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      <span class="num">{{ order.createdAt | displayDate:'datetime' }}</span>
     </p>
   </div>
 
@@ -117,11 +117,11 @@
       </div>
       <div *ngIf="order.paidAt">
         <dt>{{ 'pay.paidAt' | translate }}</dt>
-        <dd class="num">{{ order.paidAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ order.paidAt | displayDate:'datetime' }}</dd>
       </div>
       <div *ngIf="order.expiresAt">
         <dt>{{ 'pay.expiresAt' | translate }}</dt>
-        <dd class="num">{{ order.expiresAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ order.expiresAt | displayDate:'datetime' }}</dd>
       </div>
       <div *ngIf="order.completedBy">
         <dt>{{ 'pay.completedBy' | translate }}</dt>
@@ -147,7 +147,7 @@
         <dd class="num">
           {{ order.queryAttempts }}
           <ng-container *ngIf="order.lastQueriedAt">
-            &middot; {{ order.lastQueriedAt | date:'dd/MM/yyyy HH:mm' }}
+            &middot; {{ order.lastQueriedAt | displayDate:'datetime' }}
           </ng-container>
         </dd>
       </div>
@@ -157,7 +157,7 @@
       {{ 'pay.reviewReason' | translate }}: {{ order.reviewReason }}
       <ng-container *ngIf="order.reviewRequiredAt">
         <span class="sep">&middot;</span>
-        <span class="num">{{ order.reviewRequiredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+        <span class="num">{{ order.reviewRequiredAt | displayDate:'datetime' }}</span>
       </ng-container>
     </p>
 
@@ -174,7 +174,7 @@
       <li class="log" *ngFor="let log of logs">
         <div class="log-head">
           <span class="log-kind">{{ log.kind || '—' }}</span>
-          <span class="log-when num">{{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+          <span class="log-when num">{{ log.createdAt | displayDate:'seconds' }}</span>
 
           <!-- Chu ky khong hop le la dieu dang doc ky, nen co chu rieng chu
                khong chi doi mau cham. -->

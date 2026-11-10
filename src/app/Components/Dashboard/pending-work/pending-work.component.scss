@@ -4,7 +4,13 @@
 @use '../../../../styles/tokens' as *;
 
 .pending {
-  margin-top: 34px;
+  margin-top: 4px;
+}
+
+// Tab đã nói tên phần này; tiêu đề chỉ còn làm mốc cho trình đọc màn hình và
+// không cần khoảng trống lớn phía trên.
+.pending .sub-head:first-child {
+  margin-top: 0;
 }
 
 .pending-note {
@@ -17,8 +23,9 @@
 // Số tồn đọc theo cột dọc giữa ba hàng nên giữ chữ số đều bề.
 .big {
   min-width: 3ch;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.02em;
   line-height: 1.1;
   color: $ink;
   text-align: right;

@@ -27,11 +27,12 @@ import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-call-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeComponent],
   templateUrl: './call-billing.component.html',
   styleUrl: './call-billing.component.scss'
 })

@@ -6,11 +6,12 @@ import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {RiskAssessment, RiskResult} from '../../../Models/post';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-post-risk',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [DisplayDatePipe, CommonModule, TranslateModule],
   templateUrl: './post-risk.component.html',
   styleUrl: './post-risk.component.scss'
 })

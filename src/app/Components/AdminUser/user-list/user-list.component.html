@@ -36,12 +36,11 @@
       </button>
 
       <!-- Sắp xếp là cặp trường + chiều ghép sẵn, xem USER_SORTS. -->
-      <label class="filter-sort">
-        <span class="fld-label">{{ 'usr.sortLabel' | translate }}</span>
-        <select class="fld" [ngModel]="sortKey" name="sort" (ngModelChange)="setSort($event)">
-          <option *ngFor="let s of sorts" [value]="s.key">{{ 'usr.sort.' + s.key | translate }}</option>
-        </select>
-      </label>
+      <div class="filter-sort">
+        <label class="fld-label" for="userSort">{{ 'usr.sortLabel' | translate }}</label>
+        <app-combobox class="fld-combo" inputId="userSort" name="sort" [options]="sortOptions"
+                      [ngModel]="sortKey" (changed)="setSort($event)"></app-combobox>
+      </div>
     </div>
 
     <!-- Mọi bộ lọc ở dải này đều đã soát trong mã backend (nhánh deploy) là lọc
@@ -75,24 +74,24 @@
            được tính trọn cả ngày (Models/dateRange.ts). -->
       <div class="filter-group">
         <span class="filter-label">{{ 'usr.filterCreated' | translate }}</span>
-        <input class="fld fld-date" type="date" name="createdFrom" [(ngModel)]="createdFrom"
-               [max]="createdTo || null" (change)="onSearch()"
-               [attr.aria-label]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeFrom' | translate)"/>
+        <app-date-picker class="fld-date" name="createdFrom" [(ngModel)]="createdFrom"
+                         [max]="createdTo || null" (changed)="onSearch()"
+                         [ariaLabel]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeFrom' | translate)"></app-date-picker>
         <span class="filter-label">&ndash;</span>
-        <input class="fld fld-date" type="date" name="createdTo" [(ngModel)]="createdTo"
-               [min]="createdFrom || null" (change)="onSearch()"
-               [attr.aria-label]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeTo' | translate)"/>
+        <app-date-picker class="fld-date" name="createdTo" [(ngModel)]="createdTo"
+                         [min]="createdFrom || null" (changed)="onSearch()"
+                         [ariaLabel]="('usr.filterCreated' | translate) + ' — ' + ('usr.rangeTo' | translate)"></app-date-picker>
       </div>
 
       <div class="filter-group">
         <span class="filter-label">{{ 'usr.filterLastLogin' | translate }}</span>
-        <input class="fld fld-date" type="date" name="lastLoginFrom" [(ngModel)]="lastLoginFrom"
-               [max]="lastLoginTo || null" (change)="onSearch()"
-               [attr.aria-label]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeFrom' | translate)"/>
+        <app-date-picker class="fld-date" name="lastLoginFrom" [(ngModel)]="lastLoginFrom"
+                         [max]="lastLoginTo || null" (changed)="onSearch()"
+                         [ariaLabel]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeFrom' | translate)"></app-date-picker>
         <span class="filter-label">&ndash;</span>
-        <input class="fld fld-date" type="date" name="lastLoginTo" [(ngModel)]="lastLoginTo"
-               [min]="lastLoginFrom || null" (change)="onSearch()"
-               [attr.aria-label]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeTo' | translate)"/>
+        <app-date-picker class="fld-date" name="lastLoginTo" [(ngModel)]="lastLoginTo"
+                         [min]="lastLoginFrom || null" (changed)="onSearch()"
+                         [ariaLabel]="('usr.filterLastLogin' | translate) + ' — ' + ('usr.rangeTo' | translate)"></app-date-picker>
       </div>
 
       <p class="fld-bad range-bad" *ngIf="rangeReversed" role="alert">
@@ -128,7 +127,7 @@
                 <span>{{ item.companyName }}</span>
               </ng-container>
               <span class="sep">&middot;</span>
-              <span class="num">{{ 'usr.joined' | translate }} {{ item.createdAt | date:'dd/MM/yyyy' }}</span>
+              <span class="num">{{ 'usr.joined' | translate }} {{ item.createdAt | displayDate }}</span>
             </p>
           </div>
 

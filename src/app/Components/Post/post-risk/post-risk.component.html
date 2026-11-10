@@ -68,7 +68,7 @@
     <p class="rk-hint">
       {{ 'risk.humanDecision' | translate }}
       <ng-container *ngIf="data.analyzedAt">
-        {{ 'risk.analyzedAt' | translate }} <span class="num">{{ data.analyzedAt | date:'dd/MM/yyyy HH:mm' }}</span>.
+        {{ 'risk.analyzedAt' | translate }} <span class="num">{{ data.analyzedAt | displayDate:'datetime' }}</span>.
       </ng-container>
     </p>
   </ng-container>

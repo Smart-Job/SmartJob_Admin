@@ -23,11 +23,13 @@ import {AddressService} from '../../../Services/addressService';
 import {CompanyService} from '../../../Services/companyService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 
 @Component({
   selector: 'app-company-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, DateRangeComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, DateRangeComponent, ComboboxComponent],
   templateUrl: './company-list.component.html',
   styleUrl: './company-list.component.scss'
 })
@@ -149,6 +151,29 @@ export class CompanyListComponent implements OnInit {
     }
     this.status = value;
     this.onSearch();
+  }
+
+  private typeCache = new ComboOptionCache();
+  private provinceCache = new ComboOptionCache();
+  private sortCache = new ComboOptionCache();
+
+  get typeOptions(): ComboOption[] {
+    return this.typeCache.get([
+      {value: '', label: this.translate.instant('co.typeAll')},
+      ...this.types.map(t => ({value: t, label: this.translate.instant('co.type.' + t)}))
+    ]);
+  }
+
+  /** Mã tỉnh là số; "Tất cả" là null, đúng như [ngValue] của ô chọn cũ. */
+  get provinceOptions(): ComboOption[] {
+    return this.provinceCache.get([
+      {value: null, label: this.translate.instant('co.provinceAll')},
+      ...this.provinces.map(p => ({value: p.code, label: p.name}))
+    ]);
+  }
+
+  get sortOptions(): ComboOption[] {
+    return this.sortCache.get(this.sorts.map(s => ({value: s.key, label: this.translate.instant('co.sort.' + s.key)})));
   }
 
   setType(value: CompanyType | ''): void {

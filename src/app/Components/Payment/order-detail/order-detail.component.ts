@@ -19,11 +19,12 @@ import {PaymentService} from '../../../Services/paymentService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, MenuComponent],
   templateUrl: './order-detail.component.html',
   styleUrl: './order-detail.component.scss'
 })

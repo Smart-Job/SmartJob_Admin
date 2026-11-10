@@ -12,14 +12,35 @@ import {PaymentStats, PlanPerformance, vnd} from '../../../Models/payment';
 
 export type PlanSortKey = 'planName' | 'successfulOrders' | 'revenueVnd' | 'activeCompaniesNow';
 
-/** Sắp một bản sao; tên rỗng lùi về mã gói, so theo tiếng Việt. Hoà thì theo mã để thứ tự ổn định. */
+/** Tên backend đặt cho dòng giao dịch chưa gắn gói, dùng khi nó thiếu `planName`. */
+export const UNASSIGNED_PLAN_NAME = 'Giao dịch chưa gắn gói';
+
+/** Dòng giao dịch chưa gắn gói: `planCode` null hoặc thiếu hẳn. */
+export function isUnassigned(row: PlanPerformance): boolean {
+  return row.planCode === null || row.planCode === undefined || row.planCode === '';
+}
+
+/** Tên hiện của một dòng: tên gói, lùi về mã gói, cuối cùng là tên dòng chưa gắn gói. */
+export function planLabel(row: PlanPerformance): string {
+  return row.planName || row.planCode || UNASSIGNED_PLAN_NAME;
+}
+
+/**
+ * Sắp một bản sao; tên rỗng lùi về mã gói, so theo tiếng Việt. Hoà thì theo mã
+ * để thứ tự ổn định. Dòng chưa gắn gói không có mã nên luôn xếp CUỐI bảng: nó
+ * là dòng đối soát, không phải một gói để so với các gói khác.
+ */
 export function sortPlans(rows: PlanPerformance[], key: PlanSortKey, dir: 'asc' | 'desc'): PlanPerformance[] {
   const sign = dir === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
+    const loose = Number(isUnassigned(a)) - Number(isUnassigned(b));
+    if (loose !== 0) {
+      return loose;
+    }
     const diff = key === 'planName'
-      ? (a.planName || a.planCode).localeCompare(b.planName || b.planCode, 'vi')
+      ? planLabel(a).localeCompare(planLabel(b), 'vi')
       : (a[key] ?? 0) - (b[key] ?? 0);
-    return diff !== 0 ? diff * sign : a.planCode.localeCompare(b.planCode);
+    return diff !== 0 ? diff * sign : (a.planCode ?? '').localeCompare(b.planCode ?? '');
   });
 }
 
@@ -45,6 +66,8 @@ export class PlanTableComponent {
   sortDir: 'asc' | 'desc' = 'desc';
 
   readonly vnd = vnd;
+  readonly planLabel = planLabel;
+  readonly isUnassigned = isUnassigned;
 
   get rows(): PlanPerformance[] {
     const raw = this.state?.data?.planPerformance;

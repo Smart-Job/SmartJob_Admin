@@ -18,7 +18,7 @@
       {{ 'usr.kind.' + user.role | translate }}
       <span class="sep">&middot;</span>
       <span class="num">
-        {{ 'usr.joined' | translate }} {{ user.createdAt | date:'dd/MM/yyyy' }}
+        {{ 'usr.joined' | translate }} {{ user.createdAt | displayDate }}
       </span>
     </p>
   </div>
@@ -87,13 +87,9 @@
 
       <div class="ask-fld">
         <label class="fld-label" for="reasonCode">{{ 'usr.reasonLabel' | translate }}</label>
-        <select class="fld" id="reasonCode" name="reasonCode"
-                [(ngModel)]="reasonCode" (ngModelChange)="reasonError = ''">
-          <option value="">{{ 'usr.reasonPick' | translate }}</option>
-          <option *ngFor="let code of reasons" [value]="code">
-            {{ 'usr.reason.' + code | translate }}
-          </option>
-        </select>
+        <app-combobox class="fld-combo" inputId="reasonCode" name="reasonCode"
+                      [options]="reasonOptions" [(ngModel)]="reasonCode"
+                      [invalid]="!!reasonError" (changed)="reasonError = ''"></app-combobox>
         <p class="fld-bad" *ngIf="reasonError">{{ reasonError }}</p>
       </div>
 
@@ -126,7 +122,7 @@
         <dt>{{ 'usr.lastLogin' | translate }}</dt>
         <dd class="num">
           {{ user.lastLoginAt
-              ? (user.lastLoginAt | date:'dd/MM/yyyy HH:mm')
+              ? (user.lastLoginAt | displayDate:'datetime')
               : ('usr.neverLoggedIn' | translate) }}
         </dd>
       </div>
@@ -141,11 +137,11 @@
       </div>
       <div>
         <dt>{{ 'usr.createdAt' | translate }}</dt>
-        <dd class="num">{{ user.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ user.createdAt | displayDate:'datetime' }}</dd>
       </div>
       <div>
         <dt>{{ 'usr.updatedAt' | translate }}</dt>
-        <dd class="num">{{ user.updatedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ user.updatedAt | displayDate:'datetime' }}</dd>
       </div>
     </dl>
 
@@ -183,7 +179,7 @@
 
       <p class="fld-hint" *ngIf="overview">
         {{ 'usr.generatedAt' | translate }}
-        {{ overview.generatedAt | date:'dd/MM/yyyy HH:mm' }}
+        {{ overview.generatedAt | displayDate:'datetime' }}
       </p>
     </ng-container>
 
@@ -199,7 +195,7 @@
 
     <ol class="hist" *ngIf="histories.length">
       <li class="hist-item" *ngFor="let event of histories">
-        <p class="hist-when num">{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="hist-when num">{{ event.occurredAt | displayDate:'datetime' }}</p>
 
         <p class="hist-what">
           <!-- Không có trường "khoá hay mở": suy ra từ beforeState/afterState. -->

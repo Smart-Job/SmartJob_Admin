@@ -1,41 +1,90 @@
-// Trang tổng quan. Đường kẻ gánh việc chia tách, không thẻ trắng bo góc —
-// khung trang, hàng, chip, chấm trạng thái nằm ở styles/_work.scss. Bộ lọc,
-// việc chờ, bảng gói và chi tiết có stylesheet riêng trong component con.
+// Trang tổng quan. Thứ tự đọc: thanh lọc gọn → năm ô số → một biểu đồ lớn.
+//
+// Ô số và khung biểu đồ dùng ĐÚNG một kiểu khung: viền 1px màu đường kẻ, bo
+// 10px, không nền, không bóng — cùng ngoại lệ đã chốt cho hàng danh sách
+// (DESIGN.md › Shapes). Chúng là đích bấm và là vùng đọc riêng, nên cần hình
+// dáng; nhưng không có thẻ trắng nào nằm trên giấy.
 
 @use '../../../../styles/tokens' as *;
 
-/* ---------- Bốn ô tổng quan ---------- */
+/* ---------- Đầu trang ---------- */
 
-// Bốn ô là BỐN NÚT chọn chuỗi cho biểu đồ, không phải bốn thẻ: không nền,
-// không viền bao — chỉ một vạch trên đầu, ô đang chọn thì vạch đỏ đậm lên.
+.stamp {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12.5px;
+  color: $muted;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+
+  .num {
+    font-weight: 600;
+    color: $ink-soft;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.all-bad {
+  padding: 18px 0 0;
+}
+
+/* ---------- Năm ô số ---------- */
+
+// Lưới sáu cột theo bề ngang của CHÍNH khối này (container query), không theo
+// cửa sổ: rãnh menu thu/mở làm bề ngang thật đổi mà cửa sổ thì không.
+//   rộng  : 5 ô một hàng
+//   vừa   : 3 + 2, hàng dưới giãn đều, không bỏ một ô mồ côi
+//   hẹp   : 2 cột, ô doanh thu (số dài nhất) chiếm trọn hàng cuối
+.kpis-wrap {
+  margin-top: 20px;
+  container-type: inline-size;
+}
+
 .kpis {
   display: grid;
-  gap: 0 24px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  margin-top: 22px;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .kpi {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  align-items: flex-start;
-  padding: 12px 0 14px;
+  gap: 4px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 14px 16px 12px;
   font: inherit;
   color: $ink;
   text-align: left;
   cursor: pointer;
   background: none;
-  border: 0;
-  border-top: 2px solid $rule;
-  transition: border-color .16s, opacity .16s;
+  border: 1px solid $rule;
+  border-radius: 10px;
+  transition: border-color .16s, box-shadow .16s, opacity .16s;
 
-  &:hover {
-    border-top-color: $faint;
+  &:hover:not(.is-on) {
+    border-color: $faint;
   }
 
+  // Ô đang lên biểu đồ: viền đỏ đậm dày hai nét (viền + vòng trong) và biểu
+  // tượng đường gấp khúc — không chỉ dựa vào màu.
   &.is-on {
-    border-top-color: $brand-dark;
+    border-color: $brand-dark;
+    box-shadow: inset 0 0 0 1px $brand-dark;
+
+    .kpi-label {
+      color: $brand-deep;
+    }
+
+    .kpi-mark {
+      opacity: 1;
+    }
   }
 
   &:focus-visible {
@@ -46,41 +95,99 @@
   &.is-stale {
     opacity: .55;
   }
+
+  &:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 560px) {
+  .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .kpi {
+    grid-column: span 2;
+  }
+
+  .kpi:nth-child(4),
+  .kpi:last-child {
+    grid-column: span 3;
+  }
+}
+
+@container (min-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .kpi,
+  .kpi:nth-child(4),
+  .kpi:last-child {
+    grid-column: auto;
+  }
+}
+
+.kpi-top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
 .kpi-label {
   font-size: 12.5px;
   font-weight: 600;
-  color: $muted;
+  line-height: 1.4;
+  color: $ink-soft;
 }
 
-.is-on .kpi-label {
-  color: $brand-deep;
+.kpi-mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: $brand-dark;
+  opacity: 0;
+  transition: opacity .16s;
 }
 
-// Số lớn dùng chữ số tỉ lệ tự nhiên: tabular-nums làm số trông rời rạc ở cỡ này.
+// Con số là thứ đọc đầu tiên của ô: to, đậm, sát lên nhãn. Chữ số tỉ lệ tự
+// nhiên ở cỡ này đọc liền mạch hơn tabular-nums.
 .kpi-val {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.15;
+  margin: 6px 0 2px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: $ink;
+  overflow-wrap: anywhere;
   font-variant-numeric: normal;
 }
 
 .kpi-sub {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: $muted;
 }
 
-.kpi-roles .num {
-  font-variant-numeric: tabular-nums;
+.kpi-delta {
+  font-weight: 600;
   color: $ink-soft;
 }
 
+.kpi-roles .num {
+  font-weight: 600;
+  color: $ink-soft;
+  font-variant-numeric: tabular-nums;
+}
+
 // Nhãn dữ liệu (DESIGN.md › Chips): tiền sandbox phải tự nói nó là mô phỏng.
-.kpi-label-tag {
+.kpi-tag {
+  align-self: flex-start;
   padding: 2px 9px;
-  margin: 2px 0;
+  font-size: 11.5px;
+  font-weight: 600;
   color: $brand-deep;
   background: $brand-tint;
   border-radius: 999px;
@@ -94,26 +201,105 @@
   color: $faint;
 }
 
-/* ---------- Biểu đồ ---------- */
+// Nhãn phạm vi ở chân ô, ngăn với phần số bằng một vạch mảnh. Chấm rỗng là
+// "Hiện tại" (không theo lọc), chấm đặc là "Trong khoảng đã chọn" — chữ đã nói
+// đủ, chấm chỉ giúp quét nhanh cả hàng.
+.kpi-scope {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $muted;
+  border-top: 1px solid $line-soft;
 
-.chart-area {
-  padding-bottom: 8px;
-  margin-top: 6px;
-  border-bottom: 1px solid $rule;
+  &::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid $muted;
+    border-radius: 999px;
+  }
+
+  &[data-scope='period']::before {
+    background-color: $brand-dark;
+    border-color: $brand-dark;
+  }
 }
 
-.chart-cap {
-  font-size: 13px;
-  font-weight: 600;
+// Đệm co giãn đẩy chân ô xuống đáy, để chân ô của cả hàng thẳng một đường.
+.kpi-fill {
+  flex: 1 0 6px;
+}
+
+/* ---------- Biểu đồ ---------- */
+
+.chart-panel {
+  padding: 18px 20px 14px;
+  margin-top: 16px;
+  border: 1px solid $rule;
+  border-radius: 10px;
+}
+
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
   color: $ink;
 }
 
-/* ---------- Dấu thời điểm chốt số ---------- */
+// Giữ đúng chiều cao của biểu đồ để đổi ô hay tải lại không làm trang nhảy.
+.chart-wait {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  font-size: 13.5px;
+  color: $muted;
+  text-align: center;
+}
 
-.stamp {
-  padding-top: 14px;
-  margin-top: 30px;
-  font-size: 12px;
-  color: $faint;
-  border-top: 1px solid $rule;
+.chart-bad {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  color: $danger;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 600px) {
+  .work-head,
+  .work-body {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .work-head {
+    padding-top: 24px;
+  }
+
+  .kpi {
+    padding: 12px 12px 10px;
+  }
+
+  .kpi-val {
+    font-size: 22px;
+  }
+
+  .chart-panel {
+    padding: 14px 12px 10px;
+  }
+
+  .chart-wait {
+    min-height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi,
+  .kpi-mark {
+    transition: none;
+  }
 }

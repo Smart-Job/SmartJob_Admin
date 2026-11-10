@@ -24,9 +24,11 @@
 
       <div class="filter-group">
         <label class="filter-label" for="from">{{ 'pay.fromLabel' | translate }}</label>
-        <input class="fld fld-date" id="from" name="from" type="date" [(ngModel)]="from"/>
+        <app-date-picker class="fld-date" inputId="from" name="from" [(ngModel)]="from" [max]="to || null"
+                         [ariaLabel]="'pay.fromLabel' | translate"></app-date-picker>
         <label class="filter-label" for="to">{{ 'pay.toLabel' | translate }}</label>
-        <input class="fld fld-date" id="to" name="to" type="date" [(ngModel)]="to"/>
+        <app-date-picker class="fld-date" inputId="to" name="to" [(ngModel)]="to" [min]="from || null"
+                         [ariaLabel]="'pay.toLabel' | translate"></app-date-picker>
         <button type="button" class="link-act" (click)="onSearch()">
           {{ 'common.search' | translate }}
         </button>
@@ -134,7 +136,7 @@
                 <span>{{ 'pay.purchase.' + item.purchaseType | translate }}</span>
               </ng-container>
               <span class="sep">&middot;</span>
-              <span class="num">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="num">{{ item.createdAt | displayDate:'datetime' }}</span>
             </p>
 
             <!-- Chi bay bong tach khi that su co giam hoac co tru tien goi cu:

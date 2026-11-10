@@ -99,9 +99,9 @@
               <span class="num">{{ 'pay.months' | translate: {months: item.months} }}</span>
               <span class="sep">&middot;</span>
               <span class="num">
-                {{ item.startsAt | date:'dd/MM/yyyy' }}
+                {{ item.startsAt | displayDate }}
                 &ndash;
-                {{ item.endsAt | date:'dd/MM/yyyy' }}
+                {{ item.endsAt | displayDate }}
               </span>
             </p>
 

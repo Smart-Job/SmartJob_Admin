@@ -141,14 +141,14 @@
       <div *ngIf="post.activeDate || post.expireDate">
         <dt>{{ 'pm.runs' | translate }}</dt>
         <dd class="num">
-          {{ post.activeDate ? (post.activeDate | date:'dd/MM/yyyy') : '—' }}
+          {{ post.activeDate ? (post.activeDate | displayDate) : '—' }}
           &rarr;
-          {{ post.expireDate ? (post.expireDate | date:'dd/MM/yyyy') : '—' }}
+          {{ post.expireDate ? (post.expireDate | displayDate) : '—' }}
         </dd>
       </div>
       <div *ngIf="post.lastModifiedAt">
         <dt>{{ 'pm.lastModified' | translate }}</dt>
-        <dd class="num">{{ post.lastModifiedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        <dd class="num">{{ post.lastModifiedAt | displayDate:'datetime' }}</dd>
       </div>
     </dl>
 
@@ -191,7 +191,7 @@
 
     <ol class="hist" *ngIf="histories.length">
       <li class="hist-item" *ngFor="let h of histories">
-        <p class="hist-when num">{{ h.occurredAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="hist-when num">{{ h.occurredAt | displayDate:'datetime' }}</p>
 
         <p class="hist-what">
           <span class="stat" [attr.data-s]="tone(h.newStatus || '')">

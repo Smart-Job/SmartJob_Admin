@@ -4,7 +4,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateModule} from '@ngx-translate/core';
 
-import {DEFAULT_FILTER, DashFilter, queryOf, rangeError, shiftDay} from '../../../Models/dashboard';
+import {DEFAULT_FILTER, DashFilter, queryOf, rangeError, rangeOf, shiftDay, viDay} from '../../../Models/dashboard';
 import {DashFilterComponent} from './dash-filter.component';
 
 describe('DashFilterComponent', () => {
@@ -24,7 +24,6 @@ describe('DashFilterComponent', () => {
   });
 
   function applyRange(from: string, to: string): void {
-    component.openCustom();
     component.draftFrom = from;
     component.draftTo = to;
     component.apply();
@@ -56,23 +55,43 @@ describe('DashFilterComponent', () => {
     applyRange(shiftDay(today, -365), today);
 
     expect(component.error).toBeNull();
-    expect(emitted).toEqual([{days: null, from: shiftDay(today, -365), to: today, groupBy: 'MONTH'}]);
+    expect(emitted).toEqual([{preset: null, from: shiftDay(today, -365), to: today, groupBy: 'MONTH'}]);
   });
 
-  it('mốc 90 ngày chuyển sang gộp theo tháng; các nút mang aria-pressed', () => {
-    const chips: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.chip'));
-    expect(chips[1].getAttribute('aria-pressed')).toBe('true');
+  it('mốc nhanh giữ cách gộp đang chọn; các nút mang aria-pressed', () => {
+    const chip = (p: string) => fixture.nativeElement.querySelector('.chip[data-preset="' + p + '"]') as HTMLButtonElement;
+    expect(chip('30').getAttribute('aria-pressed')).toBe('true');
 
-    chips[2].click();
-    expect(emitted[0]).toEqual({days: 90, from: '', to: '', groupBy: 'MONTH'});
+    chip('month').click();
+    expect(emitted[0]).toEqual({preset: 'month', from: '', to: '', groupBy: 'DAY'});
+  });
+
+  it('xoá bộ lọc: về mặc định, groupBy=DAY', () => {
+    fixture.componentRef.setInput('filter', {preset: null, from: '2026-11-01', to: '2026-11-07', groupBy: 'MONTH'});
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('[data-act="clear"]') as HTMLButtonElement).click();
+    expect(emitted).toEqual([{...DEFAULT_FILTER}]);
+    expect(queryOf(emitted[0])).toEqual({groupBy: 'DAY'});
+  });
+
+  it('rangeOf: mốc nhanh tính theo ngày lịch Việt Nam', () => {
+    expect(rangeOf('today', '2026-11-10')).toEqual({from: '2026-11-10', to: '2026-11-10'});
+    expect(rangeOf('7', '2026-11-10')).toEqual({from: '2026-11-04', to: '2026-11-10'});
+    expect(rangeOf('30', '2026-11-10')).toEqual({from: '2026-10-12', to: '2026-11-10'});
+    expect(rangeOf('month', '2026-11-10')).toEqual({from: '2026-11-01', to: '2026-11-10'});
+    expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28');
+    expect(viDay('2026-11-01')).toBe('01/11/2026');
   });
 
   it('queryOf: mốc 30 ngày chỉ gửi groupBy; khoảng tự chọn gửi nguyên ngày', () => {
     expect(queryOf({...DEFAULT_FILTER, groupBy: 'MONTH'})).toEqual({groupBy: 'MONTH'});
-    expect(queryOf({days: null, from: '2026-10-01', to: '2026-10-31', groupBy: 'DAY'}))
+    expect(queryOf({preset: null, from: '2026-10-01', to: '2026-10-31', groupBy: 'DAY'}))
       .toEqual({from: '2026-10-01', to: '2026-10-31', groupBy: 'DAY'});
-    expect(queryOf({days: 7, from: '', to: '', groupBy: 'DAY'}, '2026-11-09'))
+    expect(queryOf({preset: '7', from: '', to: '', groupBy: 'DAY'}, '2026-11-09'))
       .toEqual({from: '2026-11-03', to: '2026-11-09', groupBy: 'DAY'});
+    // Ô trống thì bỏ hẳn khoá, không mang chuỗi rỗng.
+    expect(queryOf({preset: null, from: '', to: '2026-10-31', groupBy: 'DAY'}))
+      .toEqual({to: '2026-10-31', groupBy: 'DAY'});
   });
 
   it('rangeError: ngày không có thật bị chặn', () => {

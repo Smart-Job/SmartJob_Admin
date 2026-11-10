@@ -1,79 +1,102 @@
-<div class="chart" [class.is-stale]="stale">
+<div class="chart" [class.is-stale]="stale" [attr.aria-busy]="stale || null">
 
   <div class="chart-head">
-    <p class="chart-cap">{{ caption }}</p>
-    <button type="button" class="link-act" (click)="toggleTable()">
+    <div class="chart-titles">
+      <h2 class="chart-cap" [attr.id]="captionId">{{ caption }}</h2>
+      <!-- Tóm tắt một dòng: đọc được ngay mà không cần rê chuột. -->
+      <p class="chart-summary" *ngIf="plotted.length">
+        <span>{{ 'dash.chart.total' | translate }} <b class="num">{{ fmt(total) }}</b></span>
+        <span *ngIf="top && top.count > 0">
+          <span class="chart-sep" aria-hidden="true">&middot;</span>
+          {{ 'dash.chart.peak' | translate }} <b class="num">{{ fmt(top.count) }}</b>
+          <span class="num">({{ dateText(top.label) }})</span>
+        </span>
+      </p>
+    </div>
+    <button type="button" class="link-act chart-toggle" *ngIf="plotted.length" (click)="toggleTable()"
+            [attr.aria-pressed]="showTable">
       {{ (showTable ? 'dash.showChart' : 'dash.showTable') | translate }}
     </button>
   </div>
 
-  <p class="chart-empty" *ngIf="!plotted.length">{{ 'dash.noSeries' | translate }}</p>
+  <!-- ---------- Trống: không có mốc nào ---------- -->
 
-  <!-- ---------- Bieu do ---------- -->
+  <div class="chart-empty" *ngIf="!plotted.length">
+    <svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 25h34"/>
+      <path d="M5 19l8-6 7 4 8-9 7 5" opacity=".45"/>
+    </svg>
+    <p class="chart-empty-title">{{ 'dash.noSeries' | translate }}</p>
+    <p class="chart-empty-hint">{{ 'dash.chart.emptyHint' | translate }}</p>
+  </div>
+
+  <!-- ---------- Biểu đồ ---------- -->
 
   <div class="chart-wrap" *ngIf="plotted.length && !showTable">
 
-    <!-- Nhan truc doc, dat ngoai SVG de khong bi keo gian theo viewBox. -->
-    <div class="chart-axis">
-      <span *ngFor="let v of gridValues.slice().reverse()" class="num">{{ axisFmt(v) }}</span>
+    <!-- Nhãn trục dọc, đặt ngoài SVG để không bị kéo giãn theo viewBox. -->
+    <div class="chart-axis" aria-hidden="true">
+      <span *ngFor="let t of axis" class="num" [style.top]="pctY(t.y)">{{ axisFmt(t.value) }}</span>
     </div>
 
-    <div class="chart-plot">
-      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" preserveAspectRatio="none"
-           (mousemove)="onMove($event)" (mouseleave)="onLeave()" aria-hidden="true">
+    <div class="chart-plot" (mousemove)="onMove($event)" (mouseleave)="onLeave()">
+      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" preserveAspectRatio="none" aria-hidden="true">
 
-        <!-- Luoi: net lien manh, mot bac so voi nen. Khong net dut. -->
-        <line *ngFor="let y of gridLines" class="grid"
-              x1="0" [attr.y1]="y" [attr.x2]="w" [attr.y2]="y"/>
+        <!-- Lưới: nét liền mảnh, một bậc so với nền. Không nét đứt. -->
+        <line *ngFor="let t of axis; let first = first" class="grid" [class.grid-base]="first"
+              x1="0" [attr.y1]="t.y" [attr.x2]="w" [attr.y2]="t.y"/>
 
         <path class="area" [attr.d]="area"/>
         <path class="line" [attr.d]="line"/>
 
-        <!-- Thanh do doc, bam vao cot gan nhat theo truc ngang. -->
+        <!-- Thanh dò dọc, bám vào cột gần nhất theo trục ngang. -->
         <line *ngIf="hover" class="cross"
               [attr.x1]="hover.x" y1="0" [attr.x2]="hover.x" [attr.y2]="baseY"/>
-
-        <!-- Diem cuoi: vanh nen 2px de no ro tren duong va tren luoi. -->
-        <circle *ngIf="last" class="dot-ring" [attr.cx]="last.x" [attr.cy]="last.y" r="1.7"/>
-        <circle *ngIf="last" class="dot" [attr.cx]="last.x" [attr.cy]="last.y" r="1"/>
-
-        <circle *ngIf="hover" class="dot-ring" [attr.cx]="hover.x" [attr.cy]="hover.y" r="1.7"/>
-        <circle *ngIf="hover" class="dot" [attr.cx]="hover.x" [attr.cy]="hover.y" r="1"/>
       </svg>
 
-      <!-- Nhan so: CHI o diem cao nhat va diem cuoi. -->
-      <span class="mark-val num" *ngIf="peak"
-            [style.left]="tipLeft(peak)" [style.top]="(peak.y / h * 100) + '%'">
-        {{ fmt(peak.count) }}
-      </span>
-      <span class="mark-val num" *ngIf="last"
-            [style.left]="tipLeft(last)" [style.top]="(last.y / h * 100) + '%'">
-        {{ fmt(last.count) }}
-      </span>
+      <!-- Điểm vẽ bằng HTML: SVG bị kéo giãn phi tỉ lệ sẽ bóp hình tròn thành bầu dục. -->
+      <span class="pt pt--last" *ngIf="last && !hover"
+            [style.left]="pctX(last.x)" [style.top]="pctY(last.y)" aria-hidden="true"></span>
+      <span class="pt pt--hover" *ngIf="hover"
+            [style.left]="pctX(hover.x)" [style.top]="pctY(hover.y)" aria-hidden="true"></span>
 
-      <!-- Chu giai. Gia tri la thu doc truoc, nhan di sau. -->
-      <div class="tip" *ngIf="hover" [style.left]="tipLeft(hover)">
+      <!-- Nhãn số: CHỈ ở điểm cao nhất và điểm cuối; ẩn khi đang dò để khỏi đè chú giải. -->
+      <ng-container *ngIf="!hover && !allZero">
+        <span class="mark-val num" *ngIf="peak" [style.left]="tipLeft(peak)" [style.top]="pctY(peak.y)">
+          {{ fmt(peak.count) }}
+        </span>
+        <span class="mark-val num" *ngIf="last" [style.left]="tipLeft(last)" [style.top]="pctY(last.y)">
+          {{ fmt(last.count) }}
+        </span>
+      </ng-container>
+
+      <!-- Cả kỳ toàn số 0: đường đáy vẫn vẽ, kèm một câu nói rõ. -->
+      <p class="chart-zero" *ngIf="allZero">{{ 'dash.chart.allZero' | translate }}</p>
+
+      <!-- Chú giải: giá trị đọc trước, ngày đi sau. -->
+      <div class="tip" *ngIf="hover" role="status" [class.is-below]="tipBelow(hover)"
+           [style.left]="tipLeft(hover)" [style.top]="pctY(hover.y)">
         <b class="num">{{ fmt(hover.count) }}</b>
-        <span class="num">{{ hover.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM') }}</span>
+        <span class="num">{{ dateText(hover.label) }}</span>
       </div>
 
-      <!-- Vung bat cho ban phim: moi cot mot o, de Tab doc duoc tung gia tri. -->
+      <!-- Vùng bắt cho bàn phím: mỗi cột một ô, để Tab đọc được từng giá trị. -->
       <div class="hits">
         <button type="button" class="hit" *ngFor="let p of plotted"
                 (focus)="onFocusPoint(p)" (blur)="onLeave()"
-                (mouseenter)="onFocusPoint(p)"
-                [attr.aria-label]="(p.label | date:'dd/MM/yyyy') + ': ' + fmt(p.count)"></button>
+                [attr.aria-label]="dateText(p.label) + ': ' + fmt(p.count)"></button>
       </div>
     </div>
 
-    <div class="chart-ticks">
-      <span class="num" *ngFor="let t of ticks" [style.left]="(t.x / w * 100) + '%'">
-        {{ t.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM') }}
-      </span>
+    <div class="chart-ticks" aria-hidden="true">
+      <span class="num" *ngFor="let t of ticks; let first = first; let last = last"
+            [class.is-mid]="t.mid" [class.is-first]="first" [class.is-last]="last && !first"
+            [style.left]="pctX(t.x)">{{ t.text }}</span>
     </div>
   </div>
 
-  <!-- ---------- Bang so thay the ---------- -->
+  <!-- ---------- Bảng số thay thế ---------- -->
 
   <table class="chart-table" *ngIf="plotted.length && showTable">
     <caption class="chart-sum">
@@ -87,9 +110,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let p of plotted">
-        <td class="num">
-          {{ p.label | date:(groupBy === 'MONTH' ? 'MM/yyyy' : 'dd/MM/yyyy') }}
-        </td>
+        <td class="num">{{ dateText(p.label) }}</td>
         <td class="num">{{ fmt(p.count) }}</td>
       </tr>
     </tbody>

@@ -27,11 +27,13 @@ import {AdminUserService} from '../../../Services/adminUserService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 
 @Component({
   selector: 'app-user-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, ComboboxComponent],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.scss'
 })
@@ -193,6 +195,16 @@ export class UserDetailComponent implements OnInit {
   /** Bốn lý do đúng chiều thao tác đang chờ. Xem ghi chú ở LOCK_REASONS. */
   get reasons(): StatusReasonCode[] {
     return this.pending === 'lock' ? LOCK_REASONS : UNLOCK_REASONS;
+  }
+
+  private reasonCache = new ComboOptionCache();
+
+  /** Lựa chọn của ô lý do: dòng "chọn lý do" (giá trị '') rồi tới các lý do. */
+  get reasonOptions(): ComboOption[] {
+    return this.reasonCache.get([
+      {value: '', label: this.translate.instant('usr.reasonPick')},
+      ...this.reasons.map(code => ({value: code, label: this.translate.instant('usr.reason.' + code)}))
+    ]);
   }
 
   /** Không cho tự khoá tài khoản mình đang dùng — khoá xong là mất cổng vào. */

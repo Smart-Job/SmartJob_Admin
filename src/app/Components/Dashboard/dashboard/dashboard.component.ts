@@ -1,7 +1,8 @@
 // Trang tổng quan: /dashboard
 //
-// Bố cục theo tài liệu ghép trang: bộ lọc → bốn ô tổng quan + MỘT biểu đồ →
-// việc đang chờ xử lý → bảng hiệu quả gói → chi tiết theo trạng thái.
+// Bố cục: đầu trang (kèm lúc chốt số) → tab → thanh lọc gọn → năm ô tổng quan
+// → MỘT biểu đồ lớn. Việc đang chờ, bảng hiệu quả gói và chi tiết theo trạng
+// thái nằm ở ba tab còn lại.
 //
 // Năm request chạy song song — bốn `admin/dashboard/*` và `admin/payments/stats`
 // ở chế độ ngày lịch. Mỗi request đòi một quyền khác nhau, nên mỗi nhóm giữ
@@ -9,7 +10,7 @@
 // hàng đơn cần xử lý và bảng gói — các khối còn lại vẫn hiện đủ. Số 0 là kết
 // quả thống kê thành công, không phải "trống".
 //
-// Bộ lọc nằm trên địa chỉ (?range=7 | ?from=&to=, ?groupBy=MONTH) để tải lại
+// Bộ lọc nằm trên địa chỉ (?range=today|7|month | ?from=&to=, ?groupBy=MONTH) để tải lại
 // trang hay gửi link vẫn mở đúng khoảng. Lần tải mặc định để địa chỉ trống và
 // chỉ gửi `groupBy=DAY`: backend tự chọn 30 ngày gần nhất theo giờ Việt Nam.
 
@@ -30,7 +31,7 @@ import {
   Metric,
   PostsStats,
   RANGE_PRESETS,
-  RangeDays,
+  RangePreset,
   SeriesPoint,
   isCalendarDay,
   loadingGroup,
@@ -48,6 +49,7 @@ import {DashBreakdownComponent} from '../dash-breakdown/dash-breakdown.component
 import {DashFilterComponent} from '../dash-filter/dash-filter.component';
 import {PendingWorkComponent} from '../pending-work/pending-work.component';
 import {PlanTableComponent} from '../plan-table/plan-table.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 export interface DashGroups {
   accounts: GroupState<AccountsStats>;
@@ -63,7 +65,15 @@ const GROUP_KEYS: GroupKey[] = ['accounts', 'companies', 'posts', 'applications'
 
 /** Ô nào lấy số từ request nào. */
 const METRIC_GROUP: Record<Metric, GroupKey> = {
-  accounts: 'accounts', posts: 'posts', applications: 'applications', revenue: 'payments'
+  accounts: 'accounts', companies: 'companies', posts: 'posts', applications: 'applications', revenue: 'payments'
+};
+
+/**
+ * Nhãn phạm vi của con số lớn trên ô: "Hiện tại" là tổng/hàng đợi đếm lúc gọi,
+ * không đổi khi lọc; "Trong khoảng đã chọn" là số phát sinh trong kỳ.
+ */
+const METRIC_SCOPE: Record<Metric, 'now' | 'period'> = {
+  accounts: 'now', companies: 'period', posts: 'period', applications: 'period', revenue: 'period'
 };
 
 /** Thứ tự vai trò ở dòng phụ của ô tài khoản: khách hàng trước, quản trị sau cùng. */
@@ -81,12 +91,12 @@ export type DashTab = typeof DASH_TABS[number];
   standalone: true,
   imports: [CommonModule, TranslateModule, MenuComponent, TrendChartComponent,
     DashFilterComponent, PendingWorkComponent, PlanTableComponent, DashBreakdownComponent,
-    ViewTabsComponent],
+    ViewTabsComponent, DisplayDatePipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  readonly metrics: Metric[] = ['accounts', 'posts', 'applications', 'revenue'];
+  readonly metrics: Metric[] = ['accounts', 'companies', 'posts', 'applications', 'revenue'];
 
   filter: DashFilter = {...DEFAULT_FILTER};
   groups: DashGroups = {
@@ -168,11 +178,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const from = params['from'];
     const to = params['to'];
     if (isCalendarDay(from) && isCalendarDay(to) && !rangeError(from, to)) {
-      return {days: null, from, to, groupBy};
+      return {preset: null, from, to, groupBy};
     }
-    const days = Number(params['range']) as RangeDays;
-    if (RANGE_PRESETS.includes(days)) {
-      return {days, from: '', to: '', groupBy};
+    const preset = String(params['range'] ?? '') as RangePreset;
+    if ((RANGE_PRESETS as readonly string[]).includes(preset)) {
+      return {preset, from: '', to: '', groupBy};
     }
     return {...DEFAULT_FILTER, groupBy};
   }
@@ -180,11 +190,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Mặc định thì để địa chỉ trống, cho link gọn và khớp "chỉ gửi groupBy". */
   private writeFilter(filter: DashFilter): void {
     const queryParams: Params = {};
-    if (filter.days === null) {
+    if (filter.preset === null) {
       queryParams['from'] = filter.from;
       queryParams['to'] = filter.to;
-    } else if (filter.days !== DEFAULT_FILTER.days) {
-      queryParams['range'] = String(filter.days);
+    } else if (filter.preset !== DEFAULT_FILTER.preset) {
+      queryParams['range'] = filter.preset;
     }
     if (filter.groupBy !== 'DAY') {
       queryParams['groupBy'] = filter.groupBy;
@@ -269,10 +279,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       && GROUP_KEYS.some(key => this.groups[key].status === 'failed');
   }
 
-  /* ---------- Bốn ô và biểu đồ ---------- */
+  /* ---------- Năm ô và biểu đồ ---------- */
 
   stateOf(metric: Metric): GroupState<unknown> {
     return this.groups[METRIC_GROUP[metric]];
+  }
+
+  scopeOf(metric: Metric): 'now' | 'period' {
+    return METRIC_SCOPE[metric];
   }
 
   selectMetric(metric: Metric): void {
@@ -286,6 +300,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       case 'accounts':
         // Tổng có cả tài khoản ADMIN — nhãn ô nói rõ điều đó.
         return this.num(g.accounts.data?.summary?.total);
+      case 'companies':
+        return this.num(g.companies.data?.summary?.newInPeriod);
       case 'posts':
         return this.num(g.posts.data?.summary?.newInPeriod);
       case 'applications':
@@ -308,6 +324,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     switch (this.metric) {
       case 'accounts':
         return g.accounts.data?.series ?? [];
+      case 'companies':
+        return g.companies.data?.series ?? [];
       case 'posts':
         return g.posts.data?.series ?? [];
       case 'applications':

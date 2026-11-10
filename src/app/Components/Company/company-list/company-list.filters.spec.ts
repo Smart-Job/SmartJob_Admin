@@ -87,6 +87,6 @@ describe('CompanyListComponent — bộ lọc', () => {
     fixture.detectChanges();
 
     expect(component.provinces).toEqual([]);
-    expect(fixture.nativeElement.querySelector('select[name="province"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-combobox[name="province"]')).toBeNull();
   });
 });

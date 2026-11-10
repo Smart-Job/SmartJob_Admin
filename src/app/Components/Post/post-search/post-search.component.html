@@ -189,7 +189,7 @@
                 <span class="sep" *ngIf="companyOf(item) || placeOf(item)">&middot;</span>
                 <span class="num">
                   {{ 'pm.createdAt' | translate }}
-                  {{ item.createdAt | date:'dd/MM/yyyy' }}
+                  {{ item.createdAt | displayDate }}
                 </span>
               </ng-container>
             </p>

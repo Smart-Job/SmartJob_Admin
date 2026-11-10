@@ -67,7 +67,7 @@ describe('DashboardComponent — tab', () => {
     answer();
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     TestBed.inject(NgZone).run(() =>
-      fixture.componentInstance.onFilter({days: 7, from: '', to: '', groupBy: 'DAY'}));
+      fixture.componentInstance.onFilter({preset: '7', from: '', to: '', groupBy: 'DAY'}));
     expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual({range: '7', tab: 'plans'});
   });
 

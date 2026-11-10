@@ -17,7 +17,7 @@
       <span class="sep">&middot;</span>
       <span class="num">
         {{ 'vrf.submittedAt' | translate }}
-        {{ request.submittedAt | date:'dd/MM/yyyy HH:mm' }}
+        {{ request.submittedAt | displayDate:'datetime' }}
       </span>
     </p>
   </div>
@@ -178,7 +178,7 @@
 
     <ol class="hist" *ngIf="histories.length">
       <li class="hist-item" *ngFor="let h of histories">
-        <p class="hist-when num">{{ h.reviewedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="hist-when num">{{ h.reviewedAt | displayDate:'datetime' }}</p>
 
         <p class="hist-what">
           <span class="stat" [attr.data-s]="tone(h.newRequestStatus || h.action)">

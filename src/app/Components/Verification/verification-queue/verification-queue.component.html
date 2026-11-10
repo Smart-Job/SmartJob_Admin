@@ -72,7 +72,7 @@
             <p class="row-meta">
               <span class="num">{{ 'vrf.taxCode' | translate }} {{ item.taxCode }}</span>
               <span class="sep">&middot;</span>
-              <span class="num">{{ 'vrf.submittedAt' | translate }} {{ item.submittedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="num">{{ 'vrf.submittedAt' | translate }} {{ item.submittedAt | displayDate:'datetime' }}</span>
               <ng-container *ngIf="item.reviewerName">
                 <span class="sep">&middot;</span>
                 <span>{{ 'vrf.reviewer' | translate }} {{ item.reviewerName }}</span>

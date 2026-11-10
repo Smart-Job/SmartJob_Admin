@@ -234,7 +234,11 @@ export interface PaymentStats {
  * đơn; gói ngừng bán chỉ có mặt khi còn giao dịch trong kỳ hoặc còn công ty dùng.
  */
 export interface PlanPerformance {
-  planCode: string;
+  /**
+   * null hoặc thiếu ở dòng "Giao dịch chưa gắn gói": đơn SUCCESS không gắn gói
+   * nào. Phải giữ dòng này để tổng doanh thu các dòng khớp ô doanh thu.
+   */
+  planCode?: string | null;
   planName: string | null;
   /** Đơn thành công trong kỳ. */
   successfulOrders: number;

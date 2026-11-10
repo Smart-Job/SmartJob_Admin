@@ -73,6 +73,19 @@ describe('PlanTableComponent', () => {
     expect(firstRow.textContent?.replace(/\s/g, ' ')).toContain('2.000.000 ₫');
   });
 
+  it('giữ dòng giao dịch chưa gắn gói (planCode null hoặc thiếu), luôn xếp cuối', () => {
+    const loose = {planName: 'Giao dịch chưa gắn gói', successfulOrders: 3, revenueVnd: 9000000,
+      activeCompaniesNow: 0} as PlanPerformance;
+    component.state = state([...ROWS, loose, plan(null as unknown as string, null, 1, 1, 0)]);
+    fixture.detectChanges();
+    const names = Array.from(fixture.nativeElement.querySelectorAll('tbody tr .plan-name'))
+      .map(n => (n as HTMLElement).textContent?.trim());
+    expect(names.length).toBe(5);
+    expect(names.slice(3)).toEqual(['Giao dịch chưa gắn gói', 'Giao dịch chưa gắn gói']);
+    click('planName');
+    expect(component.rows.slice(3).every(r => !r.planCode)).toBeTrue();
+  });
+
   it('không có gói nào thì hiện trạng thái rỗng, không vẽ bảng', () => {
     component.state = state([]);
     fixture.detectChanges();

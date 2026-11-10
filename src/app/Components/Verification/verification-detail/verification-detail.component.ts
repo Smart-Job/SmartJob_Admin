@@ -18,11 +18,12 @@ import {TokenService} from '../../../Services/tokenService';
 import {VerificationService} from '../../../Services/verificationService';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-verification-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DocViewComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, MenuComponent, DocViewComponent],
   templateUrl: './verification-detail.component.html',
   styleUrl: './verification-detail.component.scss'
 })

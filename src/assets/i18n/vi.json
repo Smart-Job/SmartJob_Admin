@@ -710,23 +710,23 @@
     "companiesTitle": "Doanh nghiệp",
     "postsTitle": "Tin tuyển dụng",
     "applicationsTitle": "Đơn ứng tuyển",
-    "total": "Tổng",
-    "newInPeriod": "Mới trong kỳ",
-    "locked": "Đang khoá",
-    "emailUnverified": "Chưa xác thực email",
-    "pendingVerification": "Hồ sơ chờ xác minh",
-    "visibleNow": "Đang hiển thị",
-    "pendingReview": "Chờ kiểm duyệt",
-    "byRole": "Theo loại tài khoản",
-    "byVerification": "Theo trạng thái xác minh",
-    "byModeration": "Theo trạng thái kiểm duyệt",
-    "byPostStatus": "Theo trạng thái tin",
-    "currentByStatus": "Trạng thái hiện tại",
+    "total": "Tổng hiện có (hiện tại)",
+    "newInPeriod": "Mới trong khoảng đã chọn",
+    "locked": "Đang khoá (hiện tại)",
+    "emailUnverified": "Chưa xác thực email (hiện tại)",
+    "pendingVerification": "Hồ sơ chờ xác minh (hiện tại)",
+    "visibleNow": "Đang công khai (hiện tại)",
+    "pendingReview": "Chờ kiểm duyệt (hiện tại)",
+    "byRole": "Theo loại tài khoản (hiện tại)",
+    "byVerification": "Theo trạng thái xác minh (hiện tại)",
+    "byModeration": "Theo trạng thái kiểm duyệt (hiện tại)",
+    "byPostStatus": "Theo trạng thái tin (hiện tại)",
+    "currentByStatus": "Trạng thái hiện tại của toàn bộ đơn",
     "currentByStatusNote": "Trạng thái lúc này của toàn bộ đơn, không giới hạn theo kỳ.",
-    "cohortByStatus": "Nhóm đơn tạo trong kỳ",
+    "cohortByStatus": "Đơn nộp trong khoảng đã chọn",
     "cohortByStatusNote": "Chỉ những đơn được tạo trong kỳ đang xem, và trạng thái hiện tại của chúng. Trùng với bảng trên khi kỳ xem phủ hết lịch sử.",
-    "oldestPendingVerification": "Hồ sơ chờ lâu nhất",
-    "oldestPendingPosts": "Tin chờ lâu nhất",
+    "oldestPendingVerification": "Hồ sơ chờ lâu nhất (hiện tại)",
+    "oldestPendingPosts": "Tin chờ lâu nhất (hiện tại)",
     "showTable": "Xem dạng bảng",
     "showChart": "Xem dạng biểu đồ",
     "noSeries": "Không có dữ liệu trong kỳ này.",
@@ -749,24 +749,38 @@
       "invalid": "Ngày chưa đúng định dạng.",
       "reversed": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.",
       "future": "Ngày kết thúc không được sau hôm nay (giờ Việt Nam).",
-      "tooLong": "Khoảng dài nhất là 366 ngày, tính cả hai đầu."
+      "tooLong": "Khoảng dài nhất là 366 ngày, tính cả hai đầu.",
+      "clear": "Xoá bộ lọc",
+      "preset": {
+        "7": "7 ngày gần nhất",
+        "30": "30 ngày gần nhất",
+        "today": "Hôm nay",
+        "month": "Tháng này"
+      }
     },
     "tile": {
       "group": "Chọn số liệu để vẽ biểu đồ",
-      "accounts": "Tổng tài khoản (gồm cả quản trị viên)",
-      "accountsNew": "+{{count}} đăng ký mới trong kỳ",
-      "posts": "Tin tạo trong kỳ",
-      "postsNote": "Gồm cả bản nháp",
-      "applications": "Lượt ứng tuyển trong kỳ",
+      "accounts": "Tổng tài khoản hiện có (gồm cả quản trị viên)",
+      "accountsNew": "+{{count}} đăng ký mới trong khoảng đã chọn",
+      "posts": "Tin tuyển dụng tạo mới",
+      "postsNote": "Gồm cả bản nháp; mở lại đợt tuyển không tính thêm",
+      "applications": "Lượt ứng tuyển",
       "applicationsNote": "Mỗi đơn một lượt, theo ngày tạo",
-      "revenue": "Doanh thu trong kỳ",
-      "revenueNote": "Đơn thành công, theo ngày thanh toán"
+      "revenue": "Doanh thu",
+      "revenueNote": "Đơn thành công, theo ngày thanh toán",
+      "companies": "Doanh nghiệp tạo mới",
+      "companiesNote": "Theo ngày tạo hồ sơ doanh nghiệp"
     },
     "chart": {
       "accounts": "Đăng ký mới theo thời gian",
       "posts": "Tin tạo mới theo thời gian",
       "applications": "Lượt ứng tuyển theo thời gian",
-      "revenue": "Doanh thu theo thời gian (đồng)"
+      "revenue": "Doanh thu theo thời gian (đồng)",
+      "companies": "Doanh nghiệp tạo mới theo thời gian",
+      "total": "Tổng trong kỳ",
+      "peak": "Cao nhất",
+      "emptyHint": "Thử chọn khoảng thời gian dài hơn ở thanh lọc phía trên.",
+      "allZero": "Chưa có phát sinh nào trong kỳ này."
     },
     "state": {
       "loading": "Đang tải…",
@@ -792,12 +806,16 @@
     },
     "plans": {
       "title": "Hiệu quả theo gói",
-      "note": "Đơn thành công và doanh thu tính trong kỳ; công ty đang dùng tính tại lúc gọi, gồm cả gói được tặng. Bấm tiêu đề cột để sắp xếp.",
+      "note": "Đơn thành công và doanh thu tính trong khoảng đã chọn; công ty đang dùng tính tại lúc gọi, gồm cả gói được tặng. Dòng \"Giao dịch chưa gắn gói\" giúp tổng doanh thu các dòng khớp ô doanh thu. Bấm tiêu đề cột để sắp xếp.",
       "plan": "Gói",
-      "orders": "Đơn thành công",
-      "revenue": "Doanh thu",
-      "active": "Công ty đang dùng",
+      "orders": "Đơn thành công (trong khoảng)",
+      "revenue": "Doanh thu (trong khoảng)",
+      "active": "Công ty đang dùng (hiện tại)",
       "empty": "Chưa có gói trả phí nào để thống kê trong kỳ này."
+    },
+    "scope": {
+      "now": "Hiện tại",
+      "period": "Trong khoảng đã chọn"
     }
   },
   "pay": {
@@ -1046,5 +1064,29 @@
     "filterAttention": "Việc tồn",
     "needsAttention": "Cần xử lý",
     "needsAttentionRemove": "Bỏ lọc đơn cần xử lý"
+  },
+  "datePicker": {
+    "open": "Chọn ngày",
+    "placeholder": {
+      "date": "dd/mm/yyyy",
+      "datetime": "dd/mm/yyyy hh:mm",
+      "month": "mm/yyyy"
+    },
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "prevYear": "Năm trước",
+    "nextYear": "Năm sau",
+    "today": "Hôm nay",
+    "thisMonth": "Tháng này",
+    "clear": "Xoá",
+    "done": "Xong",
+    "time": "Giờ",
+    "hour": "Giờ",
+    "minute": "Phút"
+  },
+  "combobox": {
+    "empty": "Không có kết quả phù hợp",
+    "clear": "Xoá lựa chọn",
+    "toggle": "Mở danh sách"
   }
 }

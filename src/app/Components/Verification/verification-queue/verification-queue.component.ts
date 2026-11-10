@@ -25,6 +25,7 @@ import {VerificationService} from '../../../Services/verificationService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 /** Việc đang hỏi lại trên một hàng. */
 type Pending = {id: number; kind: 'approve' | 'reject'};
@@ -32,7 +33,7 @@ type Pending = {id: number; kind: 'approve' | 'reject'};
 @Component({
   selector: 'app-verification-queue',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent,
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent,
     DocViewComponent, DateRangeComponent],
   templateUrl: './verification-queue.component.html',
   styleUrl: './verification-queue.component.scss'

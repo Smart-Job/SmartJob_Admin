@@ -1,10 +1,23 @@
 <app-menu></app-menu>
 
-<div class="work work-page">
+<div class="work work-page dash">
 
   <div class="work-head">
     <p class="crumb">{{ 'dash.section' | translate }}</p>
-    <h1>{{ 'dash.title' | translate }}</h1>
+    <div class="head-row">
+      <h1>{{ 'dash.title' | translate }}</h1>
+      <!-- Lúc backend chốt số: đặt ngay đầu trang để biết số tươi tới đâu. -->
+      <p class="stamp" *ngIf="generatedAt">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/>
+          <path d="M10 6v4l2.5 2"/>
+        </svg>
+        {{ 'dash.generatedAt' | translate }}
+        <span class="num">{{ generatedAt | displayDate:'datetime' }}</span>
+        <ng-container *ngIf="period?.zoneId"> &middot; {{ period?.zoneId }}</ng-container>
+      </p>
+    </div>
     <p class="head-sub">{{ 'dash.subtitle' | translate }}</p>
   </div>
 
@@ -20,112 +33,122 @@
     <app-dash-filter *ngIf="tab !== 'pending'" [filter]="filter" (filterChange)="onFilter($event)"
                      [effectiveFrom]="period?.from ?? null"
                      [effectiveTo]="period?.to ?? null"></app-dash-filter>
-    <p class="head-sub" *ngIf="tab === 'pending'">{{ 'dash.tabs.pendingNote' | translate }}</p>
 
-    <!-- Chi khi ca nam nhom cung hong; con lai moi nhom tu noi trang thai cua no. -->
-    <p class="state state--bad" *ngIf="allFailed" role="alert">{{ 'dash.state.allFailed' | translate }}</p>
+    <!-- Chỉ khi cả năm nhóm cùng hỏng; còn lại mỗi nhóm tự nói trạng thái của nó. -->
+    <p class="state state--bad all-bad" *ngIf="allFailed" role="alert">{{ 'dash.state.allFailed' | translate }}</p>
 
     <div role="tabpanel" id="dash-panel-overview" aria-labelledby="dash-tab-overview" [hidden]="tab !== 'overview'">
 
-    <!-- ---------- Bon o tong quan. Bam o nao thi bieu do ve chuoi cua o do. ---------- -->
+      <!-- ---------- Năm ô tổng quan. Bấm ô nào thì biểu đồ vẽ chuỗi của ô đó. ---------- -->
 
-    <div class="kpis" role="group" [attr.aria-label]="'dash.tile.group' | translate">
-      <button type="button" class="kpi" *ngFor="let m of metrics" [attr.data-metric]="m"
-              [class.is-on]="metric === m" [attr.aria-pressed]="metric === m"
-              [class.is-stale]="stateOf(m).status === 'loading' && valueOf(m) !== null"
-              (click)="selectMetric(m)">
-        <span class="kpi-label">{{ 'dash.tile.' + m | translate }}</span>
+      <div class="kpis-wrap">
+      <div class="kpis" role="group" [attr.aria-label]="'dash.tile.group' | translate">
+        <button type="button" class="kpi" *ngFor="let m of metrics" [attr.data-metric]="m"
+                [class.is-on]="metric === m" [attr.aria-pressed]="metric === m"
+                [class.is-stale]="stateOf(m).status === 'loading' && valueOf(m) !== null"
+                (click)="selectMetric(m)">
 
-        <ng-container [ngSwitch]="stateOf(m).status === 'loading' && valueOf(m) === null ? 'wait' : stateOf(m).status">
-          <ng-container *ngSwitchCase="'wait'">
-            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
-            <span class="kpi-sub">{{ 'dash.state.loading' | translate }}</span>
-          </ng-container>
-          <ng-container *ngSwitchCase="'denied'">
-            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
-            <span class="kpi-sub">{{ 'dash.state.denied' | translate }}</span>
-          </ng-container>
-          <ng-container *ngSwitchCase="'failed'">
-            <span class="kpi-val none" aria-hidden="true">&mdash;</span>
-            <span class="kpi-sub kpi-bad">{{ stateOf(m).message || ('dash.state.failed' | translate) }}</span>
-          </ng-container>
-          <ng-container *ngSwitchDefault>
-            <span class="kpi-val num">{{ valueOf(m) }}</span>
+          <span class="kpi-top">
+            <span class="kpi-label">{{ 'dash.tile.' + m | translate }}</span>
+            <!-- Biểu tượng "đang vẽ": ô nào đang lên biểu đồ thì có, không chỉ dựa vào màu viền. -->
+            <svg class="kpi-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 14.5 7.5 10l3 3L17 6.5"/>
+            </svg>
+          </span>
 
-            <ng-container [ngSwitch]="m">
-              <ng-container *ngSwitchCase="'accounts'">
-                <span class="kpi-sub">
-                  {{ 'dash.tile.accountsNew' | translate: {count: num(groups.accounts.data?.summary?.newInPeriod)} }}
-                </span>
-                <span class="kpi-sub kpi-roles" *ngIf="newByRole.length">
-                  <span *ngFor="let r of newByRole; let last = last">
-                    {{ 'usr.kind.' + r.key | translate }} <span class="num">{{ r.count }}</span><span *ngIf="!last"> &middot; </span>
+          <ng-container [ngSwitch]="stateOf(m).status === 'loading' && valueOf(m) === null ? 'wait' : stateOf(m).status">
+            <ng-container *ngSwitchCase="'wait'">
+              <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+              <span class="kpi-sub">{{ 'dash.state.loading' | translate }}</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'denied'">
+              <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+              <span class="kpi-sub">{{ 'dash.state.denied' | translate }}</span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'failed'">
+              <span class="kpi-val none" aria-hidden="true">&mdash;</span>
+              <span class="kpi-sub kpi-bad">{{ stateOf(m).message || ('dash.state.failed' | translate) }}</span>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <span class="kpi-val num">{{ valueOf(m) }}</span>
+
+              <ng-container [ngSwitch]="m">
+                <ng-container *ngSwitchCase="'accounts'">
+                  <span class="kpi-sub kpi-delta">
+                    {{ 'dash.tile.accountsNew' | translate: {count: num(groups.accounts.data?.summary?.newInPeriod)} }}
                   </span>
-                </span>
-              </ng-container>
-              <span class="kpi-sub" *ngSwitchCase="'posts'">{{ 'dash.tile.postsNote' | translate }}</span>
-              <span class="kpi-sub" *ngSwitchCase="'applications'">{{ 'dash.tile.applicationsNote' | translate }}</span>
-              <ng-container *ngSwitchCase="'revenue'">
-                <!-- Nhan mo phong lay nguyen van tu backend: tien sandbox khong phai doanh thu that. -->
-                <span class="kpi-sub kpi-label-tag" *ngIf="groups.payments.data?.label">{{ groups.payments.data?.label }}</span>
-                <span class="kpi-sub">{{ 'dash.tile.revenueNote' | translate }}</span>
+                  <span class="kpi-sub kpi-roles" *ngIf="newByRole.length">
+                    <span *ngFor="let r of newByRole; let last = last">
+                      {{ 'usr.kind.' + r.key | translate }} <span class="num">{{ r.count }}</span><span *ngIf="!last"> &middot; </span>
+                    </span>
+                  </span>
+                </ng-container>
+                <span class="kpi-sub" *ngSwitchCase="'companies'">{{ 'dash.tile.companiesNote' | translate }}</span>
+                <span class="kpi-sub" *ngSwitchCase="'posts'">{{ 'dash.tile.postsNote' | translate }}</span>
+                <span class="kpi-sub" *ngSwitchCase="'applications'">{{ 'dash.tile.applicationsNote' | translate }}</span>
+                <ng-container *ngSwitchCase="'revenue'">
+                  <!-- Nhãn mô phỏng lấy nguyên văn từ backend: tiền sandbox không phải doanh thu thật. -->
+                  <span class="kpi-tag" *ngIf="groups.payments.data?.label">{{ groups.payments.data?.label }}</span>
+                  <span class="kpi-sub">{{ 'dash.tile.revenueNote' | translate }}</span>
+                </ng-container>
               </ng-container>
             </ng-container>
           </ng-container>
+
+          <!-- Nhãn phạm vi ở chân ô: tổng "Hiện tại" không đổi khi lọc ngày. -->
+          <span class="kpi-fill" aria-hidden="true"></span>
+          <span class="kpi-scope" [attr.data-scope]="scopeOf(m)">{{ 'dash.scope.' + scopeOf(m) | translate }}</span>
+        </button>
+      </div>
+      </div>
+
+      <!-- ---------- Một biểu đồ duy nhất, theo ô đang chọn ---------- -->
+
+      <section class="chart-panel" aria-labelledby="dash-chart-title">
+        <ng-container *ngIf="chartState.data; else chartWait">
+          <!-- Trục X là bucketStart; giữ nguyên các điểm 0 backend trả về. -->
+          <app-trend-chart [points]="series" [groupBy]="filter.groupBy"
+                           [stale]="chartState.status === 'loading'"
+                           [money]="metric === 'revenue'"
+                           captionId="dash-chart-title"
+                           [caption]="'dash.chart.' + metric | translate"></app-trend-chart>
         </ng-container>
-      </button>
-    </div>
 
-    <!-- ---------- Mot bieu do duy nhat, theo o dang chon ---------- -->
-
-    <div class="chart-area">
-      <ng-container *ngIf="chartState.data; else chartWait">
-        <app-trend-chart [points]="series" [groupBy]="filter.groupBy"
-                         [stale]="chartState.status === 'loading'"
-                         [money]="metric === 'revenue'"
-                         [caption]="'dash.chart.' + metric | translate"></app-trend-chart>
-      </ng-container>
-
-      <ng-template #chartWait>
-        <p class="chart-cap">{{ 'dash.chart.' + metric | translate }}</p>
-        <p class="state" *ngIf="chartState.status === 'loading'" role="status">{{ 'dash.state.loading' | translate }}</p>
-        <p class="state" *ngIf="chartState.status === 'denied'">{{ 'dash.state.denied' | translate }}</p>
-        <div class="state state--bad" *ngIf="chartState.status === 'failed'">
-          <p>{{ chartState.message || ('dash.state.failed' | translate) }}</p>
-          <div class="state-act">
-            <button type="button" class="link-act" (click)="retry(chartGroupKey)">{{ 'dash.state.retry' | translate }}</button>
+        <ng-template #chartWait>
+          <h2 class="chart-title" id="dash-chart-title">{{ 'dash.chart.' + metric | translate }}</h2>
+          <div class="chart-wait">
+            <p *ngIf="chartState.status === 'loading'" role="status">{{ 'dash.state.loading' | translate }}</p>
+            <p *ngIf="chartState.status === 'denied'">{{ 'dash.state.denied' | translate }}</p>
+            <div class="chart-bad" *ngIf="chartState.status === 'failed'">
+              <p>{{ chartState.message || ('dash.state.failed' | translate) }}</p>
+              <button type="button" class="link-act" (click)="retry(chartGroupKey)">{{ 'dash.state.retry' | translate }}</button>
+            </div>
           </div>
-        </div>
-      </ng-template>
-    </div>
+        </ng-template>
+      </section>
 
     </div>
 
-    <!-- ---------- Viec dang cho xu ly: dem tai luc goi, khong theo ky ---------- -->
+    <!-- ---------- Việc đang chờ xử lý: đếm tại lúc gọi, không theo kỳ ---------- -->
 
     <div role="tabpanel" id="dash-panel-pending" aria-labelledby="dash-tab-pending" [hidden]="tab !== 'pending'">
       <app-pending-work [companies]="groups.companies" [posts]="groups.posts" [payments]="groups.payments"
                         (retry)="retry($event)"></app-pending-work>
     </div>
 
-    <!-- ---------- Hieu qua theo goi ---------- -->
+    <!-- ---------- Hiệu quả theo gói ---------- -->
 
     <div role="tabpanel" id="dash-panel-plans" aria-labelledby="dash-tab-plans" [hidden]="tab !== 'plans'">
       <app-plan-table [state]="groups.payments" (retry)="retry('payments')"></app-plan-table>
     </div>
 
-    <!-- ---------- Chi tiet theo trang thai ---------- -->
+    <!-- ---------- Chi tiết theo trạng thái ---------- -->
 
     <div role="tabpanel" id="dash-panel-details" aria-labelledby="dash-tab-details" [hidden]="tab !== 'details'">
       <app-dash-breakdown [accounts]="groups.accounts.data" [companies]="groups.companies.data"
                           [posts]="groups.posts.data" [applications]="groups.applications.data"></app-dash-breakdown>
     </div>
-
-    <p class="stamp" *ngIf="generatedAt">
-      {{ 'dash.generatedAt' | translate }}
-      <span class="num">{{ generatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
-      <ng-container *ngIf="period?.zoneId"> &middot; {{ period?.zoneId }}</ng-container>
-    </p>
 
   </div>
 

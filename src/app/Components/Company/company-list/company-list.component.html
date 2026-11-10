@@ -32,25 +32,20 @@
       </div>
 
       <!-- Loai hinh co 9 gia tri: qua nhieu cho chip, dung o chon. -->
-      <label class="filter-type">
-        <span class="fld-label">{{ 'co.companyType' | translate }}</span>
-        <select class="fld" [ngModel]="type" name="type"
-                (ngModelChange)="setType($event)">
-          <option value="">{{ 'co.typeAll' | translate }}</option>
-          <option *ngFor="let t of types" [value]="t">{{ 'co.type.' + t | translate }}</option>
-        </select>
-      </label>
+      <div class="filter-type">
+        <label class="fld-label" for="companyType">{{ 'co.companyType' | translate }}</label>
+        <app-combobox class="fld-combo" inputId="companyType" name="type" [options]="typeOptions"
+                      [ngModel]="type" (changed)="setType($event)"></app-combobox>
+      </div>
 
       <!-- Tỉnh/thành lấy từ `GET addresses/provinces`; tải hỏng thì giấu ô này
            chứ không chặn cả màn. -->
-      <label class="filter-type" *ngIf="provinces.length">
-        <span class="fld-label">{{ 'co.province' | translate }}</span>
-        <select class="fld" [ngModel]="provinceCode" name="province"
-                (ngModelChange)="setProvince($event)">
-          <option [ngValue]="null">{{ 'co.provinceAll' | translate }}</option>
-          <option *ngFor="let p of provinces" [ngValue]="p.code">{{ p.name }}</option>
-        </select>
-      </label>
+      <div class="filter-type" *ngIf="provinces.length">
+        <label class="fld-label" for="companyProvince">{{ 'co.province' | translate }}</label>
+        <app-combobox class="fld-combo" inputId="companyProvince" name="province"
+                      [options]="provinceOptions" [ngModel]="provinceCode"
+                      (changed)="setProvince($event)"></app-combobox>
+      </div>
 
       <!-- Ngày tạo doanh nghiệp: đổi ô nào là tìm lại ngay, như các chip. -->
       <app-date-range label="common.filterCreated"
@@ -62,12 +57,11 @@
       </button>
 
       <!-- Sắp xếp không phải bộ lọc nên đứng tách về cuối dải. -->
-      <label class="filter-type filter-sort">
-        <span class="fld-label">{{ 'co.sortLabel' | translate }}</span>
-        <select class="fld" [ngModel]="sortKey" name="sort" (ngModelChange)="setSort($event)">
-          <option *ngFor="let s of sorts" [value]="s.key">{{ 'co.sort.' + s.key | translate }}</option>
-        </select>
-      </label>
+      <div class="filter-type filter-sort">
+        <label class="fld-label" for="companySort">{{ 'co.sortLabel' | translate }}</label>
+        <app-combobox class="fld-combo" inputId="companySort" name="sort" [options]="sortOptions"
+                      [ngModel]="sortKey" (changed)="setSort($event)"></app-combobox>
+      </div>
     </div>
 
     <p class="state state--bad" *ngIf="loadError">{{ loadError }}</p>
@@ -122,7 +116,7 @@
               <span class="dot"></span>
               {{ 'co.status.' + item.verificationStatus | translate }}
             </span>
-            <span class="row-meta num">{{ item.createdAt | date:'dd/MM/yyyy' }}</span>
+            <span class="row-meta num">{{ item.createdAt | displayDate }}</span>
           </div>
         </div>
       </li>

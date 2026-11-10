@@ -1,0 +1,69 @@
+<div class="cb" [class.is-open]="open" [class.is-disabled]="disabled"
+     [class.is-bad]="invalid" [class.is-readonly]="!searchable">
+
+  <input #input class="cb-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+         [attr.id]="inputId"
+         [value]="inputText"
+         [placeholder]="placeholder"
+         [readOnly]="!searchable"
+         [disabled]="disabled"
+         [attr.aria-label]="ariaLabel || null"
+         [attr.aria-expanded]="open"
+         [attr.aria-controls]="listId"
+         aria-autocomplete="list"
+         aria-haspopup="listbox"
+         [attr.aria-activedescendant]="activeId"
+         [attr.aria-invalid]="invalid || null"
+         (click)="onInputClick()"
+         (input)="onInput($event)"
+         (keydown)="onKeydown($event)"
+         (blur)="onBlur()"/>
+
+  <button type="button" class="cb-clear" tabindex="-1"
+          *ngIf="clearable && !disabled && value !== null && value !== undefined && value !== ''"
+          [attr.aria-label]="'combobox.clear' | translate"
+          (mousedown)="keepFocus($event)" (click)="clear($event)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" aria-hidden="true">
+      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
+    </svg>
+  </button>
+
+  <button type="button" class="cb-chevron" tabindex="-1" [disabled]="disabled"
+          [attr.aria-label]="'combobox.toggle' | translate"
+          (mousedown)="keepFocus($event)" (click)="toggle()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m4 6 4 4 4-4"/>
+    </svg>
+  </button>
+
+  <div #panel class="cb-panel" *ngIf="open" (mousedown)="keepFocus($event)">
+    <ul #list class="cb-list" role="listbox" [attr.id]="listId"
+        [attr.aria-label]="ariaLabel || placeholder || null">
+      <ng-container *ngFor="let row of rows; let i = index; trackBy: trackRow">
+        <li class="cb-group" role="presentation" *ngIf="row.header">{{ row.header }}</li>
+        <li class="cb-option" role="option"
+            [attr.id]="optionId(row)"
+            [attr.aria-selected]="isSelected(row)"
+            [attr.aria-disabled]="row.option.disabled || null"
+            [class.is-active]="i === activeIndex"
+            [class.is-selected]="isSelected(row)"
+            [class.is-disabled]="row.option.disabled"
+            [class.in-group]="!!row.option.group"
+            (mouseenter)="hover(i)"
+            (click)="choose(row)">
+          <span class="cb-label">{{ row.option.label }}</span>
+          <svg class="cb-check" *ngIf="isSelected(row)" viewBox="0 0 16 16" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="m3.5 8.5 3 3 6-7"/>
+          </svg>
+        </li>
+      </ng-container>
+    </ul>
+    <p class="cb-empty" *ngIf="!rows.length" role="status">
+      {{ emptyText || ('combobox.empty' | translate) }}
+    </p>
+  </div>
+</div>

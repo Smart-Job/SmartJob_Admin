@@ -42,11 +42,12 @@ import {TokenService} from '../../../Services/tokenService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-post-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, PostRiskComponent,
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, RouterLink, MenuComponent, PostRiskComponent,
     DateRangeComponent],
   templateUrl: './post-search.component.html',
   styleUrl: './post-search.component.scss'

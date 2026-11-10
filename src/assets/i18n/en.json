@@ -710,23 +710,23 @@
     "companiesTitle": "Companies",
     "postsTitle": "Job posts",
     "applicationsTitle": "Applications",
-    "total": "Total",
-    "newInPeriod": "New in period",
-    "locked": "Locked",
-    "emailUnverified": "Email unverified",
-    "pendingVerification": "Verification requests pending",
-    "visibleNow": "Visible now",
-    "pendingReview": "Awaiting moderation",
-    "byRole": "By account type",
-    "byVerification": "By verification status",
-    "byModeration": "By moderation status",
-    "byPostStatus": "By post status",
-    "currentByStatus": "Current status",
+    "total": "Current total",
+    "newInPeriod": "New in selected range",
+    "locked": "Locked (current)",
+    "emailUnverified": "Email unverified (current)",
+    "pendingVerification": "Pending verification (current)",
+    "visibleNow": "Public now (current)",
+    "pendingReview": "Awaiting review (current)",
+    "byRole": "By account type (current)",
+    "byVerification": "By verification status (current)",
+    "byModeration": "By moderation status (current)",
+    "byPostStatus": "By post status (current)",
+    "currentByStatus": "Current status of all applications",
     "currentByStatusNote": "Where every application stands right now, not limited to the period.",
-    "cohortByStatus": "Applications created in the period",
+    "cohortByStatus": "Applications submitted in selected range",
     "cohortByStatusNote": "Only applications created within the period shown, and where they stand now. Matches the table above when the range covers all history.",
-    "oldestPendingVerification": "Longest waiting requests",
-    "oldestPendingPosts": "Longest waiting posts",
+    "oldestPendingVerification": "Longest waiting requests (current)",
+    "oldestPendingPosts": "Longest waiting posts (current)",
     "showTable": "View as table",
     "showChart": "View as chart",
     "noSeries": "No data in this period.",
@@ -749,24 +749,38 @@
       "invalid": "The date is not in a valid format.",
       "reversed": "The start date must be on or before the end date.",
       "future": "The end date cannot be after today (Vietnam time).",
-      "tooLong": "The longest range is 366 days, both ends included."
+      "tooLong": "The longest range is 366 days, both ends included.",
+      "clear": "Clear filter",
+      "preset": {
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "today": "Today",
+        "month": "This month"
+      }
     },
     "tile": {
       "group": "Choose the figure to chart",
-      "accounts": "Total accounts (admins included)",
-      "accountsNew": "+{{count}} new sign-ups in period",
-      "posts": "Posts created in period",
-      "postsNote": "Drafts included",
-      "applications": "Applications in period",
+      "accounts": "Current total accounts (admins included)",
+      "accountsNew": "+{{count}} new sign-ups in selected range",
+      "posts": "New job posts",
+      "postsNote": "Drafts included; reopening a round does not count again",
+      "applications": "Applications",
       "applicationsNote": "One per application, by creation date",
-      "revenue": "Revenue in period",
-      "revenueNote": "Successful orders, by payment date"
+      "revenue": "Revenue",
+      "revenueNote": "Successful orders, by payment date",
+      "companies": "New companies",
+      "companiesNote": "By company profile creation date"
     },
     "chart": {
       "accounts": "New sign-ups over time",
       "posts": "New posts over time",
       "applications": "Applications over time",
-      "revenue": "Revenue over time (VND)"
+      "revenue": "Revenue over time (VND)",
+      "companies": "New companies over time",
+      "total": "Period total",
+      "peak": "Peak",
+      "emptyHint": "Try a longer date range in the filter bar above.",
+      "allZero": "Nothing was recorded in this period."
     },
     "state": {
       "loading": "Loading…",
@@ -792,12 +806,16 @@
     },
     "plans": {
       "title": "Performance by plan",
-      "note": "Successful orders and revenue are for the period; active companies are counted now, gifted plans included. Click a column header to sort.",
+      "note": "Successful orders and revenue are within the selected range; companies using is counted at request time, gifted plans included. The \"unassigned transactions\" row keeps the row total equal to the revenue tile. Click a column header to sort.",
       "plan": "Plan",
-      "orders": "Successful orders",
-      "revenue": "Revenue",
-      "active": "Active companies",
+      "orders": "Successful orders (in range)",
+      "revenue": "Revenue (in range)",
+      "active": "Companies using now (current)",
       "empty": "No paid plans to report for this period."
+    },
+    "scope": {
+      "now": "Current",
+      "period": "In selected range"
     }
   },
   "pay": {
@@ -1046,5 +1064,29 @@
     "filterAttention": "Backlog",
     "needsAttention": "Needs attention",
     "needsAttentionRemove": "Remove needs-attention filter"
+  },
+  "datePicker": {
+    "open": "Choose a date",
+    "placeholder": {
+      "date": "dd/mm/yyyy",
+      "datetime": "dd/mm/yyyy hh:mm",
+      "month": "mm/yyyy"
+    },
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "today": "Today",
+    "thisMonth": "This month",
+    "clear": "Clear",
+    "done": "Done",
+    "time": "Time",
+    "hour": "Hour",
+    "minute": "Minute"
+  },
+  "combobox": {
+    "empty": "No matching results",
+    "clear": "Clear selection",
+    "toggle": "Toggle list"
   }
 }

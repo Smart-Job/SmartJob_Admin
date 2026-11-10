@@ -1,0 +1,289 @@
+// Ô chọn ngày. Nút mang đúng số đo của .fld (styles/_work.scss › Ô nhập) để
+// đứng cùng hàng với ô chữ mà không lệch; bảng lịch là lớp nổi duy nhất của
+// màn nên được phép một bóng mềm — nó thật sự nằm trên trang, không phải trang trí.
+
+@use '../../../../styles/tokens' as *;
+
+:host {
+  display: inline-block;
+  min-width: 150px;
+  vertical-align: middle;
+}
+
+.dp {
+  position: relative;
+  width: 100%;
+  font-family: $sans;
+}
+
+/* ---------- Nút ---------- */
+
+.dp-trigger {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px 10px 12px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-align: left;
+  color: $ink;
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 8px;
+  transition: border-color .16s, box-shadow .16s;
+
+  svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: $muted;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $faint;
+  }
+
+  &.is-open,
+  &:focus-visible {
+    outline: 0;
+    border-color: $brand;
+    box-shadow: 0 0 0 3px rgba($brand, .13);
+  }
+
+  &.is-empty .dp-text {
+    color: $faint;
+  }
+
+  &.is-bad {
+    background-color: $danger-bg;
+    border-color: $danger-line;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+  }
+}
+
+.dp-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bảng lịch ---------- */
+
+.dp-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: 288px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba($ink, .13);
+
+  &.is-end {
+    right: 0;
+    left: auto;
+  }
+}
+
+.dp-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.dp-heading {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: $ink;
+  text-transform: capitalize;
+}
+
+.dp-nav {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: $muted;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $brand-tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+}
+
+.dp-grid {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(7, 1fr);
+
+  &.is-months {
+    gap: 6px;
+    grid-template-columns: repeat(3, 1fr);
+
+    .dp-cell {
+      aspect-ratio: auto;
+      padding: 10px 0;
+      text-transform: capitalize;
+    }
+  }
+}
+
+.dp-weekday {
+  padding: 4px 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $muted;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.dp-pad {
+  display: block;
+}
+
+.dp-cell {
+  aspect-ratio: 1;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  transition: color .15s, background-color .15s;
+
+  &:hover:not(:disabled):not(.is-picked) {
+    background-color: $brand-tint;
+  }
+
+  &:disabled {
+    color: $line;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+
+  // Hôm nay chỉ khoanh viền; nền đặc dành cho ngày đang chọn.
+  &.is-today:not(.is-picked) {
+    font-weight: 700;
+    color: $brand-deep;
+    box-shadow: inset 0 0 0 1px $brand;
+  }
+
+  &.is-picked {
+    font-weight: 700;
+    color: #fff;
+    background-color: $brand-dark;
+  }
+}
+
+/* ---------- Giờ ---------- */
+
+.dp-time {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: $muted;
+  border-top: 1px solid $line-soft;
+}
+
+.dp-time-label {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+// Ô giờ/phút là app-combobox bản gọn, không gõ lọc (danh sách ngắn).
+.dp-select {
+  width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Chân bảng ---------- */
+
+.dp-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid $line-soft;
+}
+
+.dp-foot-end {
+  display: flex;
+  gap: 10px;
+}
+
+.dp-link {
+  padding: 3px 4px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $brand-deep;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  transition: color .15s;
+
+  &:hover {
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+.dp-link--strong {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-trigger,
+  .dp-nav,
+  .dp-cell,
+  .dp-link {
+    transition: none;
+  }
+}

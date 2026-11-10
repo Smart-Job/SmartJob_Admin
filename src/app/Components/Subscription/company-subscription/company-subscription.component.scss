@@ -24,6 +24,10 @@
   flex-wrap: wrap;
 }
 
+.form-row .fld-combo {
+  width: 260px;
+}
+
 .fld-num {
   width: 110px;
 }
@@ -31,7 +35,8 @@
 .ask-fld {
   margin-top: 12px;
 
-  .fld {
+  .fld,
+  .fld-combo {
     max-width: 420px;
   }
 }

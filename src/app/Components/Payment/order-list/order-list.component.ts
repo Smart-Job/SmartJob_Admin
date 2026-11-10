@@ -11,6 +11,7 @@ import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Subscription} from 'rxjs';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -28,11 +29,12 @@ import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {readPayError} from '../../../Services/payApiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-order-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, DatePickerComponent],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.scss'
 })

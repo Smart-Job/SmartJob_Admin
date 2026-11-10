@@ -106,7 +106,7 @@ describe('DashboardComponent', () => {
     create();
     flushAll();
 
-    inZone(() => component.onFilter({days: 7, from: '', to: '', groupBy: 'DAY'}));
+    inZone(() => component.onFilter({preset: '7', from: '', to: '', groupBy: 'DAY'}));
     const requests = pending();
     const today = todayVn();
     for (const g of GROUPS) {
@@ -116,6 +116,31 @@ describe('DashboardComponent', () => {
     }
     expect(keys(requests['payments'])).toEqual(['dateFrom', 'dateTo', 'groupBy']);
     expect(requests['payments'].request.params.get('dateFrom')).toBe(shiftDay(today, -6));
+    flushAll(requests);
+  });
+
+  it('khoảng tự chọn: năm request cùng một khoảng; xoá bộ lọc thì bỏ hẳn ngày, giữ groupBy=DAY', () => {
+    create();
+    flushAll();
+
+    inZone(() => component.onFilter({preset: null, from: '2026-11-01', to: '2026-11-07', groupBy: 'DAY'}));
+    let requests = pending();
+    for (const g of GROUPS) {
+      expect(requests[g].request.params.get('from')).toBe('2026-11-01');
+      expect(requests[g].request.params.get('to')).toBe('2026-11-07');
+    }
+    expect(requests['payments'].request.params.get('dateFrom')).toBe('2026-11-01');
+    expect(requests['payments'].request.params.get('dateTo')).toBe('2026-11-07');
+    expect(requests['payments'].request.params.has('from')).toBeFalse();
+    expect(requests['payments'].request.params.has('to')).toBeFalse();
+    flushAll(requests);
+
+    inZone(() => component.onFilter({preset: '30', from: '', to: '', groupBy: 'DAY'}));
+    requests = pending();
+    for (const request of Object.values(requests)) {
+      expect(keys(request)).toEqual(['groupBy']);
+      expect(request.request.params.get('groupBy')).toBe('DAY');
+    }
     flushAll(requests);
   });
 
@@ -149,12 +174,12 @@ describe('DashboardComponent', () => {
     flushAll();
     const router = TestBed.inject(Router);
 
-    inZone(() => component.onFilter({days: 90, from: '', to: '', groupBy: 'MONTH'}));
+    inZone(() => component.onFilter({preset: 'month', from: '', to: '', groupBy: 'MONTH'}));
     await fixture.whenStable();
-    expect(router.url).toBe('/?range=90&groupBy=MONTH');
+    expect(router.url).toBe('/?range=month&groupBy=MONTH');
     flushAll();
 
-    inZone(() => component.onFilter({days: 30, from: '', to: '', groupBy: 'DAY'}));
+    inZone(() => component.onFilter({preset: '30', from: '', to: '', groupBy: 'DAY'}));
     await fixture.whenStable();
     expect(router.url).toBe('/');
     flushAll();
@@ -164,7 +189,7 @@ describe('DashboardComponent', () => {
     create();
     const first = pending();
 
-    inZone(() => component.onFilter({days: 7, from: '', to: '', groupBy: 'DAY'}));
+    inZone(() => component.onFilter({preset: '7', from: '', to: '', groupBy: 'DAY'}));
     expect(Object.values(first).every(r => r.cancelled)).toBeTrue();
 
     flushAll();
@@ -244,5 +269,19 @@ describe('DashboardComponent', () => {
 
     click('applications');
     expect(chart().points[0].count).toBe(11);
+
+    click('companies');
+    expect(chart().points[0].count).toBe(1);
+  });
+
+  it('ô tài khoản gắn nhãn "Hiện tại", các ô phát sinh gắn "Trong khoảng đã chọn"', () => {
+    create();
+    flushAll();
+    const scope = (m: string) =>
+      (fixture.nativeElement.querySelector('.kpi[data-metric="' + m + '"] .kpi-scope') as HTMLElement).textContent?.trim();
+    expect(scope('accounts')).toBe('dash.scope.now');
+    for (const m of ['companies', 'posts', 'applications', 'revenue']) {
+      expect(scope(m)).toBe('dash.scope.period');
+    }
   });
 });

@@ -24,11 +24,12 @@ import {readPayError} from '../../../Services/payApiError';
 import {SubscriptionService} from '../../../Services/subscriptionService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 @Component({
   selector: 'app-subscription-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, DateRangeComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, DateRangeComponent],
   templateUrl: './subscription-list.component.html',
   styleUrl: './subscription-list.component.scss'
 })

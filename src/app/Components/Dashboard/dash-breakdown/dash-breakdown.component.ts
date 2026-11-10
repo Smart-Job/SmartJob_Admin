@@ -18,6 +18,7 @@ import {
   Tally,
   tallyRows
 } from '../../../Models/dashboard';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 /** Thứ tự cố định để cột không nhảy chỗ giữa hai lần tải. */
 const ROLE_ORDER = ['ADMIN', 'EMPLOYER', 'JOB_SEEKER'];
@@ -30,7 +31,7 @@ const APP_STATUS_ORDER = ['APPLIED', 'REVIEWING', 'INTERVIEW', 'OFFER', 'HIRED',
 @Component({
   selector: 'app-dash-breakdown',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterLink],
+  imports: [DisplayDatePipe, CommonModule, TranslateModule, RouterLink],
   templateUrl: './dash-breakdown.component.html',
   styleUrl: './dash-breakdown.component.scss'
 })

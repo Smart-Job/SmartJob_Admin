@@ -30,10 +30,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let p of rows">
+        <tr *ngFor="let p of rows" [class.is-unassigned]="isUnassigned(p)">
           <th scope="row">
-            <span class="plan-name">{{ p.planName || p.planCode }}</span>
-            <span class="plan-code" *ngIf="p.planName">{{ p.planCode }}</span>
+            <span class="plan-name">{{ planLabel(p) }}</span>
+            <span class="plan-code" *ngIf="p.planName && p.planCode">{{ p.planCode }}</span>
           </th>
           <td class="is-num num">{{ num(p.successfulOrders) }}</td>
           <td class="is-num num">{{ vnd(p.revenueVnd) }}</td>

@@ -30,6 +30,7 @@ import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
 import {TextSegment, plainText, segmentText} from '../post-risk/risk-highlight';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 
 type Action = 'hide' | 'restore';
 
@@ -39,7 +40,7 @@ export const EVIDENCE_FLASH_MS = 2000;
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective, PostRiskComponent],  templateUrl: './post-detail.component.html',
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, MenuComponent, AuthImageDirective, PostRiskComponent],  templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
 export class PostDetailComponent implements OnInit, OnDestroy {

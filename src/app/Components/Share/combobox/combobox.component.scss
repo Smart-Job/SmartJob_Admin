@@ -1,0 +1,243 @@
+// Ô chọn có gõ để lọc. Ô nhập mang đúng số đo của .fld (styles/_work.scss ›
+// Ô nhập) để đứng cùng hàng với ô chữ và ô ngày mà không lệch. Bảng thả xuống
+// là lớp nổi nên được một bóng mềm, như bảng lịch của ô chọn ngày.
+//
+// Biến thể gọn cho dải lọc:  <app-combobox class="compact" ...>
+
+@use '../../../../styles/tokens' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+  font-family: $sans;
+}
+
+.cb {
+  position: relative;
+  width: 100%;
+}
+
+/* ---------- Ô nhập ---------- */
+
+.cb-input {
+  width: 100%;
+  padding: 10px 36px 10px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: $ink;
+  text-overflow: ellipsis;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 8px;
+  transition: border-color .16s, box-shadow .16s;
+
+  &::placeholder {
+    color: $faint;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $faint;
+  }
+
+  &:focus {
+    outline: 0;
+    border-color: $brand;
+    box-shadow: 0 0 0 3px rgba($brand, .13);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background-color: $field;
+    opacity: .6;
+  }
+}
+
+.is-readonly .cb-input {
+  cursor: pointer;
+  caret-color: transparent;
+}
+
+.is-open .cb-input {
+  border-color: $brand;
+  box-shadow: 0 0 0 3px rgba($brand, .13);
+}
+
+.is-bad .cb-input,
+:host-context(.has-bad) .cb-input {
+  background-color: $danger-bg;
+  border-color: $danger-line;
+}
+
+// Chừa thêm chỗ cho nút xoá.
+.cb:has(.cb-clear) .cb-input {
+  padding-right: 60px;
+}
+
+/* ---------- Nút mũi tên / xoá ---------- */
+
+.cb-chevron,
+.cb-clear {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: $muted;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transform: translateY(-50%);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    transition: transform .16s;
+  }
+
+  &:hover:not(:disabled) {
+    color: $ink;
+    background-color: $line-soft;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.cb-chevron {
+  right: 6px;
+}
+
+.cb-clear {
+  right: 32px;
+}
+
+.is-open .cb-chevron svg {
+  transform: rotate(180deg);
+}
+
+/* ---------- Bảng thả xuống ---------- */
+
+// fixed: không bị cắt bởi khung cuộn hay hộp thoại; toạ độ do component tính.
+.cb-panel {
+  position: fixed;
+  z-index: 1100;
+  max-height: 280px;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba($ink, .13);
+
+  &.is-up {
+    box-shadow: 0 -10px 24px rgba($ink, .11);
+  }
+}
+
+.cb-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cb-group {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: $muted;
+
+  &:not(:first-child) {
+    margin-top: 4px;
+    border-top: 1px solid $line-soft;
+  }
+}
+
+.cb-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: $ink;
+  cursor: pointer;
+  border-radius: 6px;
+
+  &.in-group {
+    padding-left: 16px;
+  }
+
+  &.is-active {
+    background-color: $mark;
+  }
+
+  &.is-selected {
+    font-weight: 600;
+    color: $brand-deep;
+  }
+
+  &.is-disabled {
+    color: $faint;
+    cursor: not-allowed;
+    background-color: transparent;
+  }
+}
+
+.cb-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: $brand;
+}
+
+.cb-empty {
+  padding: 10px 12px;
+  margin: 0;
+  font-size: 13px;
+  color: $muted;
+}
+
+/* ---------- Biến thể gọn cho dải lọc ---------- */
+
+:host(.compact) {
+  .cb-input {
+    padding: 7px 32px 7px 11px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+
+  .cb-chevron {
+    right: 4px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .cb:has(.cb-clear) .cb-input {
+    padding-right: 54px;
+  }
+
+  .cb-clear {
+    right: 28px;
+  }
+
+  .cb-option {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+}

@@ -27,11 +27,13 @@ import {SubscriptionService} from '../../../Services/subscriptionService';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 
 @Component({
   selector: 'app-company-subscription',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, TranslateModule, MenuComponent, ComboboxComponent],
   templateUrl: './company-subscription.component.html',
   styleUrl: './company-subscription.component.scss'
 })
@@ -128,6 +130,12 @@ export class CompanySubscriptionComponent implements OnInit {
   }
 
   /* ---------- Tặng hoặc gia hạn ---------- */
+
+  private planCache = new ComboOptionCache();
+
+  get planOptions(): ComboOption[] {
+    return this.planCache.get(this.plans.map(p => ({value: p.code, label: p.name})));
+  }
 
   openGrant(): void {
     this.granting = true;

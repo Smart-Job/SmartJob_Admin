@@ -132,10 +132,14 @@ export interface DashboardQuery {
   groupBy: GroupBy;
 }
 
-/** Các mốc thời gian bày ra cho người dùng chọn. 30 là mốc backend tự chọn. */
-export const RANGE_PRESETS = [7, 30, 90] as const;
-export type RangeDays = typeof RANGE_PRESETS[number];
-export const DEFAULT_DAYS: RangeDays = 30;
+/**
+ * Các mốc nhanh bày ra cho người dùng chọn, tính theo NGÀY VIỆT NAM:
+ * hôm nay; 7 ngày = hôm nay - 6 tới hôm nay; 30 ngày = hôm nay - 29 tới hôm
+ * nay; tháng này = ngày 1 của tháng tới hôm nay. 30 ngày là mốc backend tự chọn.
+ */
+export const RANGE_PRESETS = ['today', '7', '30', 'month'] as const;
+export type RangePreset = typeof RANGE_PRESETS[number];
+export const DEFAULT_PRESET: RangePreset = '30';
 /** Trần của backend: `DAYS.between(from, to) >= 366` là 400, tức tối đa 366 ngày tính cả hai đầu. */
 export const MAX_RANGE_DAYS = 366;
 
@@ -155,10 +159,15 @@ export function todayVn(now: Date = new Date()): string {
   }).format(now);
 }
 
-/** Cộng/trừ ngày trên chuỗi lịch, tính bằng UTC để không vướng giờ mùa hè. */
+/**
+ * Cộng/trừ ngày trên chuỗi lịch, tính bằng UTC để không vướng giờ mùa hè.
+ * Ghép lại bằng tay từ các phần UTC, không cắt chuỗi `toISOString()`.
+ */
 export function shiftDay(day: string, delta: number): string {
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
+  const t = new Date(Date.UTC(y, m - 1, d + delta));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return String(t.getUTCFullYear()).padStart(4, '0') + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
 }
 
 /** Số ngày từ `from` tới `to`, TÍNH CẢ HAI ĐẦU. */
@@ -170,9 +179,23 @@ export function inclusiveDays(from: string, to: string): number {
   return Math.round((utc(to) - utc(from)) / 86400000) + 1;
 }
 
-/** Mốc preset -> khoảng ngày lịch, kết thúc ở hôm nay giờ Việt Nam. */
-export function rangeOf(days: number, today: string = todayVn()): {from: string; to: string} {
-  return {from: shiftDay(today, -(days - 1)), to: today};
+/** Mốc nhanh -> khoảng ngày lịch, kết thúc ở hôm nay giờ Việt Nam. */
+export function rangeOf(preset: RangePreset, today: string = todayVn()): {from: string; to: string} {
+  switch (preset) {
+    case 'today':
+      return {from: today, to: today};
+    case '7':
+      return {from: shiftDay(today, -6), to: today};
+    case '30':
+      return {from: shiftDay(today, -29), to: today};
+    case 'month':
+      return {from: today.slice(0, 8) + '01', to: today};
+  }
+}
+
+/** `yyyy-MM-dd` -> `dd/MM/yyyy` để hiện, cắt chuỗi lịch chứ không qua Date. */
+export function viDay(day: string | null | undefined): string {
+  return isCalendarDay(day) ? day.slice(8, 10) + '/' + day.slice(5, 7) + '/' + day.slice(0, 4) : '';
 }
 
 /** Chuỗi đúng dạng `yyyy-MM-dd` VÀ là một ngày có thật (loại 2026-02-30). */
@@ -205,28 +228,39 @@ export function rangeError(from: string, to: string, today: string = todayVn()):
 }
 
 /**
- * Bộ lọc của trang. `days` có giá trị là đang dùng mốc có sẵn; null là khoảng
+ * Bộ lọc của trang. `preset` có giá trị là đang dùng mốc nhanh; null là khoảng
  * tự chọn trong `from`/`to`.
  */
 export interface DashFilter {
-  days: RangeDays | null;
+  preset: RangePreset | null;
   from: string;
   to: string;
   groupBy: GroupBy;
 }
 
-export const DEFAULT_FILTER: DashFilter = {days: DEFAULT_DAYS, from: '', to: '', groupBy: 'DAY'};
+/** Cũng là trạng thái "đã xoá bộ lọc": không gửi ngày, chỉ `groupBy=DAY`. */
+export const DEFAULT_FILTER: DashFilter = {preset: DEFAULT_PRESET, from: '', to: '', groupBy: 'DAY'};
 
 /**
  * Bộ lọc -> query. Mốc 30 ngày là đúng mốc backend tự chọn nên KHÔNG gửi ngày:
  * để backend cắt theo giờ Việt Nam của chính nó, khỏi lệch khi đồng hồ máy sai.
+ * Ngày trống thì bỏ hẳn khoá, không bao giờ mang chuỗi rỗng/"null"/"undefined".
  */
 export function queryOf(filter: DashFilter, today: string = todayVn()): DashboardQuery {
-  if (filter.days === DEFAULT_DAYS) {
-    return {groupBy: filter.groupBy};
+  const query: DashboardQuery = {groupBy: filter.groupBy === 'MONTH' ? 'MONTH' : 'DAY'};
+  if (filter.preset === DEFAULT_PRESET) {
+    return query;
   }
-  const range = filter.days !== null ? rangeOf(filter.days, today) : {from: filter.from, to: filter.to};
-  return {...range, groupBy: filter.groupBy};
+  const range = filter.preset !== null ? rangeOf(filter.preset, today) : {from: filter.from, to: filter.to};
+  const from = range.from?.trim();
+  const to = range.to?.trim();
+  if (from) {
+    query.from = from;
+  }
+  if (to) {
+    query.to = to;
+  }
+  return query;
 }
 
 /* ---------- Trạng thái riêng của từng nhóm ---------- */
@@ -250,8 +284,8 @@ export function loadingGroup<T>(previous?: GroupState<T>): GroupState<T> {
   return {status: 'loading', data: previous?.data ?? null, message: ''};
 }
 
-/** Bốn ô tổng quan, cũng là bốn chuỗi biểu đồ chọn được. */
-export type Metric = 'accounts' | 'posts' | 'applications' | 'revenue';
+/** Năm ô tổng quan, cũng là năm chuỗi biểu đồ chọn được. */
+export type Metric = 'accounts' | 'companies' | 'posts' | 'applications' | 'revenue';
 
 /**
  * Đổi map mã -> số thành danh sách có thứ tự ổn định.

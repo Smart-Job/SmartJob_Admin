@@ -17,7 +17,7 @@
       <ng-container *ngIf="current?.endsAt">
         <span class="sep">&middot;</span>
         <span class="num">
-          {{ 'pay.until' | translate }} {{ current?.endsAt | date:'dd/MM/yyyy' }}
+          {{ 'pay.until' | translate }} {{ current?.endsAt | displayDate }}
         </span>
       </ng-container>
     </p>
@@ -65,10 +65,9 @@
       <div class="form-row">
         <div class="ask-fld">
           <label class="fld-label" for="grantPlan">{{ 'pay.grantPlanLabel' | translate }}</label>
-          <select class="fld" id="grantPlan" name="grantPlan" [(ngModel)]="grantPlanCode"
-                  (ngModelChange)="grantError = ''">
-            <option *ngFor="let p of plans" [value]="p.code">{{ p.name }}</option>
-          </select>
+          <app-combobox class="fld-combo" inputId="grantPlan" name="grantPlan"
+                        [options]="planOptions" [(ngModel)]="grantPlanCode"
+                        (changed)="grantError = ''"></app-combobox>
         </div>
 
         <div class="ask-fld">
@@ -126,17 +125,17 @@
         <div *ngIf="current.startsAt || current.endsAt">
           <dt>{{ 'pay.term' | translate }}</dt>
           <dd class="num">
-            {{ current.startsAt | date:'dd/MM/yyyy' }}
+            {{ current.startsAt | displayDate }}
             &ndash;
-            {{ current.endsAt | date:'dd/MM/yyyy' }}
+            {{ current.endsAt | displayDate }}
           </dd>
         </div>
         <div *ngIf="current.cycleStart || current.cycleEnd">
           <dt>{{ 'pay.cycle' | translate }}</dt>
           <dd class="num">
-            {{ current.cycleStart | date:'dd/MM/yyyy' }}
+            {{ current.cycleStart | displayDate }}
             &ndash;
-            {{ current.cycleEnd | date:'dd/MM/yyyy' }}
+            {{ current.cycleEnd | displayDate }}
           </dd>
         </div>
         <div *ngIf="current.postVisibleDays !== null">
@@ -200,7 +199,7 @@
     <ol class="hist" *ngIf="history.length">
       <li class="hist-item" *ngFor="let h of history">
         <p class="hist-when num">
-          {{ h.startsAt | date:'dd/MM/yyyy' }} &ndash; {{ h.endsAt | date:'dd/MM/yyyy' }}
+          {{ h.startsAt | displayDate }} &ndash; {{ h.endsAt | displayDate }}
         </p>
 
         <p class="hist-what">

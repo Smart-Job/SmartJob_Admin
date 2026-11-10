@@ -81,7 +81,7 @@
                 {{ 'pay.companyNo' | translate: {id: item.companyId} }}
               </button>
               <span class="sep">&middot;</span>
-              <span class="num">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="num">{{ item.createdAt | displayDate:'datetime' }}</span>
             </p>
 
             <p class="row-meta minutes num">
@@ -117,7 +117,7 @@
             </span>
 
             <span class="num settled" *ngIf="item.settledAt">
-              {{ item.settledAt | date:'dd/MM/yyyy HH:mm' }}
+              {{ item.settledAt | displayDate:'datetime' }}
             </span>
 
             <button type="button" class="link-act"

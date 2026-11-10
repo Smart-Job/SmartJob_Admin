@@ -2,15 +2,13 @@
      ngày khi màn cha đổi sang mốc gửi đi (Models/dateRange.ts). -->
 <div class="range">
   <span class="range-label">{{ label | translate }}</span>
-  <input class="fld range-day" type="date" [ngModel]="from" (ngModelChange)="setFrom($event)"
-         [ngModelOptions]="{standalone: true}"
-         [max]="to || null" (change)="changed.emit()"
-         [attr.aria-label]="(label | translate) + ' — ' + ('common.rangeFrom' | translate)"/>
+  <app-date-picker class="range-day" [value]="from" (valueChange)="setFrom($event)"
+                   [max]="to || null" (changed)="changed.emit()"
+                   [ariaLabel]="(label | translate) + ' — ' + ('common.rangeFrom' | translate)"></app-date-picker>
   <span class="range-label">&ndash;</span>
-  <input class="fld range-day" type="date" [ngModel]="to" (ngModelChange)="setTo($event)"
-         [ngModelOptions]="{standalone: true}"
-         [min]="from || null" (change)="changed.emit()"
-         [attr.aria-label]="(label | translate) + ' — ' + ('common.rangeTo' | translate)"/>
+  <app-date-picker class="range-day" [value]="to" (valueChange)="setTo($event)"
+                   [min]="from || null" (changed)="changed.emit()"
+                   [ariaLabel]="(label | translate) + ' — ' + ('common.rangeTo' | translate)"></app-date-picker>
 </div>
 
 <p class="fld-bad range-bad" *ngIf="reversed" role="alert">

@@ -1,50 +1,71 @@
-<div class="dash-filter">
-  <div class="filter-row">
+<div class="fbar">
+
+  <!-- Hàng 1: mốc nhanh + Tự chọn | gộp ngày/tháng | khoảng đang xem. -->
+  <div class="fbar-row">
     <div class="chips" role="group" [attr.aria-label]="'dash.rangeLabel' | translate">
-      <button type="button" class="chip" *ngFor="let d of presets"
-              [class.is-on]="filter.days === d" [attr.aria-pressed]="filter.days === d"
-              (click)="setDays(d)">
-        {{ 'dash.lastDays' | translate: {days: d} }}
+      <button type="button" class="chip" *ngFor="let p of presets" [attr.data-preset]="p"
+              [class.is-on]="filter.preset === p" [attr.aria-pressed]="filter.preset === p"
+              (click)="setPreset(p)">
+        {{ 'dash.range.preset.' + p | translate }}
       </button>
-      <button type="button" class="chip" [class.is-on]="isCustom || customOpen"
-              [attr.aria-pressed]="isCustom" [attr.aria-expanded]="customOpen"
-              (click)="openCustom()">
+      <button type="button" class="chip chip--custom" data-act="custom"
+              [class.is-on]="isCustom" [attr.aria-pressed]="isCustom"
+              [attr.aria-expanded]="showCustom" aria-controls="dash-custom"
+              (click)="toggleCustom()">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4.5" width="14" height="13" rx="2.5"/>
+          <path d="M3 8.5h14M7 4.5v-2M13 4.5v-2"/>
+        </svg>
         {{ 'dash.range.custom' | translate }}
       </button>
     </div>
 
-    <div class="chips" role="group" [attr.aria-label]="'dash.groupByLabel' | translate">
-      <button type="button" class="chip" [class.is-on]="filter.groupBy === 'DAY'"
+    <div class="seg" role="group" [attr.aria-label]="'dash.groupByLabel' | translate">
+      <button type="button" class="seg-btn" [class.is-on]="filter.groupBy === 'DAY'"
               [attr.aria-pressed]="filter.groupBy === 'DAY'"
               (click)="setGroupBy('DAY')">{{ 'dash.byDay' | translate }}</button>
-      <button type="button" class="chip" [class.is-on]="filter.groupBy === 'MONTH'"
+      <button type="button" class="seg-btn" [class.is-on]="filter.groupBy === 'MONTH'"
               [attr.aria-pressed]="filter.groupBy === 'MONTH'"
               (click)="setGroupBy('MONTH')">{{ 'dash.byMonth' | translate }}</button>
     </div>
+
+    <!-- Khoảng backend thực sự áp dụng, lấy từ data.period. -->
+    <p class="fbar-period" *ngIf="effectiveFrom && effectiveTo"
+       [attr.title]="'dash.periodNote' | translate: {from: viDay(effectiveFrom), to: viDay(effectiveTo)}">
+      <span class="sr-only">{{ 'dash.periodNote' | translate: {from: viDay(effectiveFrom), to: viDay(effectiveTo)} }}</span>
+      <span class="num" aria-hidden="true">{{ viDay(effectiveFrom) }} &ndash; {{ viDay(effectiveTo) }}</span>
+    </p>
+
+    <button type="button" class="link-act fbar-clear" data-act="clear" *ngIf="canClear" (click)="clear()">
+      {{ 'dash.range.clear' | translate }}
+    </button>
   </div>
 
-  <!-- Khoang tu chon: chua bam Ap dung thi chua doi bo loc, de go do dang mot
-       o khong ban ra nam request vo nghia. -->
-  <form class="custom" *ngIf="customOpen" (ngSubmit)="apply()" novalidate>
-    <label class="filter-label" for="dash-from">{{ 'dash.range.from' | translate }}</label>
-    <input class="fld fld-date" id="dash-from" name="from" type="date" [max]="today"
-           [(ngModel)]="draftFrom" [attr.aria-invalid]="!!error"
-           [attr.aria-describedby]="error ? 'dash-range-bad' : 'dash-range-hint'"/>
-    <label class="filter-label" for="dash-to">{{ 'dash.range.to' | translate }}</label>
-    <input class="fld fld-date" id="dash-to" name="to" type="date" [max]="today"
-           [(ngModel)]="draftTo" [attr.aria-invalid]="!!error"
-           [attr.aria-describedby]="error ? 'dash-range-bad' : 'dash-range-hint'"/>
-    <button type="submit" class="link-act">{{ 'dash.range.apply' | translate }}</button>
+  <!-- Hàng 2: hai ô ngày là BẢN NHÁP. Chưa bấm Áp dụng thì chưa đổi bộ lọc,
+       để chọn dở một ô không bắn ra năm request vô nghĩa. -->
+  <form class="fbar-custom" id="dash-custom" *ngIf="showCustom" (ngSubmit)="apply()" novalidate>
+    <div class="fbar-field">
+      <label class="fbar-label" for="dash-from">{{ 'dash.range.from' | translate }}</label>
+      <app-date-picker inputId="dash-from" [(value)]="draftFrom" [max]="today"
+                       [ariaLabel]="'dash.range.from' | translate"
+                       [invalid]="!!error"
+                       [describedBy]="error ? 'dash-range-bad' : 'dash-range-hint'"></app-date-picker>
+    </div>
+    <div class="fbar-field">
+      <label class="fbar-label" for="dash-to">{{ 'dash.range.to' | translate }}</label>
+      <app-date-picker inputId="dash-to" [(value)]="draftTo" [max]="today"
+                       [ariaLabel]="'dash.range.to' | translate"
+                       [invalid]="!!error"
+                       [describedBy]="error ? 'dash-range-bad' : 'dash-range-hint'"></app-date-picker>
+    </div>
+    <button type="submit" class="btn fbar-apply" data-act="apply">{{ 'dash.range.apply' | translate }}</button>
 
-    <p class="fld-bad range-msg" id="dash-range-bad" *ngIf="error" role="alert">
+    <p class="fld-bad fbar-msg" id="dash-range-bad" *ngIf="error" role="alert">
       {{ error | translate }}
     </p>
-    <p class="fld-hint range-msg" id="dash-range-hint" *ngIf="!error">
+    <p class="fld-hint fbar-msg" id="dash-range-hint" *ngIf="!error">
       {{ 'dash.range.hint' | translate }}
     </p>
   </form>
-
-  <p class="period num" *ngIf="effectiveFrom && effectiveTo">
-    {{ 'dash.periodNote' | translate: {from: (effectiveFrom | date:'dd/MM/yyyy'), to: (effectiveTo | date:'dd/MM/yyyy')} }}
-  </p>
 </div>

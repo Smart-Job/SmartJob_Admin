@@ -81,7 +81,7 @@
             <p class="row-name">{{ p.companyName || ('co.noName' | translate) }}</p>
             <p class="row-meta num">
               {{ 'vrf.submittedAt' | translate }}
-              {{ p.submittedAt | date:'dd/MM/yyyy HH:mm' }}
+              {{ p.submittedAt | displayDate:'datetime' }}
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@
             <p class="row-meta">
               <span *ngIf="p.companyName">{{ p.companyName }}</span>
               <span class="sep" *ngIf="p.companyName">&middot;</span>
-              <span class="num">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="num">{{ p.createdAt | displayDate:'datetime' }}</span>
             </p>
           </div>
         </div>

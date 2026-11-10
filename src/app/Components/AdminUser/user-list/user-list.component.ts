@@ -4,6 +4,7 @@ import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
@@ -18,11 +19,13 @@ import {dayEndIso, dayStartIso, isReversedRange} from '../../../Models/dateRange
 import {PagedItems, ResponseBackend} from '../../../Models/response';
 import {AdminUserService} from '../../../Services/adminUserService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent, DatePickerComponent, ComboboxComponent],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.scss'
 })
@@ -161,6 +164,12 @@ export class UserListComponent implements OnInit {
   }
 
   /** Đổi cách sắp xếp: thứ tự đổi thì trang đang đứng không còn nghĩa, về trang đầu. */
+  private sortCache = new ComboOptionCache();
+
+  get sortOptions(): ComboOption[] {
+    return this.sortCache.get(this.sorts.map(s => ({value: s.key, label: this.translate.instant('usr.sort.' + s.key)})));
+  }
+
   setSort(key: string): void {
     if (this.sortKey === key) {
       return;

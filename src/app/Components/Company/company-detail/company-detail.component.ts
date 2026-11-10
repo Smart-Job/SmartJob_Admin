@@ -24,12 +24,14 @@ import {TokenService} from '../../../Services/tokenService';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {AuthImageDirective} from '../../../Directives/authImage.directive';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 
 @Component({
   selector: 'app-company-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent,
-    DocViewComponent, AuthImageDirective],
+  imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent,
+    DocViewComponent, AuthImageDirective, ComboboxComponent],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.scss'
 })
@@ -70,6 +72,16 @@ export class CompanyDetailComponent implements OnInit {
   }
 
   companyService: CompanyService = new CompanyService(this.http);
+
+  private statusCache = new ComboOptionCache();
+
+  /** Lựa chọn của ô trạng thái mới: dòng "chọn trạng thái" (giá trị '') rồi tới các trạng thái. */
+  get statusOptions(): ComboOption[] {
+    return this.statusCache.get([
+      {value: '', label: this.translate.instant('co.pickStatus')},
+      ...this.statuses.map(s => ({value: s, label: this.translate.instant('co.status.' + s)}))
+    ]);
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
