@@ -188,4 +188,8 @@ export const routes: Routes = [
 
   // Bỏ trang home nên mở gốc là vào thẳng đăng nhập.
   {path: '', redirectTo: '/login', pathMatch: 'full'},
+
+  // Địa chỉ lạ (kể cả /index.html, bookmark cũ, link gõ sai): đưa về trang
+  // đầu thay vì để Angular báo NG04002 và bỏ trang trắng.
+  {path: '**', redirectTo: '/login'},
 ];
