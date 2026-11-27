@@ -1,6 +1,7 @@
 import {HttpHeaders} from '@angular/common/http';
 import {DEFAULT_LANGUAGE} from '../app.constants';
 import {LANGUAGE_STORAGE_KEY} from './languageService';
+import {TokenService} from './tokenService';
 
 export function buildHeaders(idToken?: string): HttpHeaders {
   const language = localStorage.getItem(LANGUAGE_STORAGE_KEY)?.trim() || DEFAULT_LANGUAGE;
@@ -14,4 +15,13 @@ export function buildHeaders(idToken?: string): HttpHeaders {
   }
 
   return headers;
+}
+
+/**
+ * Header kèm token của phiên đang đăng nhập. Token được đọc ngay lúc gọi hàm,
+ * tức là lúc dựng request — đúng thời điểm các service vẫn đọc trước đây.
+ * Chưa đăng nhập thì token rỗng và không có Authorization, như buildHeaders('').
+ */
+export function authHeaders(): HttpHeaders {
+  return buildHeaders(new TokenService().getToken());
 }

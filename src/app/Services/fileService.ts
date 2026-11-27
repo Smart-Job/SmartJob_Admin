@@ -2,9 +2,8 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
+import {authHeaders} from './apiHeader';
 import {toFileUrl} from './fileUrl';
-import {TokenService} from './tokenService';
 
 /**
  * Giấy tờ doanh nghiệp nộp.
@@ -23,15 +22,10 @@ export class FileService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   /** Tên file và nhóm giấy tờ, để hiện ra trước khi tải nội dung về. */
   getInfo(fileId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'files/' + fileId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'files/' + fileId;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -45,12 +39,11 @@ export class FileService {
    * Nhận URL đầy đủ chứ không nhận id, vì hồ sơ công ty chỉ trả URL.
    */
   fetchBlob(url: string, download: boolean): Observable<Blob> {
-    this.idToken = this.tokenService.getToken();
     // Chuẩn hoá trước: có endpoint trả URL đầy đủ, có chỗ trả đường tương đối.
     // Rồi cắt phần query sẵn có để tự đặt lại cờ download.
     const clean = toFileUrl(url).split('?')[0];
     return this.http.get(clean, {
-      headers: buildHeaders(this.idToken),
+      headers: authHeaders(),
       params: new HttpParams().set('download', download),
       responseType: 'blob'
     });

@@ -26,6 +26,7 @@ import {AuthImageDirective} from '../../../Directives/authImage.directive';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
+import {detailLoadError, joinPlace, labelOf} from '../../../Services/screenText';
 
 @Component({
   selector: 'app-company-detail',
@@ -183,16 +184,8 @@ export class CompanyDetailComponent implements OnInit {
   }
 
   private readError(error: HttpErrorResponse, fallbackKey: string): string {
-    if (error.status === 403) {
-      return this.translate.instant('co.noPermission');
-    }
-    if (error.status === 404) {
-      return this.translate.instant('co.notFound');
-    }
-    if (error.status === 0) {
-      return this.translate.instant('common.networkError');
-    }
-    return error.error?.message ?? this.translate.instant(fallbackKey);
+    return detailLoadError(this.translate, error,
+      {noPermission: 'co.noPermission', notFound: 'co.notFound'}, fallbackKey);
   }
 
   /* ---------- Đổi trạng thái xác minh ---------- */
@@ -284,9 +277,7 @@ export class CompanyDetailComponent implements OnInit {
    * hơn đọc `co.postStatus.DRAFT`.
    */
   label(group: string, key: string): string {
-    const full = group + '.' + key;
-    const text = this.translate.instant(full);
-    return text === full ? key : text;
+    return labelOf(this.translate, group, key);
   }
 
   /**
@@ -319,13 +310,7 @@ export class CompanyDetailComponent implements OnInit {
   }
 
   get place(): string {
-    const address = this.company?.address;
-    if (!address) {
-      return '';
-    }
-    return [address.detailAddress, address.ward?.name, address.province?.name]
-      .filter(part => !!part && part.trim() !== '')
-      .join(', ');
+    return joinPlace(this.company?.address);
   }
 
   goList(): void {

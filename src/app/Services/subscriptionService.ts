@@ -3,8 +3,7 @@ import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
 import {GrantForm, PeriodForm, PlanForm, SubscriptionSearch} from '../Models/subscription';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Gói dịch vụ và đăng ký gói của doanh nghiệp — 9 endpoint.
@@ -22,10 +21,6 @@ export class SubscriptionService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   private base(): string {
     return API_URL + 'admin/subscriptions';
   }
@@ -34,17 +29,15 @@ export class SubscriptionService {
 
   /** Mảng phẳng, không phân trang. */
   plans(): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/plans';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/plans';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Tạo gói. 409 khi mã gói đã có. */
   createPlan(form: PlanForm): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/plans';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, this.planBody(form),
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/plans';
+    return this.http.post<ResponseBackend>(url, this.planBody(form),
+      {headers: authHeaders()});
   }
 
   /**
@@ -52,10 +45,9 @@ export class SubscriptionService {
    * Đăng ký đang chạy giữ bản chụp lúc mua, sửa ở đây không ảnh hưởng tới họ.
    */
   updatePlan(id: number, form: PlanForm): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/plans/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, this.planBody(form),
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/plans/' + id;
+    return this.http.put<ResponseBackend>(url, this.planBody(form),
+      {headers: authHeaders()});
   }
 
   /**
@@ -86,25 +78,22 @@ export class SubscriptionService {
 
   /** Mảng phẳng, không phân trang. */
   periods(): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/periods';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/periods';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Tạo kỳ mua. 409 khi số tháng đó đã có. */
   createPeriod(form: PeriodForm): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/periods';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, form,
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/periods';
+    return this.http.post<ResponseBackend>(url, form,
+      {headers: authHeaders()});
   }
 
   /** Sửa kỳ mua. Body không nhận expectedVersion dù bản ghi có `version`. */
   updatePeriod(id: number, form: PeriodForm): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/periods/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, form,
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/periods/' + id;
+    return this.http.put<ResponseBackend>(url, form,
+      {headers: authHeaders()});
   }
 
   /* ---------- Đăng ký gói ---------- */
@@ -116,8 +105,7 @@ export class SubscriptionService {
    * backend trả 400, giống hệt `POST admin/posts/search`.
    */
   search(query: SubscriptionSearch): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/search';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/search';
 
     const body: Record<string, unknown> = {page: query.page, size: query.size};
     for (const [key, value] of Object.entries(query)) {
@@ -127,15 +115,14 @@ export class SubscriptionService {
       }
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body,
-      {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(url, body,
+      {headers: authHeaders()});
   }
 
   /** Gói hiện tại + hạn mức + lịch sử của một doanh nghiệp. `current` có thể null. */
   byCompany(companyId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/companies/' + companyId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/companies/' + companyId;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -143,15 +130,14 @@ export class SubscriptionService {
    * `reason` được ghi vào nhật ký kiểm toán. 409 khi trạng thái không cho phép.
    */
   grant(form: GrantForm): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/grant';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl,
+    const url = this.base() + '/grant';
+    return this.http.post<ResponseBackend>(url,
       {
         companyId: form.companyId,
         planCode: form.planCode,
         months: form.months,
         reason: form.reason.trim()
       },
-      {headers: buildHeaders(this.idToken)});
+      {headers: authHeaders()});
   }
 }

@@ -22,6 +22,8 @@ import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {listLoadError} from '../../../Services/screenText';
+import {nextPage} from '../../../Services/listPaging';
 
 /** Giá trị của bộ lọc trạng thái. Chuỗi vì nó đi thẳng vào chip. */
 type ActiveFilter = '' | 'true' | 'false';
@@ -76,7 +78,7 @@ export class ResumeTemplateListComponent implements OnInit {
   private shotToken: number = 0;
 
   /** Dữ liệu giả để đổ vào mẫu, dùng chung một bản cho cả lưới. */
-  private readonly sample: any = createSampleResume();
+  private readonly sample = createSampleResume();
 
   tokenService: TokenService = new TokenService();
 
@@ -129,7 +131,7 @@ export class ResumeTemplateListComponent implements OnInit {
    * Đọc thủ công từng trường thay vì ép kiểu cả cục, để API đổi vỏ thì lưới
    * rỗng chứ không văng cả màn hình.
    */
-  private readPage(data: any): void {
+  private readPage(data: unknown): void {
     const paged = (data ?? {}) as Partial<PagedItems<ResumeTemplateSummary>>;
     this.items = Array.isArray(paged.items) ? paged.items : [];
     this.totalPages = paged.totalPages ?? 0;
@@ -188,15 +190,7 @@ export class ResumeTemplateListComponent implements OnInit {
     this.totalPages = 0;
     this.totalItems = 0;
 
-    if (httpError?.status === 403) {
-      this.loadError = this.translate.instant('tpl.noPermission');
-      return;
-    }
-    if (httpError?.status === 0) {
-      this.loadError = this.translate.instant('common.networkError');
-      return;
-    }
-    this.loadError = message || this.translate.instant('tplList.loadFailed');
+    this.loadError = listLoadError(this.translate, message, httpError, 'tpl.noPermission', 'tplList.loadFailed');
   }
 
   /* ---------- Lọc và phân trang ---------- */
@@ -224,8 +218,8 @@ export class ResumeTemplateListComponent implements OnInit {
   }
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

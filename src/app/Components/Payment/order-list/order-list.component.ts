@@ -30,6 +30,7 @@ import {readPayError} from '../../../Services/payApiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {nextPage, positiveIdOf} from '../../../Services/listPaging';
 
 @Component({
   selector: 'app-order-list',
@@ -158,9 +159,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
 
   /** Ô số doanh nghiệp người dùng gõ tay, nên số rác phải bỏ qua. */
   get companyId(): number | null {
-    const value = Number(this.companyIdText.trim());
-    return this.companyIdText.trim() !== '' && Number.isInteger(value) && value > 0
-      ? value : null;
+    return positiveIdOf(this.companyIdText);
   }
 
   get rangeReversed(): boolean {
@@ -230,8 +229,8 @@ export class OrderListComponent implements OnInit, OnDestroy {
   /* ---------- Hiển thị ---------- */
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

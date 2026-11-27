@@ -29,6 +29,7 @@ import {TokenService} from '../../../Services/tokenService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
+import {labelOf} from '../../../Services/screenText';
 
 @Component({
   selector: 'app-user-detail',
@@ -297,9 +298,7 @@ export class UserDetailComponent implements OnInit {
    * đọc `pm.postStatus.DRAFT`.
    */
   label(group: string, key: string): string {
-    const full = group + '.' + key;
-    const text = this.translate.instant(full);
-    return text === full ? key : text;
+    return labelOf(this.translate, group, key);
   }
 
   /**

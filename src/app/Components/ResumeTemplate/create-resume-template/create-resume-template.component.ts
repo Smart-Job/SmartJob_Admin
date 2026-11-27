@@ -212,7 +212,7 @@ export class CreateResumeTemplateComponent
   private previewHtml = '';
   private previewPending = false;
 
-  private readonly sample: any = createSampleResume();
+  private readonly sample = createSampleResume();
 
   constructor(private http: HttpClient,
               private toast: ToastService,
@@ -984,10 +984,11 @@ export class CreateResumeTemplateComponent
     this.fieldErrors = {};
   }
 
-  private showErrors(body: any, httpError?: HttpErrorResponse): void {
+  private showErrors(body: unknown, httpError?: HttpErrorResponse): void {
     this.clearErrors();
 
-    const errors: string[] = Array.isArray(body?.errors) ? body.errors : [];
+    const payload = body as {errors?: unknown; message?: string} | null | undefined;
+    const errors: string[] = Array.isArray(payload?.errors) ? payload.errors : [];
     for (const item of errors) {
       const separator = item.indexOf(':');
       const field = separator > 0 ? item.slice(0, separator).trim() : '';
@@ -1000,7 +1001,7 @@ export class CreateResumeTemplateComponent
       }
     }
 
-    this.formMessage = body?.message || this.fallbackMessage(httpError);
+    this.formMessage = payload?.message || this.fallbackMessage(httpError);
     this.toast.error(this.formMessage, this.generalErrors);
   }
 

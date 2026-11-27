@@ -3,8 +3,7 @@ import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {StatusChange, UserSearch} from '../Models/adminUser';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Người dùng ở góc nhìn quản trị — bọc đủ năm endpoint còn lại.
@@ -17,10 +16,6 @@ import {TokenService} from './tokenService';
 export class AdminUserService {
   constructor(private http: HttpClient) {
   }
-
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
 
   private base(): string {
     return API_URL + 'admin/users';
@@ -37,8 +32,7 @@ export class AdminUserService {
    * sách, xem ghi chú ở AccountStatus.
    */
   search(query: UserSearch): Observable<ResponseBackend> {
-    this.apiUrl = this.base();
-    this.idToken = this.tokenService.getToken();
+    const url = this.base();
 
     let params = new HttpParams()
       .set('page', query.page)
@@ -66,22 +60,20 @@ export class AdminUserService {
       }
     }
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /** Chi tiết một tài khoản. data là AdminUserDetail. */
   getById(userId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + userId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + userId;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Tổng quan hoạt động. Chỉ có nội dung thật với tài khoản doanh nghiệp. */
   getOverview(userId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + userId + '/overview';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + userId + '/overview';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -91,15 +83,14 @@ export class AdminUserService {
    * nghiệp thì trả mảng phẳng, hai chỗ khác nhau nên đừng chép qua.
    */
   getStatusHistories(userId: number, page: number, size: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + userId + '/status-histories';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/' + userId + '/status-histories';
 
     const params = new HttpParams()
       .set('page', page)
       .set('size', size);
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /**
@@ -115,9 +106,8 @@ export class AdminUserService {
    * cách gửi expectedVersion sai có ý (vẫn 403 chứ không ra 409).
    */
   setStatus(userId: number, change: StatusChange): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + userId + '/status';
-    this.idToken = this.tokenService.getToken();
-    return this.http.patch<ResponseBackend>(this.apiUrl, change,
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + userId + '/status';
+    return this.http.patch<ResponseBackend>(url, change,
+      {headers: authHeaders()});
   }
 }

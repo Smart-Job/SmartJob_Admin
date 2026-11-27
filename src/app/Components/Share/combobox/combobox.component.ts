@@ -38,7 +38,7 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
 
 export interface ComboOption {
-  value: any;
+  value: unknown;
   label: string;
   disabled?: boolean;
   group?: string;
@@ -79,10 +79,10 @@ let nextId = 0;
 export class ComboboxComponent implements OnChanges, AfterViewChecked, OnDestroy, ControlValueAccessor {
 
   @Input() options: ComboOption[] = [];
-  @Input() value: any = null;
-  @Output() valueChange = new EventEmitter<any>();
+  @Input() value: unknown = null;
+  @Output() valueChange = new EventEmitter<unknown>();
   /** Bắn SAU khi giá trị mới đã về màn cha (cả value lẫn ngModel). */
-  @Output() changed = new EventEmitter<any>();
+  @Output() changed = new EventEmitter<unknown>();
 
   @Input() placeholder: string = '';
   /** id của ô nhập, để <label for> trỏ vào. */
@@ -113,7 +113,7 @@ export class ComboboxComponent implements OnChanges, AfterViewChecked, OnDestroy
   dropUp: boolean = false;
 
   private needsScroll: boolean = false;
-  private onChange: (value: any) => void = () => undefined;
+  private onChange: (value: unknown) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private readonly reposition = () => {
     if (this.open) {
@@ -156,12 +156,12 @@ export class ComboboxComponent implements OnChanges, AfterViewChecked, OnDestroy
 
   /* ---------- ControlValueAccessor ---------- */
 
-  writeValue(value: any): void {
+  writeValue(value: unknown): void {
     this.value = value;
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: any) => void): void {
+  registerOnChange(fn: (value: unknown) => void): void {
     this.onChange = fn;
   }
 
@@ -408,7 +408,7 @@ export class ComboboxComponent implements OnChanges, AfterViewChecked, OnDestroy
     this.close();
   }
 
-  private commit(next: any): void {
+  private commit(next: unknown): void {
     if (next === this.value) {
       return;
     }

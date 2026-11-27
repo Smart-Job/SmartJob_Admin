@@ -26,6 +26,8 @@ import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {listLoadError} from '../../../Services/screenText';
+import {nextPage} from '../../../Services/listPaging';
 
 /** Việc đang hỏi lại trên một hàng. */
 type Pending = {id: number; kind: 'approve' | 'reject'};
@@ -132,13 +134,7 @@ export class VerificationQueueComponent implements OnInit {
     this.totalPages = 0;
     this.totalItems = 0;
 
-    if (httpError?.status === 403) {
-      this.loadError = this.translate.instant('vrf.noPermission');
-    } else if (httpError?.status === 0) {
-      this.loadError = this.translate.instant('common.networkError');
-    } else {
-      this.loadError = message || this.translate.instant('vrf.loadFailed');
-    }
+    this.loadError = listLoadError(this.translate, message, httpError, 'vrf.noPermission', 'vrf.loadFailed');
   }
 
   /* ---------- Lọc, phân trang ---------- */
@@ -158,8 +154,8 @@ export class VerificationQueueComponent implements OnInit {
   }
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

@@ -59,18 +59,27 @@ function decodeConfig(encoded: string): CvLayout | null {
 }
 
 /** Soát hình dạng tối thiểu: cấu hình nằm trong HTML nên có thể bị sửa tay. */
-function isLayout(value: any): value is CvLayout {
-  if (!value || typeof value.accentColor !== 'string' || !Array.isArray(value.sections)) {
+/** Một mục trong cấu hình, trước khi biết chắc nó đúng hình dạng. */
+interface RawSection {
+  code?: unknown;
+  heading?: unknown;
+  enabled?: unknown;
+  fields?: unknown;
+}
+
+function isLayout(value: unknown): value is CvLayout {
+  const layout = value as {accentColor?: unknown; sections?: unknown} | null | undefined;
+  if (!layout || typeof layout.accentColor !== 'string' || !Array.isArray(layout.sections)) {
     return false;
   }
-  const known = SECTION_CODES.map(item => item.code);
-  return value.sections.every((section: any) =>
+  const known: unknown[] = SECTION_CODES.map(item => item.code);
+  return layout.sections.every((section: RawSection | null) =>
     section
     && known.includes(section.code)
     && typeof section.heading === 'string'
     && typeof section.enabled === 'boolean'
     && Array.isArray(section.fields)
-    && section.fields.every((field: any) => typeof field === 'string'));
+    && section.fields.every((field: unknown) => typeof field === 'string'));
 }
 
 /**

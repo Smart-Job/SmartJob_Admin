@@ -43,6 +43,7 @@ import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {nextPage} from '../../../Services/listPaging';
 
 @Component({
   selector: 'app-post-search',
@@ -486,8 +487,8 @@ export class PostSearchComponent implements OnInit, OnDestroy {
   /* ---------- Hiển thị ---------- */
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

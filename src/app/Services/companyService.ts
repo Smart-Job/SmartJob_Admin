@@ -3,8 +3,7 @@ import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {CompanySearch, CompanyVerificationStatusUpdate} from '../Models/company';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Doanh nghiệp ở góc nhìn quản trị.
@@ -19,17 +18,12 @@ export class CompanyService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   private base(): string {
     return API_URL + 'admin/companies';
   }
 
   search(query: CompanySearch): Observable<ResponseBackend> {
-    this.apiUrl = this.base();
-    this.idToken = this.tokenService.getToken();
+    const url = this.base();
 
     // Chỉ gửi trường có giá trị: gửi chuỗi rỗng là lọc theo rỗng và về tay không.
     let params = new HttpParams()
@@ -65,29 +59,26 @@ export class CompanyService {
       params = params.set('sortDirection', query.sortDirection);
     }
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /** Hồ sơ công ty kèm `version` cho khoá lạc quan. */
   getById(companyId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + companyId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + companyId;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Hồ sơ công ty KÈM số tin và số đơn ứng tuyển. Gói gọn hơn gọi getById rồi đếm. */
   getOverview(companyId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + companyId + '/overview';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + companyId + '/overview';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Lịch sử xác minh của công ty, gộp mọi lần nộp. data là mảng phẳng. */
   getVerificationHistories(companyId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + companyId + '/verification-histories';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + companyId + '/verification-histories';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -99,9 +90,8 @@ export class CompanyService {
    */
   updateVerificationStatus(companyId: number,
                            body: CompanyVerificationStatusUpdate): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + companyId + '/verification-status';
-    this.idToken = this.tokenService.getToken();
-    return this.http.patch<ResponseBackend>(this.apiUrl, body,
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + companyId + '/verification-status';
+    return this.http.patch<ResponseBackend>(url, body,
+      {headers: authHeaders()});
   }
 }

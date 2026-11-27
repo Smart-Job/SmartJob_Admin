@@ -252,7 +252,8 @@ export class DatePickerComponent implements OnInit, OnChanges, OnDestroy, Contro
     this.close(true);
   }
 
-  setTime(part: 'hour' | 'minute', raw: string): void {
+  setTime(part: 'hour' | 'minute', value: unknown): void {
+    const raw = value as string;
     const day = this.datePart || this.todayKey();
     const hour = part === 'hour' ? raw : this.hour;
     const minute = part === 'minute' ? raw : this.minute;

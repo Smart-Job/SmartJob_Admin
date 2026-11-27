@@ -25,6 +25,8 @@ import {DateRangeComponent} from '../../Share/date-range/date-range.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
+import {listLoadError} from '../../../Services/screenText';
+import {nextPage} from '../../../Services/listPaging';
 
 @Component({
   selector: 'app-company-list',
@@ -136,13 +138,7 @@ export class CompanyListComponent implements OnInit {
     this.totalPages = 0;
     this.totalItems = 0;
 
-    if (httpError?.status === 403) {
-      this.loadError = this.translate.instant('co.noPermission');
-    } else if (httpError?.status === 0) {
-      this.loadError = this.translate.instant('common.networkError');
-    } else {
-      this.loadError = message || this.translate.instant('co.loadFailed');
-    }
+    this.loadError = listLoadError(this.translate, message, httpError, 'co.noPermission', 'co.loadFailed');
   }
 
   setStatus(value: CompanyVerificationStatus | ''): void {
@@ -176,9 +172,9 @@ export class CompanyListComponent implements OnInit {
     return this.sortCache.get(this.sorts.map(s => ({value: s.key, label: this.translate.instant('co.sort.' + s.key)})));
   }
 
-  setType(value: CompanyType | ''): void {
+  setType(value: unknown): void {
     // Loại hình có 9 giá trị, quá nhiều cho chip nên dùng ô chọn; đổi là tìm lại.
-    this.type = value;
+    this.type = value as CompanyType | '';
     this.onSearch();
   }
 
@@ -186,13 +182,14 @@ export class CompanyListComponent implements OnInit {
    * Ô chọn gắn [ngValue] nên thường nhận thẳng số hoặc null; vẫn ép kiểu lại
    * cho chắc, vì backend đọc `provinceCode` là Long và một chuỗi lạ sẽ thành 400.
    */
-  setProvince(value: number | string | null): void {
+  setProvince(value: unknown): void {
     const code = value === null || value === '' ? null : Number(value);
     this.provinceCode = code !== null && Number.isFinite(code) ? code : null;
     this.onSearch();
   }
 
-  setSort(key: string): void {
+  setSort(value: unknown): void {
+    const key = value as string;
     if (this.sortKey === key) {
       return;
     }
@@ -217,8 +214,8 @@ export class CompanyListComponent implements OnInit {
   }
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

@@ -3,8 +3,7 @@ import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {DashboardQuery} from '../Models/dashboard';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Số liệu tổng quan.
@@ -19,13 +18,8 @@ export class DashboardService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   private get(name: string, query: DashboardQuery): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/dashboard/' + name;
-    this.idToken = this.tokenService.getToken();
+    const url = API_URL + 'admin/dashboard/' + name;
 
     let params = new HttpParams().set('groupBy', query.groupBy);
     // Chỉ gửi khi có: gửi chuỗi rỗng là 400 `Invalid format`, không phải bỏ qua.
@@ -36,8 +30,8 @@ export class DashboardService {
       params = params.set('to', query.to);
     }
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   accounts(query: DashboardQuery): Observable<ResponseBackend> {

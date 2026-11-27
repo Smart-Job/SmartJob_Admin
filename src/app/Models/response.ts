@@ -1,6 +1,6 @@
 // Kiểu trả về chuẩn của backend, giữ nguyên như dự án cũ.
-export interface ResponseBackend {
-  data: any;
+export interface ResponseBackend<T = unknown> {
+  data: T;
   statusCode: number;
   message: string;
   success: boolean;
@@ -43,7 +43,7 @@ export interface SpringPage<T> {
 }
 
 /** Đọc vỏ Spring Page về đúng bộ số mà màn hình cần, chịu được data rỗng. */
-export function readSpringPage<T>(data: any): {items: T[]; page: number; totalPages: number; totalItems: number} {
+export function readSpringPage<T>(data: unknown): {items: T[]; page: number; totalPages: number; totalItems: number} {
   const p = (data ?? {}) as Partial<SpringPage<T>>;
   return {
     items: Array.isArray(p.content) ? p.content : [],
@@ -54,7 +54,7 @@ export function readSpringPage<T>(data: any): {items: T[]; page: number; totalPa
 }
 
 /** Đọc vỏ PagedItems về cùng bộ số đó, để hai loại vỏ dùng chung một kiểu. */
-export function readPagedItems<T>(data: any): {items: T[]; page: number; totalPages: number; totalItems: number} {
+export function readPagedItems<T>(data: unknown): {items: T[]; page: number; totalPages: number; totalItems: number} {
   const p = (data ?? {}) as Partial<PagedItems<T>>;
   return {
     items: Array.isArray(p.items) ? p.items : [],

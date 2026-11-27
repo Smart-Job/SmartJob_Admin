@@ -4,8 +4,7 @@ import {API_URL} from '../app.constants';
 import {DashboardQuery} from '../Models/dashboard';
 import {CallBillingSearch, OrderSearch} from '../Models/payment';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Đơn thanh toán, phút gọi, doanh thu, đối soát — 7 endpoint.
@@ -19,10 +18,6 @@ import {TokenService} from './tokenService';
 export class PaymentService {
   constructor(private http: HttpClient) {
   }
-
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
 
   private base(): string {
     return API_URL + 'admin/payments';
@@ -44,11 +39,10 @@ export class PaymentService {
 
   /** Tìm đơn. Vỏ PagedItems. Dòng danh sách KHÔNG kèm `gatewayLogs`. */
   searchOrders(query: OrderSearch): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/orders/search';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl,
+    const url = this.base() + '/orders/search';
+    return this.http.post<ResponseBackend>(url,
       this.filterBody(query as unknown as Record<string, unknown>),
-      {headers: buildHeaders(this.idToken)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -58,9 +52,8 @@ export class PaymentService {
    * cho người dùng gõ tay, và một dấu `/` lọt vào là vỡ đường dẫn.
    */
   getOrder(code: string): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/orders/' + encodeURIComponent(code);
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/orders/' + encodeURIComponent(code);
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -68,21 +61,19 @@ export class PaymentService {
    * gọi trên đơn đã chốt thì 409. Không có body.
    */
   requeryOrder(code: string): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/orders/' + encodeURIComponent(code) + '/requery';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {},
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/orders/' + encodeURIComponent(code) + '/requery';
+    return this.http.post<ResponseBackend>(url, {},
+      {headers: authHeaders()});
   }
 
   /* ---------- Phút gọi ---------- */
 
   /** Tìm phút gọi theo buổi phỏng vấn. Vỏ PagedItems. */
   searchCallBillings(query: CallBillingSearch): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/call-billings/search';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl,
+    const url = this.base() + '/call-billings/search';
+    return this.http.post<ResponseBackend>(url,
       this.filterBody(query as unknown as Record<string, unknown>),
-      {headers: buildHeaders(this.idToken)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -92,10 +83,9 @@ export class PaymentService {
    * số khác nhau và dòng danh sách trả về cả hai. Không có body.
    */
   settleCallBilling(interviewId: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/call-billings/' + interviewId + '/settle';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {},
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/call-billings/' + interviewId + '/settle';
+    return this.http.post<ResponseBackend>(url, {},
+      {headers: authHeaders()});
   }
 
   /* ---------- Doanh thu và đối soát ---------- */
@@ -105,8 +95,7 @@ export class PaymentService {
    * chọn khoảng, và `label` trong kết quả nói khoảng đó là gì.
    */
   stats(from?: string, to?: string): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/stats';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/stats';
 
     let params = new HttpParams();
     if (from) {
@@ -116,8 +105,8 @@ export class PaymentService {
       params = params.set('to', to);
     }
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /**
@@ -131,8 +120,7 @@ export class PaymentService {
    * chế độ ngày lịch khi không có ngày (lần tải mặc định).
    */
   dashboardStats(query: DashboardQuery): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/stats';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/stats';
 
     let params = new HttpParams().set('groupBy', query.groupBy);
     if (query.from) {
@@ -142,14 +130,13 @@ export class PaymentService {
       params = params.set('dateTo', query.to);
     }
 
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /** Đối soát: năm danh sách lệch kèm cờ `clean`. Không có tham số. */
   reconciliation(): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/reconciliation';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/reconciliation';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 }

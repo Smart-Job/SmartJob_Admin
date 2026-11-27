@@ -3,8 +3,7 @@ import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {PostFilter} from '../Models/post';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Tin tuyển dụng ở góc nhìn quản trị.
@@ -25,10 +24,6 @@ export class PostService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   private base(): string {
     return API_URL + 'admin/posts';
   }
@@ -43,8 +38,7 @@ export class PostService {
    * không nằm trong enum nên backend trả 400 "Body request không hợp lệ".
    */
   search(filter: PostFilter): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/search';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/search';
 
     const body: Record<string, unknown> = {page: filter.page, size: filter.size};
     for (const [key, value] of Object.entries(filter)) {
@@ -54,24 +48,22 @@ export class PostService {
       }
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body,
-      {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(url, body,
+      {headers: authHeaders()});
   }
 
   /** Một tin, đầy đủ nội dung để đọc mà xét. */
   getById(id: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + id;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /** Lịch sử kiểm duyệt của một tin. Vỏ PagedItems. */
   moderationHistories(id: number, page: number, size: number): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + id + '/moderation-histories';
-    this.idToken = this.tokenService.getToken();
+    const url = this.base() + '/' + id + '/moderation-histories';
     const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.idToken), params});
+    return this.http.get<ResponseBackend>(url,
+      {headers: authHeaders(), params});
   }
 
   /* ---------- Hai hành động kiểm duyệt ---------- */
@@ -85,17 +77,15 @@ export class PostService {
 
   /** Ẩn tin vi phạm. `reason` BẮT BUỘC. Không cần contentRevision. */
   hide(id: number, expectedVersion: number, reason: string): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + id + '/hide';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {expectedVersion, reason},
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + id + '/hide';
+    return this.http.post<ResponseBackend>(url, {expectedVersion, reason},
+      {headers: authHeaders()});
   }
 
   /** Gỡ quyết định ẩn. `reason` BẮT BUỘC. */
   restore(id: number, expectedVersion: number, reason: string): Observable<ResponseBackend> {
-    this.apiUrl = this.base() + '/' + id + '/restore';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {expectedVersion, reason},
-      {headers: buildHeaders(this.idToken)});
+    const url = this.base() + '/' + id + '/restore';
+    return this.http.post<ResponseBackend>(url, {expectedVersion, reason},
+      {headers: authHeaders()});
   }
 }

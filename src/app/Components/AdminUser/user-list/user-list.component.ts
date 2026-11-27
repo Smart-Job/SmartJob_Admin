@@ -21,6 +21,8 @@ import {AdminUserService} from '../../../Services/adminUserService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
 import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
+import {listLoadError} from '../../../Services/screenText';
+import {nextPage} from '../../../Services/listPaging';
 
 @Component({
   selector: 'app-user-list',
@@ -123,13 +125,7 @@ export class UserListComponent implements OnInit {
     this.totalPages = 0;
     this.totalItems = 0;
 
-    if (httpError?.status === 403) {
-      this.loadError = this.translate.instant('usr.noPermission');
-    } else if (httpError?.status === 0) {
-      this.loadError = this.translate.instant('common.networkError');
-    } else {
-      this.loadError = message || this.translate.instant('usr.loadFailed');
-    }
+    this.loadError = listLoadError(this.translate, message, httpError, 'usr.noPermission', 'usr.loadFailed');
   }
 
   /* ---------- Bộ lọc ---------- */
@@ -170,7 +166,8 @@ export class UserListComponent implements OnInit {
     return this.sortCache.get(this.sorts.map(s => ({value: s.key, label: this.translate.instant('usr.sort.' + s.key)})));
   }
 
-  setSort(key: string): void {
+  setSort(value: unknown): void {
+    const key = value as string;
     if (this.sortKey === key) {
       return;
     }
@@ -209,8 +206,8 @@ export class UserListComponent implements OnInit {
   /* ---------- Hiển thị ---------- */
 
   goPage(step: number): void {
-    const next = this.page + step;
-    if (next < 0 || (this.totalPages && next >= this.totalPages)) {
+    const next = nextPage(this.page, step, this.totalPages);
+    if (next === null) {
       return;
     }
     this.page = next;

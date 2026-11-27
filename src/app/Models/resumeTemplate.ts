@@ -196,7 +196,7 @@ export function fieldsOfRepeat(expression: string): string[] | null {
 
 // Đúng shape body của PUT /resumes/{id}. Giữ nguyên tên trường, đừng rút gọn:
 // khung xem trước chỉ đáng tin khi nó đọc cùng một hình dạng dữ liệu với CV thật.
-export function createSampleResume(): any {
+export function createSampleResume() {
   return {
     profile: {
       fullName: 'Nguyễn Văn A',

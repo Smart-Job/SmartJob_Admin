@@ -2,8 +2,7 @@ import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Danh mục địa giới hành chính — dùng chung với cổng doanh nghiệp, không nằm
@@ -17,14 +16,9 @@ export class AddressService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   /** Mọi tỉnh/thành. data là MẢNG PHẲNG `Province[]`, không phân trang. */
   provinces(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'addresses/provinces';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'addresses/provinces';
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 }

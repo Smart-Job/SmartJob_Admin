@@ -7,8 +7,7 @@ import {
   ResumeTemplateSearch,
   ResumeTemplateUpdate
 } from '../Models/resumeTemplate';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /**
  * Quản trị template CV. Cần quyền resume_template_manage.
@@ -24,15 +23,10 @@ export class ResumeTemplateService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   /** Tạo template kèm revision đầu tiên. */
   create(template: ResumeTemplateCreate): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/resume-templates';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, template, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'admin/resume-templates';
+    return this.http.post<ResponseBackend>(url, template, {headers: authHeaders()});
   }
 
   /**
@@ -42,9 +36,8 @@ export class ResumeTemplateService {
    * state mất khi mở link ở tab mới, và search thì không trả templateHtml.
    */
   getById(id: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/resume-templates/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'admin/resume-templates/' + id;
+    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 
   /**
@@ -52,23 +45,20 @@ export class ResumeTemplateService {
    * Response data là vỏ PagedItems; mỗi item KHÔNG có templateHtml.
    */
   search(query: ResumeTemplateSearch): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/resume-templates/search';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, query, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'admin/resume-templates/search';
+    return this.http.post<ResponseBackend>(url, query, {headers: authHeaders()});
   }
 
   /** Cập nhật toàn bộ: tên, mô tả, trạng thái và bố cục HTML trong một request. */
   update(id: number, template: ResumeTemplateUpdate): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/resume-templates/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, template, {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'admin/resume-templates/' + id;
+    return this.http.put<ResponseBackend>(url, template, {headers: authHeaders()});
   }
 
   /** Bật hoặc tắt template trong danh mục ứng viên. */
   setActive(id: number, active: boolean): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'admin/resume-templates/' + id + '/active';
-    this.idToken = this.tokenService.getToken();
-    return this.http.patch<ResponseBackend>(this.apiUrl, {active},
-      {headers: buildHeaders(this.idToken)});
+    const url = API_URL + 'admin/resume-templates/' + id + '/active';
+    return this.http.patch<ResponseBackend>(url, {active},
+      {headers: authHeaders()});
   }
 }

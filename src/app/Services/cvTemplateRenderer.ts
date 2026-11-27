@@ -53,18 +53,22 @@ function sanitize(scope: ParentNode): void {
 }
 
 /** Đi theo đường dẫn kiểu "profile.fullName". Trả undefined nếu hụt. */
-function valueAt(source: any, path: string): unknown {
-  return path.split('.').reduce<any>(
-    (current, key) => (current === null || current === undefined ? undefined : current[key]),
+function valueAt(source: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>(
+    (current, key) => (current === null || current === undefined
+      ? undefined
+      : (current as Record<string, unknown>)[key]),
     source);
 }
 
 /** Lấy mảng cho một biểu thức data-repeat. */
-function rowsOf(data: any, expression: string): any[] {
+function rowsOf(data: unknown, expression: string): unknown[] {
   if (expression.startsWith(SECTION_ITEM_PREFIX)) {
     const code = expression.slice(SECTION_ITEM_PREFIX.length);
-    const groups = Array.isArray(data?.sectionItems) ? data.sectionItems : [];
-    const group = groups.find((item: any) => item?.sectionCode === code);
+    const sectionItems = (data as {sectionItems?: unknown} | null | undefined)?.sectionItems;
+    const groups: unknown[] = Array.isArray(sectionItems) ? sectionItems : [];
+    const group = groups.find(item => (item as {sectionCode?: unknown} | null)?.sectionCode === code) as
+      {items?: unknown} | undefined;
     return Array.isArray(group?.items) ? group.items : [];
   }
   const value = valueAt(data, expression);
@@ -99,7 +103,7 @@ function writeField(node: HTMLElement, value: unknown, options: RenderOptions): 
 }
 
 /** Đổ mọi data-field trong một phạm vi, kể cả chính thẻ gốc của phạm vi đó. */
-function fillFields(scope: HTMLElement, row: any, options: RenderOptions): void {
+function fillFields(scope: HTMLElement, row: unknown, options: RenderOptions): void {
   if (scope.hasAttribute('data-field')) {
     writeField(scope, valueAt(row, scope.getAttribute('data-field') ?? ''), options);
   }
@@ -122,7 +126,7 @@ img{max-width:100%}
  * data-repeat — danh sách thẻ lặp được chụp một lần trước khi nhân dòng, nên
  * thẻ lặp nằm bên trong một dòng đã nhân sẽ không được xử lý.
  */
-export function renderTemplate(templateHtml: string, data: any, options: RenderOptions): RenderResult {
+export function renderTemplate(templateHtml: string, data: unknown, options: RenderOptions): RenderResult {
   const doc = new DOMParser().parseFromString(templateHtml, 'text/html');
   sanitize(doc.body);
 

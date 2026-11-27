@@ -31,6 +31,7 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 import {PostRiskComponent} from '../post-risk/post-risk.component';
 import {TextSegment, plainText, segmentText} from '../post-risk/risk-highlight';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {detailLoadError, joinPlace} from '../../../Services/screenText';
 
 type Action = 'hide' | 'restore';
 
@@ -311,16 +312,8 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   private readError(error: HttpErrorResponse, fallbackKey: string): string {
-    if (error.status === 403) {
-      return this.translate.instant('pm.noPermission');
-    }
-    if (error.status === 404) {
-      return this.translate.instant('pm.notFound');
-    }
-    if (error.status === 0) {
-      return this.translate.instant('common.networkError');
-    }
-    return error.error?.message ?? this.translate.instant(fallbackKey);
+    return detailLoadError(this.translate, error,
+      {noPermission: 'pm.noPermission', notFound: 'pm.notFound'}, fallbackKey);
   }
 
   /* ---------- Hành động ---------- */
@@ -393,13 +386,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   /* ---------- Hiển thị ---------- */
 
   get place(): string {
-    const loc = this.post?.location;
-    if (!loc) {
-      return '';
-    }
-    return [loc.detailAddress, loc.ward?.name, loc.province?.name]
-      .filter(part => !!part && part.trim() !== '')
-      .join(', ');
+    return joinPlace(this.post?.location);
   }
 
   /** Mức lương thành một dòng đọc được, theo salaryMode backend trả. */

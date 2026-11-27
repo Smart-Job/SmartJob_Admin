@@ -19,6 +19,7 @@ import {VerificationService} from '../../../Services/verificationService';
 import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {detailLoadError, joinPlace} from '../../../Services/screenText';
 
 @Component({
   selector: 'app-verification-detail',
@@ -121,16 +122,8 @@ export class VerificationDetailComponent implements OnInit {
   }
 
   private readError(error: HttpErrorResponse): string {
-    if (error.status === 403) {
-      return this.translate.instant('vrf.noPermission');
-    }
-    if (error.status === 404) {
-      return this.translate.instant('vrf.notFound');
-    }
-    if (error.status === 0) {
-      return this.translate.instant('common.networkError');
-    }
-    return error.error?.message ?? this.translate.instant('vrf.loadFailed');
+    return detailLoadError(this.translate, error,
+      {noPermission: 'vrf.noPermission', notFound: 'vrf.notFound'}, 'vrf.loadFailed');
   }
 
   /* ---------- Duyệt và từ chối ---------- */
@@ -202,13 +195,7 @@ export class VerificationDetailComponent implements OnInit {
   /* ---------- Hiển thị ---------- */
 
   get place(): string {
-    const address = this.company?.address;
-    if (!address) {
-      return '';
-    }
-    return [address.detailAddress, address.ward?.name, address.province?.name]
-      .filter(part => !!part && part.trim() !== '')
-      .join(', ');
+    return joinPlace(this.company?.address);
   }
 
   goQueue(): void {
