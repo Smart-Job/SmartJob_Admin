@@ -1,9 +1,10 @@
 import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {Observable, of, switchMap} from 'rxjs';
 import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
 import {
   ResumeTemplateCreate,
+  ResumeTemplateDetail,
   ResumeTemplateSearch,
   ResumeTemplateUpdate
 } from '../Models/resumeTemplate';
@@ -55,10 +56,24 @@ export class ResumeTemplateService {
     return this.http.put<ResponseBackend>(url, template, {headers: authHeaders()});
   }
 
-  /** Bật hoặc tắt template trong danh mục ứng viên. */
+  /**
+   * Bật hoặc tắt template trong danh mục ứng viên.
+   *
+   * Backend đòi `expectedVersion` (khoá lạc quan) cùng `active`, thiếu là 400.
+   * Kết quả search không có `version`, nên đọc GET /{id} ngay trước khi PATCH
+   * để luôn gửi đúng số mới nhất — kể cả khi mẫu vừa được sửa ở tab khác.
+   */
   setActive(id: number, active: boolean): Observable<ResponseBackend> {
     const url = API_URL + 'admin/resume-templates/' + id + '/active';
-    return this.http.patch<ResponseBackend>(url, {active},
-      {headers: authHeaders()});
+    return this.getById(id).pipe(
+      switchMap((detail: ResponseBackend) => {
+        const version = (detail.data as ResumeTemplateDetail | undefined)?.version;
+        if (!detail.success || version === undefined || version === null) {
+          return of(detail.success ? {...detail, success: false} : detail);
+        }
+        return this.http.patch<ResponseBackend>(url, {expectedVersion: version, active},
+          {headers: authHeaders()});
+      })
+    );
   }
 }
