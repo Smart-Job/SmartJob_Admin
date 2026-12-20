@@ -43,6 +43,15 @@ export class PendingWorkComponent {
   constructor(private translate: TranslateService) {
   }
 
+  /**
+   * Giữ nguyên dòng theo key. items là getter trả mảng mới mỗi vòng soát thay
+   * đổi; không có trackBy thì link của dòng bị thay giữa lúc nhấn và thả chuột,
+   * cú click mất và bấm không đi đâu cả.
+   */
+  byKey(_: number, item: PendingItem): string {
+    return item.key;
+  }
+
   get items(): PendingItem[] {
     return [
       {

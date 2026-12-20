@@ -3,7 +3,7 @@
   <p class="pending-note">{{ 'dash.pending.note' | translate }}</p>
 
   <ul class="rows">
-    <li class="row" *ngFor="let item of items" [attr.data-key]="item.key"
+    <li class="row" *ngFor="let item of items; trackBy: byKey" [attr.data-key]="item.key"
         [class.is-stale]="item.state.status === 'loading' && item.count !== null">
 
       <!-- The phu kin chi khi co so: hang thieu quyen hay loi thi khong dan
