@@ -1,5 +1,11 @@
 @use '../../../../styles/tokens' as *;
 
+// scroll-margin-top: chừa khoảng trên khi keepInView() kéo thanh tab lên đầu.
+:host {
+  display: block;
+  scroll-margin-top: 12px;
+}
+
 // Gạch chân thay cho nút bo tròn: tab là chỗ chuyển phần, không phải lệnh.
 .vt {
   display: flex;

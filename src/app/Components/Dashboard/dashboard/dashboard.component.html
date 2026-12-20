@@ -28,6 +28,10 @@
     <app-view-tabs idPrefix="dash" [tabs]="tabs" [active]="tab" (activeChange)="setTab($event)"
                    [label]="'dash.tabs.label' | translate"></app-view-tabs>
 
+    <!-- Khung panel cao tối thiểu một màn hình: tab ngắn không làm trang co
+         lại, nên vị trí cuộn và thanh cuộn đứng yên khi chuyển tab. -->
+    <div class="tab-panels">
+
     <!-- Việc chờ xử lý đếm tại lúc gọi, không theo kỳ: bộ lọc ngày vô nghĩa ở
          tab đó nên ẩn đi, khỏi khiến người dùng tưởng số thay đổi theo ngày. -->
     <app-dash-filter *ngIf="tab !== 'pending'" [filter]="filter" (filterChange)="onFilter($event)"
@@ -148,6 +152,8 @@
     <div role="tabpanel" id="dash-panel-details" aria-labelledby="dash-tab-details" [hidden]="tab !== 'details'">
       <app-dash-breakdown [accounts]="groups.accounts.data" [companies]="groups.companies.data"
                           [posts]="groups.posts.data" [applications]="groups.applications.data"></app-dash-breakdown>
+    </div>
+
     </div>
 
   </div>
