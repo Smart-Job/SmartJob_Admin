@@ -203,7 +203,7 @@ export interface Province {
 /** Body của `PATCH admin/companies/{id}/verification-status`. Cả ba đều bắt buộc. */
 export interface CompanyVerificationStatusUpdate {
   expectedVersion: number;
-  verificationStatus: CompanyVerificationStatus;
+  verificationStatus: 'REJECTED';
   note: string;
 }
 

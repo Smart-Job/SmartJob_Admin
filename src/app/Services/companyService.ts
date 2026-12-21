@@ -83,7 +83,7 @@ export class CompanyService {
 
   /**
    * Đặt lại trạng thái xác minh của công ty — đây là đường để **thu hồi** xác
-   * minh đã cấp (đặt về REJECTED hoặc NOT_SUBMITTED).
+   * minh đã cấp (đặt về REJECTED).
    *
    * Khác với approve/reject trong verificationService: những cái đó xử lý một
    * HỒ SƠ đang chờ, còn cái này sửa trạng thái của chính CÔNG TY.
