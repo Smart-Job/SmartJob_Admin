@@ -57,30 +57,30 @@
         {{ 'co.status.' + company.verificationStatus | translate }}
       </span>
 
-      <button type="button" class="link-act link-act--danger" *ngIf="!changing"
+      <button type="button" class="link-act link-act--danger" *ngIf="company.verificationStatus === 'VERIFIED' && !changing"
               (click)="openChange()">
         {{ 'co.changeStatus' | translate }}
       </button>
+      <a class="link-act" *ngIf="company.verificationStatus === 'PENDING'"
+         routerLink="/company-verification" [queryParams]="{status: 'PENDING'}">
+        {{ 'co.reviewQueue' | translate }}
+      </a>
     </div>
+
+    <p class="fld-hint" *ngIf="company.verificationStatus === 'REJECTED'">
+      {{ 'co.resubmitHint' | translate }}
+    </p>
 
     <p class="fld-hint" *ngIf="company.verificationNote">
       {{ 'co.verificationNote' | translate }}: {{ company.verificationNote }}
     </p>
 
     <div class="ask" *ngIf="changing">
-      <p>{{ 'co.askChange' | translate: {name: company.name} }}</p>
-
-      <div class="ask-fld">
-        <label class="fld-label" for="nextStatus">{{ 'co.newStatus' | translate }}</label>
-        <app-combobox class="fld-combo" inputId="nextStatus" name="nextStatus"
-                      [options]="statusOptions" [(ngModel)]="nextStatus"
-                      [invalid]="!!statusError" (changed)="statusError = ''"></app-combobox>
-        <p class="fld-bad" *ngIf="statusError">{{ statusError }}</p>
-      </div>
+      <p>{{ 'co.askChange' | translate: {name: heading} }}</p>
 
       <div class="ask-fld">
         <label class="fld-label" for="changeNote">{{ 'co.noteLabel' | translate }}</label>
-        <textarea class="fld" id="changeNote" name="changeNote" rows="2"
+        <textarea class="fld" id="changeNote" name="changeNote" rows="2" maxlength="500"
                   [(ngModel)]="note" (input)="noteError = ''"></textarea>
         <p class="fld-bad" *ngIf="noteError">{{ noteError }}</p>
       </div>
