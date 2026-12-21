@@ -10,8 +10,10 @@ import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
+  COMPANY_VERIFICATION_STATUSES,
   CompanyDetail,
   CompanyOverview,
+  CompanyVerificationStatus,
   VerificationHistory,
   companyTone
 } from '../../../Models/company';
@@ -23,17 +25,19 @@ import {DocViewComponent} from '../../Share/doc-view/doc-view.component';
 import {AuthImageDirective} from '../../../Directives/authImage.directive';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DisplayDatePipe} from '../../../Pipes/display-date.pipe';
+import {ComboOption, ComboOptionCache, ComboboxComponent} from '../../Share/combobox/combobox.component';
 import {detailLoadError, joinPlace, labelOf} from '../../../Services/screenText';
 
 @Component({
   selector: 'app-company-detail',
   standalone: true,
   imports: [DisplayDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule, MenuComponent,
-    DocViewComponent, AuthImageDirective],
+    DocViewComponent, AuthImageDirective, ComboboxComponent],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.scss'
 })
 export class CompanyDetailComponent implements OnInit {
+  readonly statuses = COMPANY_VERIFICATION_STATUSES;
   readonly tone = companyTone;
 
   companyId: number | null = null;
@@ -53,8 +57,10 @@ export class CompanyDetailComponent implements OnInit {
 
   /** Khung đổi trạng thái xác minh đang mở hay không. */
   changing: boolean = false;
+  nextStatus: CompanyVerificationStatus | '' = '';
   note: string = '';
   noteError: string = '';
+  statusError: string = '';
   sending: boolean = false;
 
   tokenService: TokenService = new TokenService();
@@ -67,6 +73,16 @@ export class CompanyDetailComponent implements OnInit {
   }
 
   companyService: CompanyService = new CompanyService(this.http);
+
+  private statusCache = new ComboOptionCache();
+
+  /** Lựa chọn của ô trạng thái mới: dòng "chọn trạng thái" (giá trị '') rồi tới các trạng thái. */
+  get statusOptions(): ComboOption[] {
+    return this.statusCache.get([
+      {value: '', label: this.translate.instant('co.pickStatus')},
+      ...this.statuses.map(s => ({value: s, label: this.translate.instant('co.status.' + s)}))
+    ]);
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -178,29 +194,39 @@ export class CompanyDetailComponent implements OnInit {
   // sắc nhận diện chứ không phải cảnh báo — nên phải có bước hỏi lại bằng chữ,
   // kèm ghi chú bắt buộc để sau còn biết vì sao.
   openChange(): void {
-    if (this.company?.verificationStatus !== 'VERIFIED' || this.sending) {
-      return;
-    }
     this.changing = true;
+    this.nextStatus = '';
     this.note = '';
     this.noteError = '';
+    this.statusError = '';
   }
 
   closeChange(): void {
     this.changing = false;
+    this.nextStatus = '';
     this.note = '';
     this.noteError = '';
+    this.statusError = '';
   }
 
   confirmChange(): void {
     const id = this.companyId;
     const company = this.company;
-    if (id === null || company?.verificationStatus !== 'VERIFIED' || !this.changing || this.sending) {
+    if (id === null || !company || this.sending) {
       return;
     }
 
     this.noteError = '';
+    this.statusError = '';
 
+    if (!this.nextStatus) {
+      this.statusError = this.translate.instant('co.errStatus');
+      return;
+    }
+    if (this.nextStatus === company.verificationStatus) {
+      this.statusError = this.translate.instant('co.errSameStatus');
+      return;
+    }
     // Backend khai note là bắt buộc, và đây là dấu vết duy nhất giải thích
     // quyết định nên cũng đáng bắt buộc ở phía này.
     if (!this.note.trim()) {
@@ -215,7 +241,7 @@ export class CompanyDetailComponent implements OnInit {
     this.sending = true;
     this.companyService.updateVerificationStatus(id, {
       expectedVersion: company.version,
-      verificationStatus: 'REJECTED',
+      verificationStatus: this.nextStatus,
       note: this.note.trim()
     }).subscribe({
       next: (response: ResponseBackend) => {
@@ -231,11 +257,7 @@ export class CompanyDetailComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.sending = false;
         if (error.status === 409) {
-          const code = error.error?.code;
-          const key = code === 'COMPANY_MODIFIED' ? 'co.conflict'
-            : code === 'COMPANY_VERIFICATION_REQUEST_PENDING' ? 'co.pendingConflict'
-            : 'co.revokeConflict';
-          this.toast.error(this.translate.instant(key));
+          this.toast.error(this.translate.instant('co.conflict'));
           this.load();
           return;
         }
