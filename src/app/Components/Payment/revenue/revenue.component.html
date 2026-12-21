@@ -30,7 +30,7 @@
     <div class="state state--bad" *ngIf="loadError && !loading">
       <p>{{ loadError }}</p>
       <div class="state-act">
-        <button type="button" class="link-act" (click)="reload()">
+        <button type="button" class="link-act" (click)="load()">
           {{ 'tpl.retry' | translate }}
         </button>
       </div>
@@ -169,45 +169,6 @@
       </section>
 
     </ng-container>
-
-    <!-- ---------- Doi soat ---------- -->
-
-    <section class="block recon">
-      <h2 class="sub-head">{{ 'pay.reconTitle' | translate }}</h2>
-      <p class="head-sub">{{ 'pay.reconSub' | translate }}</p>
-
-      <p class="state state--bad" *ngIf="reconError">{{ reconError }}</p>
-
-      <ng-container *ngIf="!reconError && recon">
-        <!-- Co `clean` roi thi tin no, dung tu cong nam do dai: backend them
-             phep kiem thu sau thi phep cong tay se bo sot. -->
-        <p class="clean" *ngIf="isClean">
-          <span class="stat" data-s="done">
-            <span class="dot"></span>
-            {{ 'pay.reconClean' | translate }}
-          </span>
-        </p>
-
-        <ng-container *ngIf="!isClean">
-          <p class="fld-hint" *ngIf="!reconRows.length">{{ 'pay.reconUnclear' | translate }}</p>
-
-          <ul class="recon-list" *ngIf="reconRows.length">
-            <li class="recon-row" *ngFor="let row of reconRows">
-              <p class="recon-head">
-                <span class="stat" data-s="deny">
-                  <span class="dot"></span>
-                  {{ 'pay.recon.' + row.key | translate }}
-                </span>
-                <span class="num recon-count">
-                  {{ 'pay.reconCount' | translate: {count: row.values.length} }}
-                </span>
-              </p>
-              <p class="recon-vals mono">{{ row.values.join(', ') }}</p>
-            </li>
-          </ul>
-        </ng-container>
-      </ng-container>
-    </section>
 
   </div>
 

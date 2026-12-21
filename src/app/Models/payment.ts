@@ -1,8 +1,8 @@
-// Đơn thanh toán, phút gọi, doanh thu và đối soát.
+// Đơn thanh toán, phút gọi và doanh thu.
 //
 // ============================================================
 // CHƯA KIỂM CHỨNG TRÊN DỮ LIỆU THẬT — xem ghi chú đầu Models/subscription.ts.
-// Cả 7 endpoint của nhóm này cũng đòi `payment_admin_read` và cũng trả 403 với
+// Cả 6 endpoint của nhóm này cũng đòi `payment_admin_read` và cũng trả 403 với
 // tài khoản đang có, kể cả lệnh đọc.
 // ============================================================
 
@@ -246,25 +246,6 @@ export interface PlanPerformance {
   revenueVnd: number;
   /** Công ty còn hạn TẠI LÚC GỌI. Gói do Admin tặng cũng tính ở đây. */
   activeCompaniesNow: number;
-}
-
-/**
- * `GET admin/payments/reconciliation` — năm danh sách lệch, cộng một cờ sạch.
- *
- * Danh sách đầu là MẢNG CHUỖI (mã đơn), bốn danh sách sau là MẢNG SỐ (id). Đọc
- * lẫn nhau là hiện ra số thay vì mã.
- *
- * `clean` là của backend: tin nó thay vì tự cộng năm độ dài, vì nếu backend
- * thêm phép kiểm thứ sáu thì phép cộng tay sẽ bỏ sót.
- */
-export interface PaymentReconciliation {
-  /** Mã đơn đã SUCCESS mà không sinh ra đăng ký nào. */
-  successOrdersWithoutSubscription: string[] | null;
-  publicationsWithoutUsage: number[] | null;
-  featuredWithoutUsage: number[] | null;
-  minuteUsageMismatch: number[] | null;
-  activeButExpired: number[] | null;
-  clean: boolean;
 }
 
 export const PAYMENT_PAGE_SIZE = 20;

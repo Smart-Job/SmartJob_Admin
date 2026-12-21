@@ -7,7 +7,7 @@ import {ResponseBackend} from '../Models/response';
 import {authHeaders} from './apiHeader';
 
 /**
- * Đơn thanh toán, phút gọi, doanh thu, đối soát — 7 endpoint.
+ * Đơn thanh toán, phút gọi, doanh thu — 6 endpoint.
  *
  * Cùng cảnh với SubscriptionService: mọi endpoint đòi `payment_admin_read` và
  * tài khoản hiện có không có quyền đó, nên cả đọc lẫn ghi đều trả 403. Hình dữ
@@ -88,7 +88,7 @@ export class PaymentService {
       {headers: authHeaders()});
   }
 
-  /* ---------- Doanh thu và đối soát ---------- */
+  /* ---------- Doanh thu ---------- */
 
   /**
    * Thống kê doanh thu. `from` và `to` đều tuỳ chọn — không gửi thì backend tự
@@ -132,11 +132,5 @@ export class PaymentService {
 
     return this.http.get<ResponseBackend>(url,
       {headers: authHeaders(), params});
-  }
-
-  /** Đối soát: năm danh sách lệch kèm cờ `clean`. Không có tham số. */
-  reconciliation(): Observable<ResponseBackend> {
-    const url = this.base() + '/reconciliation';
-    return this.http.get<ResponseBackend>(url, {headers: authHeaders()});
   }
 }

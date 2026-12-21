@@ -1,5 +1,5 @@
-// Riêng của màn doanh thu: con số dẫn đầu, ô số liệu, thanh so sánh độ lớn,
-// danh sách đối soát. Cùng từ vựng với màn Tổng quan để hai màn đọc như một.
+// Riêng của màn doanh thu: con số dẫn đầu, ô số liệu, thanh so sánh độ lớn.
+// Cùng từ vựng với màn Tổng quan để hai màn đọc như một.
 
 @use '../../../../styles/tokens' as *;
 
@@ -22,11 +22,6 @@
 .filter-label {
   font-size: 12.5px;
   color: $muted;
-}
-
-.mono {
-  font-family: $mono;
-  font-size: 12.5px;
 }
 
 /* ---------- Con số dẫn đầu ---------- */
@@ -148,42 +143,6 @@
   font-size: 12.5px;
   line-height: 1.5;
   color: $muted;
-}
-
-/* ---------- Đối soát ---------- */
-
-.clean {
-  padding: 14px 0;
-}
-
-.recon-list {
-  list-style: none;
-  margin-top: 10px;
-}
-
-.recon-row {
-  padding: 12px 0;
-  border-bottom: 1px solid $line-soft;
-}
-
-.recon-head {
-  display: flex;
-  gap: 14px;
-  align-items: baseline;
-  flex-wrap: wrap;
-}
-
-.recon-count {
-  font-size: 12.5px;
-  color: $muted;
-}
-
-.recon-vals {
-  max-width: 68ch;
-  margin-top: 5px;
-  line-height: 1.6;
-  color: $ink-soft;
-  word-break: break-word;
 }
 
 @media (prefers-reduced-motion: reduce) {

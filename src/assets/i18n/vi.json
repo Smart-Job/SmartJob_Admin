@@ -923,7 +923,7 @@
     "subsEmptyFilter": "Không có đăng ký nào khớp bộ lọc.",
     "subsCount": "{{count}} đăng ký",
     "daysLeft": "Còn {{days}} ngày",
-    "staleActive": "Đã quá ngày hết hạn mà vẫn ở trạng thái đang dùng — dữ liệu lệch, xem phần đối soát.",
+    "staleActive": "Đã quá ngày hết hạn mà vẫn ở trạng thái đang dùng — dữ liệu lệch.",
     "subStatus": {
       "ACTIVE": "Đang dùng",
       "EXPIRED": "Hết hạn",
@@ -1023,7 +1023,7 @@
       "RELEASED": "Đã nhả suất"
     },
     "revenueTitle": "Doanh thu",
-    "revenueSub": "Bán được bao nhiêu, và số liệu có khớp nhau không. Đối soát nằm cuối trang — doanh thu đẹp mà đối soát lệch thì con số đó chưa đáng tin.",
+    "revenueSub": "Bán được bao nhiêu, theo ngày, theo gói và theo trạng thái đơn.",
     "rangeLabel": "Khoảng thời gian",
     "revenueInRange": "Doanh thu trong khoảng",
     "ordersInRange": "{{count}} đơn thành công",
@@ -1042,19 +1042,6 @@
     "byCompanyPlanTitle": "Doanh nghiệp theo gói",
     "byFeatureTitle": "Dùng tính năng",
     "byFeatureNote": "Số lần dùng; số trong ngoặc là tổng lượng đã dùng khi khác số lần.",
-    "reconTitle": "Đối soát",
-    "reconSub": "So đơn thành công với đăng ký gói, và lượng đã dùng với tin đăng, tin nổi bật, phút gọi.",
-    "reconFailed": "Không tải được đối soát.",
-    "reconClean": "Mọi số liệu khớp nhau.",
-    "reconUnclear": "Backend báo chưa khớp nhưng không chỉ ra dòng nào lệch.",
-    "reconCount": "{{count}} mục",
-    "recon": {
-      "successWithoutSub": "Đơn thành công mà không sinh ra đăng ký",
-      "publicationsWithoutUsage": "Tin đăng không trừ suất",
-      "featuredWithoutUsage": "Tin nổi bật không trừ suất",
-      "minuteMismatch": "Phút gọi lệch với lượng đã trừ",
-      "activeButExpired": "Đăng ký quá hạn mà vẫn đang dùng"
-    },
     "priceTooLow": "Gói trả phí phải từ {{min}}đ/tháng trở lên. Muốn miễn phí thì để 0.",
     "freeLocked": "Gói miễn phí luôn 0đ và luôn bật — backend không cho đổi.",
     "reasonTooShort": "Lý do phải có ít nhất {{min}} ký tự.",

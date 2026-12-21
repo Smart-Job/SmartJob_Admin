@@ -1,9 +1,4 @@
-// Doanh thu và đối soát: /revenue
-//
-// Hai endpoint, hai việc khác nhau trên cùng một màn: thống kê trả lời "bán
-// được bao nhiêu", đối soát trả lời "số liệu có khớp nhau không". Để chung vì
-// một con số doanh thu đẹp mà đối soát đang lệch thì con số đó không đáng tin —
-// người đọc cần thấy cả hai cùng lúc.
+// Doanh thu: /revenue
 //
 // Quy ước đồ hoạ theo đúng lối của màn Tổng quan: thanh so sánh độ lớn dùng
 // MỘT màu, danh tính do nhãn và chấm bên cạnh mang, vì bảng màu phân loại của
@@ -17,7 +12,6 @@ import {FormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {SeriesPoint} from '../../../Models/dashboard';
 import {
-  PaymentReconciliation,
   PaymentStats,
   orderTone
 } from '../../../Models/payment';
@@ -26,13 +20,6 @@ import {readPayError} from '../../../Services/payApiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {TrendChartComponent} from '../../Share/trend-chart/trend-chart.component';
-
-/** Một dòng đối soát: tên phép kiểm và những gì nó tìm thấy. */
-interface ReconRow {
-  key: string;
-  /** Mã đơn hoặc id, tuỳ phép kiểm. Hiện nguyên văn. */
-  values: string[];
-}
 
 @Component({
   selector: 'app-revenue',
@@ -47,14 +34,12 @@ export class RevenueComponent implements OnInit {
   readonly ranges = [7, 30, 90];
 
   stats: PaymentStats | null = null;
-  recon: PaymentReconciliation | null = null;
 
   days: number = 30;
 
   loading: boolean = false;
   reloading: boolean = false;
   loadError: string = '';
-  reconError: string = '';
 
   constructor(private http: HttpClient,
               private translate: TranslateService) {
@@ -64,7 +49,6 @@ export class RevenueComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this.loadRecon();
   }
 
   load(): void {
@@ -96,24 +80,6 @@ export class RevenueComponent implements OnInit {
         this.reloading = false;
         this.stats = null;
         this.loadError = readPayError(error, this.translate, 'pay.loadFailed');
-      }
-    });
-  }
-
-  /** Đối soát không phụ thuộc khoảng thời gian: chỉ tải một lần. */
-  private loadRecon(): void {
-    this.reconError = '';
-    this.paymentService.reconciliation().subscribe({
-      next: (response: ResponseBackend) => {
-        this.recon = response.success && response.data
-          ? response.data as PaymentReconciliation : null;
-        if (!this.recon) {
-          this.reconError = response.message || this.translate.instant('pay.reconFailed');
-        }
-      },
-      error: (error: HttpErrorResponse) => {
-        this.recon = null;
-        this.reconError = readPayError(error, this.translate, 'pay.reconFailed');
       }
     });
   }
@@ -183,41 +149,5 @@ export class RevenueComponent implements OnInit {
     return (this.stats?.usageByFeature ?? [])
       .map(f => ({key: f.feature, value: f.uses ?? 0, quantity: f.quantity ?? 0}))
       .sort((a, b) => b.value - a.value);
-  }
-
-  /* ---------- Đối soát ---------- */
-
-  /**
-   * Năm phép kiểm thành năm dòng. Phép đầu trả MẢNG CHUỖI (mã đơn), bốn phép
-   * sau trả MẢNG SỐ (id) — đổi hết sang chuỗi để hiện, nhưng đừng đọc lẫn.
-   *
-   * Chỉ trả về dòng CÓ lệch: một màn đầy dòng "0 lệch" thì không ai thấy dòng
-   * duy nhất đang lệch.
-   */
-  get reconRows(): ReconRow[] {
-    const recon = this.recon;
-    if (!recon) {
-      return [];
-    }
-    const rows: ReconRow[] = [
-      {key: 'successWithoutSub', values: (recon.successOrdersWithoutSubscription ?? [])
-          .map(String)},
-      {key: 'publicationsWithoutUsage', values: (recon.publicationsWithoutUsage ?? [])
-          .map(String)},
-      {key: 'featuredWithoutUsage', values: (recon.featuredWithoutUsage ?? []).map(String)},
-      {key: 'minuteMismatch', values: (recon.minuteUsageMismatch ?? []).map(String)},
-      {key: 'activeButExpired', values: (recon.activeButExpired ?? []).map(String)}
-    ];
-    return rows.filter(r => r.values.length > 0);
-  }
-
-  /** Tin cờ `clean` của backend thay vì tự cộng năm độ dài — xem ghi chú ở model. */
-  get isClean(): boolean {
-    return this.recon?.clean === true;
-  }
-
-  reload(): void {
-    this.load();
-    this.loadRecon();
   }
 }

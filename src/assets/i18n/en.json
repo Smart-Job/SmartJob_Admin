@@ -923,7 +923,7 @@
     "subsEmptyFilter": "No subscriptions match these filters.",
     "subsCount": "{{count}} subscriptions",
     "daysLeft": "{{days}} days left",
-    "staleActive": "Past its end date but still marked active — data mismatch, see reconciliation.",
+    "staleActive": "Past its end date but still marked active — data mismatch.",
     "subStatus": {
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
@@ -1023,7 +1023,7 @@
       "RELEASED": "Released"
     },
     "revenueTitle": "Revenue",
-    "revenueSub": "What sold, and whether the numbers agree. Reconciliation is at the bottom — good revenue with a failing reconciliation is not yet a number to trust.",
+    "revenueSub": "What sold, by day, by plan and by order status.",
     "rangeLabel": "Range",
     "revenueInRange": "Revenue in range",
     "ordersInRange": "{{count}} successful orders",
@@ -1042,19 +1042,6 @@
     "byCompanyPlanTitle": "Companies by plan",
     "byFeatureTitle": "Feature usage",
     "byFeatureNote": "Number of uses; the bracketed number is total quantity when it differs.",
-    "reconTitle": "Reconciliation",
-    "reconSub": "Successful orders against subscriptions, and usage against posts, featured periods and call minutes.",
-    "reconFailed": "Could not load reconciliation.",
-    "reconClean": "Everything matches.",
-    "reconUnclear": "The backend reports a mismatch but does not list which rows.",
-    "reconCount": "{{count}} items",
-    "recon": {
-      "successWithoutSub": "Successful orders with no subscription",
-      "publicationsWithoutUsage": "Posts that did not use quota",
-      "featuredWithoutUsage": "Featured posts that did not use quota",
-      "minuteMismatch": "Call minutes that disagree with usage",
-      "activeButExpired": "Subscriptions past end date but still active"
-    },
     "priceTooLow": "A paid plan must cost at least {{min}} VND/month. Use 0 for free.",
     "freeLocked": "The free plan is always 0 VND and always on — the backend does not allow changing it.",
     "reasonTooShort": "The reason must be at least {{min}} characters.",
